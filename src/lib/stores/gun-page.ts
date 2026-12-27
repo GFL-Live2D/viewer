@@ -1,7 +1,7 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
-import { SORT_BY_STORAGE_KEY, parseSortBy, type SortBy } from '$lib/sortBy';
-import type { Live2DModelIndex } from '$lib/model-data/live2d';
+import { SORT_BY_STORAGE_KEY, parseSortBy, type SortBy } from '#lib/sortBy.ts';
+import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
 export const selectedModel = writable<string>('');
 export const selectedVariant = writable<string>('');

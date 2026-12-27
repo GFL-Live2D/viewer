@@ -7,10 +7,7 @@ export class Spring {
 
     private last: number;
 
-    constructor(
-        value: number,
-        opts: { stiffness?: number; damping?: number; precision?: number } = {},
-    ) {
+    constructor(value: number, opts: { stiffness?: number; damping?: number; precision?: number } = {}) {
         this.current = value;
         this.target = value;
         this.last = value;

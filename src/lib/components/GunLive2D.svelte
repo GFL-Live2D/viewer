@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { Live2DController, ModelLoadingState, ZOOM_MIN, ZOOM_MAX } from '$lib/live2d/Live2DController.svelte';
-    import CanvasOverlay from '$lib/components/CanvasOverlay.svelte';
-    import ErrorOverlay from '$lib/components/ErrorOverlay.svelte';
+    import { Live2DController, ModelLoadingState, ZOOM_MIN, ZOOM_MAX } from '#lib/live2d/Live2DController.svelte.ts';
+    import CanvasOverlay from '#lib/components/CanvasOverlay.svelte';
+    import ErrorOverlay from '#lib/components/ErrorOverlay.svelte';
 
     let {
         characterEntry,
@@ -138,8 +138,7 @@
 
         try {
             (e.target as Element).releasePointerCapture(e.pointerId);
-        } catch (ex) {
-        }
+        } catch (ex) {}
     }
 
     function onWheel(e: WheelEvent) {

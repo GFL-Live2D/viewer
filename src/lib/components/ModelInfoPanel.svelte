@@ -7,15 +7,17 @@
         variantsByModel,
         subdomainMode,
         subdomain,
-    } from '$lib/stores/gun-page';
-    import { copyShareLink, displayVariant, otherVariantOf } from '$lib/modelSelection';
-    import GunNameDisplay from '$lib/components/GunNameDisplay.svelte';
+    } from '#lib/stores/gun-page.ts';
+    import { copyShareLink, displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
+    import GunNameDisplay from '#lib/components/GunNameDisplay.svelte';
     import { Check, Link, ArrowLeftRight } from '@lucide/svelte';
     import fitty, { type FittyInstance } from 'fitty';
 
-    let { onSwapVariant = (modelId: string, variant: string) => {} } = $props<{
+    let {
+        onSwapVariant = (modelId: string, variant: string) => {},
+    }: {
         onSwapVariant?: (modelId: string, variant: string) => void;
-    }>();
+    } = $props();
 
     let isCopied = $state(false);
     let copiedTimeout: ReturnType<typeof setTimeout> | undefined = $state(undefined);
@@ -43,9 +45,7 @@
         }, 2000);
     }
 
-    let otherVariant = $derived(
-        otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel),
-    );
+    let otherVariant = $derived(otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel));
 
     function handleSwapVariant() {
         const entry = $selectedCharacterEntry;
@@ -78,7 +78,10 @@
                 >
                     <span class="min-w-0">
                         <GunNameDisplay
-                            name={selectedModelName || $selectedCharacterEntry?.code || $selectedModel || 'Select Model'}
+                            name={selectedModelName ||
+                                $selectedCharacterEntry?.code ||
+                                $selectedModel ||
+                                'Select Model'}
                             iconSize="h-6 w-6 ml-1"
                             iconColor="#F05A1C"
                         />

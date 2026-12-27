@@ -1,4 +1,5 @@
-import { URL_PARAM } from '$lib/urlSchema';
+import type { ReadonlyURLSearchParams } from '$app/state';
+import { URL_PARAM } from '#lib/urlSchema.ts';
 
 export type Theme = 'sangvis' | 'paradeus';
 
@@ -11,7 +12,7 @@ export function routeTheme(routeId: string | null): Theme | null {
     return EMBED_ROUTES.has(routeId ?? '') ? EMBED_THEME : null;
 }
 
-export function isEmbed(routeId: string | null, params: URLSearchParams): boolean {
+export function isEmbed(routeId: string | null, params: ReadonlyURLSearchParams): boolean {
     return EMBED_ROUTES.has(routeId ?? '') || params.get(URL_PARAM.only) !== null;
 }
 

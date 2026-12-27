@@ -1,7 +1,7 @@
 <script lang="ts">
     import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
     import * as ResizablePrimitive from 'paneforge';
-    import { cn, type WithoutChildrenOrChild } from '$lib/utils.js';
+    import { cn, type WithoutChildrenOrChild } from '#lib/utils.js';
 
     let {
         ref = $bindable(null),

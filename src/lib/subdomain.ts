@@ -1,4 +1,4 @@
-import { env } from '$lib/publicEnv';
+import { env } from '#lib/publicEnv.ts';
 
 const STATIC_BUILD = import.meta.env.VITE_BUILD_TARGET === 'static';
 

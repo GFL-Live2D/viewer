@@ -9,7 +9,7 @@
         bgX = $bindable(0),
         bgY = $bindable(0),
         bgScale = $bindable(1),
-    } = $props<{
+    }: {
         isBgMoveMode: boolean;
         zoom?: number;
         hasImage?: boolean;
@@ -17,7 +17,7 @@
         bgX?: number;
         bgY?: number;
         bgScale?: number;
-    }>();
+    } = $props();
 
     let bgBaseScale = $state(1);
     let isDraggingBg = $state(false);
@@ -138,8 +138,7 @@
                     if (blob.type.startsWith('image/')) {
                         loadAndSetBackgroundImage(blob);
                     }
-                } catch (err) {
-                }
+                } catch (err) {}
             }
         }
     }

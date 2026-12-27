@@ -1,10 +1,10 @@
 <script lang="ts">
     import { onDestroy, untrack } from 'svelte';
-    import GunLive2D from '$lib/components/GunLive2D.svelte';
-    import { Live2DController, ModelLoadingState } from '$lib/live2d/Live2DController.svelte';
-    import { applyInitState, hasPlacement } from '$lib/initParams';
-    import type { InitParams } from '$lib/urlSchema';
-    import type { Live2DModelIndex } from '$lib/model-data/live2d';
+    import GunLive2D from '#lib/components/GunLive2D.svelte';
+    import { Live2DController, ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
+    import { applyInitState, hasPlacement } from '#lib/initParams.ts';
+    import type { InitParams } from '#lib/urlSchema.ts';
+    import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
     let {
         model,
@@ -14,7 +14,7 @@
         assetBaseUrl,
         transparent = false,
         init = {},
-    } = $props<{
+    }: {
         model: Live2DModelIndex;
         variant: string;
         motionData: Record<string, Record<number, any>>;
@@ -22,7 +22,7 @@
         assetBaseUrl: string;
         transparent?: boolean;
         init?: InitParams;
-    }>();
+    } = $props();
 
     let controller = $state<Live2DController>();
     let canvas = $state<HTMLCanvasElement>();
@@ -54,10 +54,7 @@
     {/if}
 </svelte:head>
 
-<div
-    class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}"
-    role="application"
->
+<div class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}" role="application">
     <div class="absolute inset-0 isolate z-0">
         <GunLive2D
             characterEntry={model}

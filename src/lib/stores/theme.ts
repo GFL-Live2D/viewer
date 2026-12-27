@@ -1,6 +1,6 @@
 import { writable } from 'svelte/store';
 import { browser } from '$app/env';
-import { type Theme, DEFAULT_THEME, parseTheme } from '$lib/theme';
+import { type Theme, DEFAULT_THEME, parseTheme } from '#lib/theme.ts';
 
 const STORAGE_KEY = 'theme-preference';
 

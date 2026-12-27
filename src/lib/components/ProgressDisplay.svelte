@@ -3,11 +3,11 @@
         showProgressBar = false,
         motionProgress = 0,
         caption = null,
-    } = $props<{
+    }: {
         showProgressBar: boolean;
         motionProgress: number;
         caption: string | null;
-    }>();
+    } = $props();
 </script>
 
 {#if showProgressBar}

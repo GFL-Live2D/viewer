@@ -1,6 +1,6 @@
-import { getGunModelIndex, getAliases, getGunModelVariants } from '$lib/model-data/live2d';
-import type { Live2DModelIndex, MotionData, VoiceData } from '$lib/model-data/live2d';
-import { env, PUBLIC_MIRROR_URL } from '$lib/publicEnv';
+import { getGunModelIndex, getAliases, getGunModelVariants } from '#lib/model-data/live2d.ts';
+import type { Live2DModelIndex, MotionData, VoiceData } from '#lib/model-data/live2d.ts';
+import { env, PUBLIC_MIRROR_URL } from '#lib/publicEnv.ts';
 import { building } from '$app/env';
 
 const STATIC_BUILD = import.meta.env.VITE_BUILD_TARGET === 'static';
@@ -17,7 +17,7 @@ function assetsConfigured(): boolean {
 }
 
 export async function loadGunData() {
-    if (!assetsConfigured()) return { assetsMissing: true };
+    if (!assetsConfigured()) return { assetsMissing: true as const };
 
     const [models, aliases] = await Promise.all([getGunModelIndex(), getAliases()]);
 
@@ -44,7 +44,7 @@ export async function loadGunData() {
     await Promise.all(variantPromises);
 
     return {
-        assetsMissing: false,
+        assetsMissing: false as const,
         models,
         aliases,
         modelSearchTerms,
@@ -70,10 +70,7 @@ interface VariantData {
     voiceData: Record<number, VoiceData>;
 }
 
-export async function loadSingleModelData(
-    model: Live2DModelIndex,
-    fetcher: typeof fetch = fetch,
-) {
+export async function loadSingleModelData(model: Live2DModelIndex, fetcher: typeof fetch = fetch) {
     if (!assetsConfigured()) return { assetsMissing: true as const };
 
     const baseUrl = assetBaseUrl();

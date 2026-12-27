@@ -1,9 +1,9 @@
 <script lang="ts">
     import { TriangleAlert, X } from '@lucide/svelte';
-    import { Checkbox } from '$lib/components/ui/checkbox';
-    import { Separator } from '$lib/components/ui/separator';
-    import { ModelLoadingState } from '$lib/live2d/Live2DController.svelte';
-    import { getControllerContext } from '$lib/live2d/controllerContext';
+    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+    import { Separator } from '#lib/components/ui/separator/index.ts';
+    import { ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
 
     const controller = getControllerContext();
 
@@ -35,8 +35,8 @@
             </button>
             <button
                 onclick={() => $controller?.setFrozen(!$controller.state.isFrozen)}
-                class="border-border shrink-0 rounded border px-2 py-2 text-xs font-medium transition {$controller?.state
-                    .isFrozen
+                class="border-border shrink-0 rounded border px-2 py-2 text-xs font-medium transition {$controller
+                    ?.state.isFrozen
                     ? 'border-accent bg-accent/10 text-accent'
                     : 'bg-background-tertiary text-foreground-secondary hover:bg-background-secondary hover:text-foreground hover:border-accent'}"
                 title="Suspend breath, physics, pose and gaze so manual values hold still"
@@ -139,7 +139,8 @@
                             max={param.max}
                             step="0.01"
                             value={param.value}
-                            oninput={(e) => $controller?.setParameterValue(param.name, parseFloat(e.currentTarget.value))}
+                            oninput={(e) =>
+                                $controller?.setParameterValue(param.name, parseFloat(e.currentTarget.value))}
                             class="range-slider w-full cursor-pointer appearance-none bg-transparent"
                         />
                     </div>

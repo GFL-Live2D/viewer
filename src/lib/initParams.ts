@@ -1,6 +1,6 @@
-import type { InitParams } from '$lib/urlSchema';
+import type { InitParams } from '#lib/urlSchema.ts';
 
-export type { InitParams } from '$lib/urlSchema';
+export type { InitParams } from '#lib/urlSchema.ts';
 
 export function applyInitState(
     controller: {
@@ -8,12 +8,7 @@ export function applyInitState(
         setAlwaysFocus: (enabled: boolean) => void;
         setVolume: (volume: number) => void;
         setBackground: (url: string | null) => void;
-        setBackgroundPlacement: (placement: {
-            x?: number;
-            y?: number;
-            scale?: number;
-            auto?: boolean;
-        }) => void;
+        setBackgroundPlacement: (placement: { x?: number; y?: number; scale?: number; auto?: boolean }) => void;
     },
     init: InitParams,
     options?: { background?: boolean },

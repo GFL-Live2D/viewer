@@ -1,8 +1,8 @@
-import type { Live2DModelIndex } from '$lib/model-data/live2d';
-import { buildShareLink } from '$lib/shareLinks';
-import { env } from '$lib/publicEnv';
+import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+import { buildShareLink } from '#lib/shareLinks.ts';
+import { env } from '#lib/publicEnv.ts';
 
-export { displayVariant, internalVariant } from '$lib/modelResolve';
+export { displayVariant, internalVariant } from '#lib/modelResolve.ts';
 
 export function otherVariantOf(
     entry: Live2DModelIndex | null,
@@ -19,10 +19,7 @@ export interface CopyLinkOptions {
     variant: string;
 }
 
-export async function copyShareLink(
-    entry: Live2DModelIndex | null,
-    opts: CopyLinkOptions,
-): Promise<boolean> {
+export async function copyShareLink(entry: Live2DModelIndex | null, opts: CopyLinkOptions): Promise<boolean> {
     if (!entry) return false;
 
     const link = buildShareLink(entry, {

@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { theme } from '$lib/stores/theme';
-    import SpeedDrawButton from '$lib/components/SpeedDrawButton.svelte';
+    import { theme } from '#lib/stores/theme.ts';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
 </script>
 
 <SpeedDrawButton

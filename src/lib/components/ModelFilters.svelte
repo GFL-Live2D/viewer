@@ -1,14 +1,25 @@
 <script lang="ts">
-    import { Activity, Settings2, Funnel, ListChevronsUpDown, HeartPulse, HeartHandshake, Dices, ExternalLink, Rows3, Table } from '@lucide/svelte';
-    import * as Accordion from '$lib/components/ui/accordion';
-    import * as Select from '$lib/components/ui/select';
-    import { Input } from '$lib/components/ui/input';
-    import { toggleVariants } from '$lib/components/ui/toggle/index.js';
-    import { cn } from '$lib/utils.js';
+    import {
+        Activity,
+        Settings2,
+        Funnel,
+        ListChevronsUpDown,
+        HeartPulse,
+        HeartHandshake,
+        Dices,
+        ExternalLink,
+        Rows3,
+        Table,
+    } from '@lucide/svelte';
+    import * as Accordion from '#lib/components/ui/accordion/index.ts';
+    import * as Select from '#lib/components/ui/select/index.ts';
+    import { Input } from '#lib/components/ui/input/index.ts';
+    import { toggleVariants } from '#lib/components/ui/toggle/index.js';
+    import { cn } from '#lib/utils.js';
     import { onDestroy } from 'svelte';
     import type Stats from 'stats.js';
-    import { buildWikiLink } from '$lib/shareLinks';
-    import { getControllerContext } from '$lib/live2d/controllerContext';
+    import { buildWikiLink } from '#lib/shareLinks.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
     import {
         searchQuery,
         sortBy,
@@ -20,13 +31,15 @@
         selectedCharacterEntry,
         modelNames,
         listDensity,
-    } from '$lib/stores/gun-page';
+    } from '#lib/stores/gun-page.ts';
 
     const controller = getControllerContext();
 
-    let { onSelectModel = (modelId: string, variant: string) => {} } = $props<{
+    let {
+        onSelectModel = (modelId: string, variant: string) => {},
+    }: {
         onSelectModel?: (modelId: string, variant: string) => void;
-    }>();
+    } = $props();
 
     const filterButtonClass =
         'border-border bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground grow basis-auto rounded-lg border px-3 py-2 text-xs font-medium whitespace-normal transition';
@@ -152,7 +165,7 @@
                         {#if $decensor}
                             <HeartHandshake class="text-foreground shrink-0" />
                         {:else}
-                            <HeartPulse class="text-pink-500/90 shrink-0" />
+                            <HeartPulse class="shrink-0 text-pink-500/90" />
                         {/if}
                         <span>Use decensored models</span>
                     </div>
@@ -174,12 +187,7 @@
                     type="button"
                     onclick={toggleDensity}
                     data-density={$listDensity ?? 'auto'}
-                    class={cn(
-                        toggleVariants(),
-                        filterButtonClass,
-                        'density-toggle',
-                        'min-w-[110px]',
-                    )}
+                    class={cn(toggleVariants(), filterButtonClass, 'density-toggle', 'min-w-[110px]')}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <span class="density-label-table flex items-center gap-2">
@@ -192,11 +200,11 @@
                         </span>
                     </div>
                 </button>
-                <button type="button" onclick={pickRandom} class={cn(
-                        toggleVariants(),
-                        filterButtonClass,
-                        'min-w-[110px]',
-                    )}>
+                <button
+                    type="button"
+                    onclick={pickRandom}
+                    class={cn(toggleVariants(), filterButtonClass, 'min-w-[110px]')}
+                >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <Dices class="shrink-0" strokeWidth={1.75} />
                         <span>Random</span>

@@ -1,10 +1,13 @@
 <script lang="ts">
-    import type { Live2DController } from '$lib/live2d/Live2DController.svelte';
+    import type { Live2DController } from '#lib/live2d/Live2DController.svelte.ts';
 
-    let { controller = $bindable<Live2DController>(), onPlayMotion } = $props<{
+    let {
+        controller = $bindable<Live2DController>(),
+        onPlayMotion,
+    }: {
         controller: Live2DController;
         onPlayMotion: (group: string, index: number) => void;
-    }>();
+    } = $props();
 </script>
 
 {#if controller?.state.motionGroups?.length}

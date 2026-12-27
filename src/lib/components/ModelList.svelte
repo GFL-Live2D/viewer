@@ -1,6 +1,6 @@
 <script lang="ts">
-    import TextScroller from '$lib/components/TextScroller.svelte';
-    import GunNameDisplay from '$lib/components/GunNameDisplay.svelte';
+    import TextScroller from '#lib/components/TextScroller.svelte';
+    import GunNameDisplay from '#lib/components/GunNameDisplay.svelte';
     import {
         filteredModels,
         selectedModel,
@@ -11,20 +11,20 @@
         preferredVariantKind,
         searchQuery,
         listDensity,
-    } from '$lib/stores/gun-page';
-    import type { Live2DModelIndex } from '$lib/model-data/live2d';
+    } from '#lib/stores/gun-page.ts';
+    import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
     let {
         models = [],
         onSelectModel = (modelId: string, variant: string) => {},
         formatVariant = (v: string) => v,
         isMobileTablet = false,
-    } = $props<{
+    }: {
         models: Live2DModelIndex[];
         onSelectModel: (modelId: string, variant: string) => void;
         formatVariant?: (variant: string) => string;
         isMobileTablet?: boolean;
-    }>();
+    } = $props();
 
     import { onMount, onDestroy } from 'svelte';
 
@@ -120,7 +120,7 @@
 
         const currentScroll = scrollContainer.scrollTop;
 
-        const targetRelativeOffset = (scrollContainer.clientHeight / 2) - (el.offsetHeight / 2);
+        const targetRelativeOffset = scrollContainer.clientHeight / 2 - el.offsetHeight / 2;
         const scrollDelta = relativeOffset - targetRelativeOffset;
 
         scrollContainer.scrollTo({
@@ -262,9 +262,14 @@
                 <div
                     bind:this={listItemRefs[model.id]}
                     id={`model-list-item-${model.id}`}
-                    class={['model-row flex transition-colors duration-200', { 'is-selected': $selectedModel === model.id }]}
+                    class={[
+                        'model-row flex transition-colors duration-200',
+                        { 'is-selected': $selectedModel === model.id },
+                    ]}
                 >
-                    <div class="model-row-id border-border bg-background-tertiary/50 flex shrink-0 items-center border-r px-2">
+                    <div
+                        class="model-row-id border-border bg-background-tertiary/50 flex shrink-0 items-center border-r px-2"
+                    >
                         <span class="model-row-id-text margin-auto text-foreground-tertiary font-mono text-xs"
                             >{model.id.match(/\d+$/)}</span
                         >
@@ -327,7 +332,7 @@
                                     onkeydown={(e) => handleGridKeydown(e, rowIndex, variantIndex + 1)}
                                     onfocus={() => ((focusRow = rowIndex), (focusCol = variantIndex + 1))}
                                     tabindex={isTabStop(rowIndex, variantIndex + 1) ? 0 : -1}
-                                    class="variant-cell border-border flex items-center justify-center px-2 not-first:border-l transition-all duration-300 {$selectedModel ===
+                                    class="variant-cell border-border flex items-center justify-center px-2 transition-all duration-300 not-first:border-l {$selectedModel ===
                                         model.id && $selectedVariant === variant
                                         ? 'bg-accent text-foreground font-bold shadow-inner'
                                         : 'bg-background-secondary/30 text-foreground-tertiary hover:bg-accent/40 hover:text-foreground'}"

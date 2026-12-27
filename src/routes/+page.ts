@@ -1,6 +1,6 @@
 import type { PageLoad } from './$types';
-import { loadGunData } from '$lib/model-data/gun';
-import { subdomainMode } from '$lib/subdomain';
+import { loadGunData } from '#lib/model-data/gun.ts';
+import { subdomainMode } from '#lib/subdomain.ts';
 
 export const prerender = true;
 

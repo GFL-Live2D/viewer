@@ -1,11 +1,16 @@
 <script lang="ts">
     import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
-    let { onDragStart, onDrag, onDragEnd, onDoubleClick } = $props<{
+    let {
+        onDragStart,
+        onDrag,
+        onDragEnd,
+        onDoubleClick,
+    }: {
         onDragStart?: (e: PointerEvent) => void;
         onDrag?: (e: PointerEvent) => void;
         onDragEnd?: (e: PointerEvent) => void;
         onDoubleClick?: () => void;
-    }>();
+    } = $props();
 
     let isDragging = $state(false);
 
@@ -51,7 +56,9 @@
     aria-label="Resize panel"
     tabindex="0"
 >
-    <div class="border-accent bg-background-secondary relative z-10 flex h-5 w-12 items-center justify-center rounded-full border">
+    <div
+        class="border-accent bg-background-secondary relative z-10 flex h-5 w-12 items-center justify-center rounded-full border"
+    >
         <EllipsisVertical class="text-accent size-5 rotate-90" />
     </div>
 </div>

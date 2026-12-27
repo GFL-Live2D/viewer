@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;600&display=swap');
 @import 'tailwindcss';
 @import 'tw-animate-css';
-@import '$lib/styles/refined-theme.css';
+@import '#lib/styles/refined-theme.css';
 
 @font-face {
     font-family: 'Mohave';
@@ -132,7 +132,6 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-
         *,
         *::before,
         *::after {

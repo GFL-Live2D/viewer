@@ -285,7 +285,6 @@ export class Live2DController {
             this.resizeObserver = new ResizeObserver(this.handleCanvasResize);
             this.resizeObserver.observe(this.canvas);
         }
-
     }
 
     private async initializeCubism4() {
@@ -339,14 +338,11 @@ export class Live2DController {
     private updateCaptionLayout() {
         if (!this.captionText) return;
 
-        const availableWidth = Math.max(
-            0,
-            this.app.screen.width - this.captionInsets.left - this.captionInsets.right
-        );
+        const availableWidth = Math.max(0, this.app.screen.width - this.captionInsets.left - this.captionInsets.right);
         this.captionText.style.wordWrapWidth = availableWidth * 0.8;
         this.captionText.position.set(
             this.captionInsets.left + availableWidth / 2,
-            this.app.screen.height - this.captionInsets.bottom - 40
+            this.app.screen.height - this.captionInsets.bottom - 40,
         );
     }
 
@@ -365,11 +361,7 @@ export class Live2DController {
             this.applyModelScale();
 
             if (this.captionText) {
-                if (
-                    this.state.renderCaptionsOnCanvas &&
-                    !this.isCanvasCaptionSuppressed &&
-                    this.state.caption
-                ) {
+                if (this.state.renderCaptionsOnCanvas && !this.isCanvasCaptionSuppressed && this.state.caption) {
                     this.captionText.text = this.state.caption.replace(/<>/g, ' ');
                     this.captionText.visible = true;
                 } else {
@@ -450,8 +442,7 @@ export class Live2DController {
                 try {
                     const url = await p;
                     URL.revokeObjectURL(url);
-                } catch (err) {
-                }
+                } catch (err) {}
             });
             this.audioPromiseCache.clear();
 
@@ -668,7 +659,6 @@ export class Live2DController {
                 this.motionMetadata[groupName].push({ duration, fps: 30 });
             }
         }
-
     }
 
     private async loadMotionData(entry: Live2DCharacterEntry, motionData?: MotionDataMap) {
@@ -695,9 +685,7 @@ export class Live2DController {
                 const basename3 = (motion.motion_name.split('/').pop() || '').replace('.mtn', '.motion3.json');
                 this.fileToMotionId[basename3] = motion.id;
             }
-
         }
-
     }
 
     private async loadVoiceData(modelId: string, voiceData?: VoiceDataMap, normalVoiceData?: VoiceDataMap) {
@@ -752,8 +740,7 @@ export class Live2DController {
             this.applyBackgroundTransform();
 
             this.app.stage.addChildAt(this.bgSprite, 0);
-        } catch (err) {
-        }
+        } catch (err) {}
     }
 
     public updateBackground(x: number, y: number, scale: number) {
@@ -788,10 +775,7 @@ export class Live2DController {
         const texture = this.bgSprite?.texture;
         if (!texture?.width || !texture?.height) return 1;
 
-        return Math.min(
-            this.app.screen.width / texture.width,
-            this.app.screen.height / texture.height,
-        );
+        return Math.min(this.app.screen.width / texture.width, this.app.screen.height / texture.height);
     }
 
     private applyBackgroundTransform() {
@@ -900,11 +884,7 @@ export class Live2DController {
                     const targetScaleMultiplier = Math.log(gestureScale) / Math.log(ZOOM_BASE);
 
                     const rect = this.canvas.getBoundingClientRect();
-                    this.zoomAtPoint(
-                        targetScaleMultiplier,
-                        event.clientX - rect.left,
-                        event.clientY - rect.top,
-                    );
+                    this.zoomAtPoint(targetScaleMultiplier, event.clientX - rect.left, event.clientY - rect.top);
                 })
                 .on('gestureend', (event: any) => {
                     if (!isGestureActive) return;
@@ -914,8 +894,7 @@ export class Live2DController {
                 });
 
             this.gestureManager = { destroy: () => interact(canvasElement).unset() };
-        } catch (err) {
-        }
+        } catch (err) {}
     }
 
     private findGroupsForHitArea(area: string): string[] {
@@ -928,13 +907,13 @@ export class Live2DController {
         const matchingFiles = new Set(
             Object.values(this.motionMap)
                 .filter((m) => m.touch_area === area && Boolean(m.is_hurt) === isHurtVariant)
-                .map((m) => (m.motion_name.split('/').pop() || '').replace('.mtn', '.motion3.json'))
+                .map((m) => (m.motion_name.split('/').pop() || '').replace('.mtn', '.motion3.json')),
         );
         if (matchingFiles.size === 0) return [];
 
         const groups: string[] = [];
         for (const [groupName, defs] of Object.entries(definitions)) {
-            const groupFiles = defs.map((def) => (def.File.split('/').pop() || ''));
+            const groupFiles = defs.map((def) => def.File.split('/').pop() || '');
             if (groupFiles.some((f) => matchingFiles.has(f))) {
                 groups.push(groupName);
             }
@@ -949,8 +928,8 @@ export class Live2DController {
             return;
         }
 
-        const isIdleOnly = this.motionGroups.length === 0 ||
-            (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
+        const isIdleOnly =
+            this.motionGroups.length === 0 || (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
 
         const hasTouchMotion = hitAreas.some((area) => this.findGroupsForHitArea(area).length > 0);
 
@@ -1062,8 +1041,7 @@ export class Live2DController {
                                 this.currentAudio = null;
                             }
                         };
-                    } catch (err) {
-                    }
+                    } catch (err) {}
                 };
                 playAudioWithDelay();
             }
@@ -1226,7 +1204,7 @@ export class Live2DController {
                 onError: (err: Error) => {
                     console.error('[Controller] Audio playback error:', err);
                     this.stopAudioProgress();
-                }
+                },
             });
 
             if (!played) {
@@ -1261,7 +1239,6 @@ export class Live2DController {
                     this.stopAudioProgress();
                 }
             }, 100);
-
         } catch (err) {
             console.error('[Controller] Failed to play audio-only:', err);
             this.stopAudioProgress();
@@ -1301,7 +1278,13 @@ export class Live2DController {
 
             if (!voice || !voice.voice_key) continue;
 
-            if (motionData && motionData.motion_name && motionData.motion_name !== 'motions/idle.mtn' && motionData.motion_name !== 'motions/daiji.mtn' && motionData.motion_name !== 'motions/daiji_idle_01.mtn') {
+            if (
+                motionData &&
+                motionData.motion_name &&
+                motionData.motion_name !== 'motions/idle.mtn' &&
+                motionData.motion_name !== 'motions/daiji.mtn' &&
+                motionData.motion_name !== 'motions/daiji_idle_01.mtn'
+            ) {
                 continue;
             }
 
@@ -1309,7 +1292,7 @@ export class Live2DController {
                 unmappedMap.set(voice.voice_key, {
                     motionId,
                     voice_key: voice.voice_key,
-                    caption: voice.caption || voice.voice_key
+                    caption: voice.caption || voice.voice_key,
                 });
             }
         }
@@ -1322,7 +1305,7 @@ export class Live2DController {
                     unmappedMap.set(voice.voice_key, {
                         motionId,
                         voice_key: voice.voice_key,
-                        caption: voice.caption || voice.voice_key
+                        caption: voice.caption || voice.voice_key,
                     });
                 }
             }
@@ -1374,7 +1357,7 @@ export class Live2DController {
 
         const area = meta.touch_area.charAt(0).toUpperCase() + meta.touch_area.slice(1);
         const sameAreaCount = Object.values(this.motionMap).filter(
-            (m) => m.touch_area === meta.touch_area && Boolean(m.is_hurt) === Boolean(meta.is_hurt)
+            (m) => m.touch_area === meta.touch_area && Boolean(m.is_hurt) === Boolean(meta.is_hurt),
         ).length;
         const sameAreaIndex = Object.values(this.motionMap)
             .filter((m) => m.touch_area === meta.touch_area && Boolean(m.is_hurt) === Boolean(meta.is_hurt))
@@ -1430,7 +1413,11 @@ export class Live2DController {
                 await new Promise((resolve) => setTimeout(resolve, audioDelay * 1000));
             }
 
-            await this.model.motion(groupName, motionIndex, 2, { sound: blobUrl, volume: this.getVolume(), loop: false });
+            await this.model.motion(groupName, motionIndex, 2, {
+                sound: blobUrl,
+                volume: this.getVolume(),
+                loop: false,
+            });
         } else {
             await this.model.motion(groupName, motionIndex, 2, { loop: false });
 
@@ -1510,10 +1497,7 @@ export class Live2DController {
         }
 
         const ratio = Math.pow(ZOOM_BASE, multiplier - this.getCurrentZoom());
-        this.model.position.set(
-            x + (this.model.position.x - x) * ratio,
-            y + (this.model.position.y - y) * ratio,
-        );
+        this.model.position.set(x + (this.model.position.x - x) * ratio, y + (this.model.position.y - y) * ratio);
         this.setZoom(multiplier, { hard: true });
     }
 
@@ -1585,7 +1569,7 @@ export class Live2DController {
             const graphics = new Graphics();
             frames.addChild(graphics);
 
-            const internalModel = (model.internalModel as unknown as ExtendedInternalModel) as any;
+            const internalModel = model.internalModel as unknown as ExtendedInternalModel as any;
             const hitAreaNames = Object.keys(internalModel.hitAreas ?? {});
             const texts = hitAreaNames.map((name) => {
                 const text = new PIXI.Text({
@@ -1601,10 +1585,7 @@ export class Live2DController {
             const activeColor = 0x1ec832;
             const tickerCallback = () => {
                 const activeAreas = new Set(
-                    model.hitTest(
-                        this.app.renderer.events.pointer.global.x,
-                        this.app.renderer.events.pointer.global.y,
-                    ),
+                    model.hitTest(this.app.renderer.events.pointer.global.x, this.app.renderer.events.pointer.global.y),
                 );
                 const matrix = frames.worldTransform;
                 const scale = 1 / Math.sqrt(matrix.a ** 2 + matrix.b ** 2);
@@ -1649,8 +1630,7 @@ export class Live2DController {
             if (tickerCallback) this.app.ticker.remove(tickerCallback);
             try {
                 model.removeChild(this.hitAreaFrames);
-            } catch (err) {
-            }
+            } catch (err) {}
             this.hitAreaFrames.destroy({ children: true });
             this.hitAreaFrames = undefined;
         }
@@ -1704,11 +1684,7 @@ export class Live2DController {
                     fitScale *= manualOverride.scale;
                 }
 
-                if (
-                    manualOverride?.origin !== false &&
-                    typeof originX === 'number' &&
-                    typeof originY === 'number'
-                ) {
+                if (manualOverride?.origin !== false && typeof originX === 'number' && typeof originY === 'number') {
                     const offsetX = (width / 2 - originX) / 2;
                     let offsetY = (height / 2 - originY) / 2;
 
@@ -1724,8 +1700,7 @@ export class Live2DController {
                     const manualLift = manualOverride.y * fitScale;
                     centerY -= manualLift;
                 }
-            } catch (e) {
-            }
+            } catch (e) {}
         }
 
         model.position.set(centerX, centerY);
@@ -1752,8 +1727,7 @@ export class Live2DController {
         this.cleanupModel();
         try {
             this.app.destroy(false, { children: true });
-        } catch (e) {
-        }
+        } catch (e) {}
     }
 
     getAvailableParameters(): Live2DAvailableParameter[] {
@@ -1848,8 +1822,7 @@ export class Live2DController {
             this.paramOverrides.set(param.index, value);
             this.state.overriddenParams = [...this.paramOverrides.keys()];
             this.ensureOverrideHook();
-        } catch (e) {
-        }
+        } catch (e) {}
     }
 
     private ensureOverrideHook() {
@@ -2061,7 +2034,6 @@ export class Live2DController {
     setAlwaysFocus(enabled: boolean) {
         this.state.isAlwaysFocus = enabled;
         if (this.model) {
-
             if (enabled) {
                 window.addEventListener('pointermove', this.handleGlobalPointerMove);
             } else {
@@ -2080,8 +2052,7 @@ export class Live2DController {
         if (this.hitAreaFrames) {
             try {
                 this.model?.removeChild(this.hitAreaFrames);
-            } catch (e) {
-            }
+            } catch (e) {}
             this.hitAreaFrames = undefined;
         }
 
@@ -2096,12 +2067,10 @@ export class Live2DController {
         if (this.model) {
             try {
                 this.app.stage.removeChild(this.model);
-            } catch (e) {
-            }
+            } catch (e) {}
             try {
                 this.model.destroy({ children: true });
-            } catch (e) {
-            }
+            } catch (e) {}
             this.model = undefined;
             this.modelUrl = null;
         }

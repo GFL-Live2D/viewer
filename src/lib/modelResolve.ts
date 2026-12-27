@@ -1,4 +1,4 @@
-import type { Live2DModelIndex } from '$lib/model-data/live2d';
+import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
 export function displayVariant(variant: string): string {
     return variant.toLowerCase() === 'destroy' ? 'damaged' : variant;

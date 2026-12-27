@@ -1,6 +1,6 @@
-import type { Live2DModelIndex } from '$lib/model-data/live2d';
-import { displayVariant, pathSlug, shareLabel, shareQueryLabel } from '$lib/modelResolve';
-import { URL_PARAM } from '$lib/urlSchema';
+import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+import { displayVariant, pathSlug, shareLabel, shareQueryLabel } from '#lib/modelResolve.ts';
+import { URL_PARAM } from '#lib/urlSchema.ts';
 
 interface Origin {
     protocol: string;
@@ -47,9 +47,7 @@ export function buildQuery(opts: Selection): string {
     if (opts.variant && opts.variant !== 'normal') bare.push(displayVariant(opts.variant));
     if (opts.transparent) bare.push(URL_PARAM.transparent);
 
-    const encoded = opts.readable
-        ? params.toString().replace(/\+/g, ' ')
-        : params.toString();
+    const encoded = opts.readable ? params.toString().replace(/\+/g, ' ') : params.toString();
 
     return [encoded, ...bare].filter(Boolean).join('&');
 }

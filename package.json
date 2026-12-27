@@ -1,7 +1,7 @@
 {
     "name": "live2d-viewer",
     "private": false,
-    "version": "0.6.2",
+    "version": "0.6.3",
     "description": "Standalone Live2D model viewer with motion, audio, parameter, and part controls. Powered by PixiJS and untitled-pixi-live2d-engine.",
     "type": "module",
     "license": "MIT",
@@ -12,7 +12,7 @@
         "build:lib": "bunx --bun vite build --config vite.config.lib.ts && bunx --bun vite build --config vite.config.global.ts",
         "preview": "bunx --bun vite preview",
         "prepare": "svelte-kit sync || echo ''",
-        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+        "check": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json"
     },
     "dependencies": {
         "@lucide/svelte": "^0.561.0",
@@ -27,22 +27,26 @@
         "untitled-pixi-live2d-engine": "^1.5.3"
     },
     "devDependencies": {
-        "@sveltejs/adapter-node": "^5.5.8",
-        "@sveltejs/adapter-static": "^3.0.11",
-        "@sveltejs/kit": "^2.70.4",
+        "@sveltejs/adapter-node": "^6.0.0",
+        "@sveltejs/adapter-static": "^4.0.0",
+        "@sveltejs/kit": "^3.0.0",
+        "@sveltejs/ts-content-mapper": "^0.2.2",
         "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@tailwindcss/vite": "^4.3.5",
+        "@typescript/native": "npm:typescript@^7.1.2",
         "bits-ui": "^2.24.3",
-        "clsx": "^2.1.1",
         "paneforge": "^1.0.2",
         "svelte": "^5.63.0",
         "svelte-check": "^4.8.2",
-        "tailwind-merge": "^3.7.3",
-        "tailwind-variants": "^3.3.1",
+        "tailwind-variants": "^4.2.1",
         "tailwindcss": "^4.3.5",
         "tw-animate-css": "^1.5.0",
-        "typescript": "^5.9.3",
+        "typescript": "^6.0.0",
         "vite": "^8.4.6",
         "vite-plugin-dts": "^5.1.2"
+    },
+    "imports": {
+        "#lib": "./src/lib/index.js",
+        "#lib/*": "./src/lib/*"
     }
 }

@@ -1,7 +1,7 @@
 import Fuse from 'fuse.js';
-import names from '$lib/data/names.json';
-import type { Live2DModelIndex } from '$lib/model-data/live2d';
-import type { SortBy } from '$lib/sortBy';
+import names from '#lib/data/names.json';
+import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+import type { SortBy } from '#lib/sortBy.ts';
 
 export type SearchableModel = Live2DModelIndex & {
     displayName: string;

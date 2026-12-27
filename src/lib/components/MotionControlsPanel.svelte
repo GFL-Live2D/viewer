@@ -1,19 +1,14 @@
 <script lang="ts">
-    import {
-        isCaptionDetached,
-        modelNames,
-        selectedCharacterEntry,
-        uiState,
-    } from '$lib/stores/gun-page';
-    import { getControllerContext } from '$lib/live2d/controllerContext';
-    import { buildWikiLink } from '$lib/shareLinks';
-    import MotionGrid from '$lib/components/MotionGrid.svelte';
-    import DetachableCaption from '$lib/components/DetachableCaption.svelte';
-    import Separator from '$lib/components/ui/separator/separator.svelte';
-    import { Checkbox } from '$lib/components/ui/checkbox';
-    import { Label } from '$lib/components/ui/label';
+    import { isCaptionDetached, modelNames, selectedCharacterEntry, uiState } from '#lib/stores/gun-page.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
+    import { buildWikiLink } from '#lib/shareLinks.ts';
+    import MotionGrid from '#lib/components/MotionGrid.svelte';
+    import DetachableCaption from '#lib/components/DetachableCaption.svelte';
+    import Separator from '#lib/components/ui/separator/separator.svelte';
+    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+    import { Label } from '#lib/components/ui/label/index.ts';
     import { ExternalLink, SlidersHorizontal, Volume2, VolumeX } from '@lucide/svelte';
-    import { DEFAULT_VOLUME, amplitudeToSlider, sliderToAmplitude } from '$lib/urlSchema';
+    import { DEFAULT_VOLUME, amplitudeToSlider, sliderToAmplitude } from '#lib/urlSchema.ts';
 
     const controller = getControllerContext();
 
@@ -110,8 +105,7 @@
                         max="100"
                         step="1"
                         value={volumePercent}
-                        oninput={(e) =>
-                            $controller?.setVolume(sliderToAmplitude(parseInt(e.currentTarget.value, 10)))}
+                        oninput={(e) => $controller?.setVolume(sliderToAmplitude(parseInt(e.currentTarget.value, 10)))}
                         onpointerdown={(e) => {
                             e.currentTarget.setPointerCapture(e.pointerId);
                             isAdjustingVolume = true;
@@ -156,10 +150,13 @@
                 {const unmappedVoicelines = $derived($controller.getUnmappedVoicelines())}
                 {#if unmappedVoicelines.length > 0}
                     <div class="mt-4">
-                        <h4 class="text-foreground-tertiary text-xs font-medium mb-2">Voicelines</h4>
+                        <h4 class="text-foreground-tertiary mb-2 text-xs font-medium">Voicelines</h4>
                         <div class="grid grid-cols-2 gap-2">
                             {#each unmappedVoicelines as voiceline}
-                                {const isPlaying = $derived($controller.state.showProgressBar && $controller.state.caption === voiceline.caption)}
+                                {const isPlaying = $derived(
+                                    $controller.state.showProgressBar &&
+                                        $controller.state.caption === voiceline.caption,
+                                )}
                                 <button
                                     onclick={() => $controller.playAudioOnly(voiceline.motionId)}
                                     class="border-border rounded border px-3 py-2 text-xs font-medium transition {isPlaying
@@ -167,7 +164,12 @@
                                         : 'bg-background-secondary/30 text-foreground-secondary hover:border-accent hover:bg-background-tertiary hover:text-foreground'}"
                                     title={voiceline.caption}
                                 >
-                                    <span class="block truncate">{voiceline.voice_key.split('_').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ')}</span>
+                                    <span class="block truncate"
+                                        >{voiceline.voice_key
+                                            .split('_')
+                                            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                                            .join(' ')}</span
+                                    >
                                 </button>
                             {/each}
                         </div>

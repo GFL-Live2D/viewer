@@ -1,13 +1,19 @@
 <script lang="ts">
     import { SlidersHorizontal } from '@lucide/svelte';
 
-    let { modelName, modelCode, costumeName, variant, onToggleParameters } = $props<{
+    let {
+        modelName,
+        modelCode,
+        costumeName,
+        variant,
+        onToggleParameters,
+    }: {
         modelName: string;
         modelCode?: string;
         costumeName?: string;
         variant: string;
         onToggleParameters: () => void;
-    }>();
+    } = $props();
 </script>
 
 <div class="flex items-center justify-between gap-3 border-b border-neutral-700 p-6">

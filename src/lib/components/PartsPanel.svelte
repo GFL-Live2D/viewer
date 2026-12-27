@@ -1,7 +1,7 @@
 <script lang="ts">
-    import { ModelLoadingState } from '$lib/live2d/Live2DController.svelte';
-    import { Checkbox } from '$lib/components/ui/checkbox';
-    import { getControllerContext } from '$lib/live2d/controllerContext';
+    import { ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
+    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
 
     const controller = getControllerContext();
 
@@ -30,10 +30,7 @@
             </button>
         </div>
         <label class="mt-3 flex cursor-pointer items-center gap-3">
-            <Checkbox
-                checked={$controller?.state.highlightHoveredPart ?? true}
-                onCheckedChange={setHighlightEnabled}
-            />
+            <Checkbox checked={$controller?.state.highlightHoveredPart ?? true} onCheckedChange={setHighlightEnabled} />
             <span class="text-foreground text-sm">Highlight part on label hover</span>
         </label>
     </div>

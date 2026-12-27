@@ -3,7 +3,7 @@
         name = '',
         iconSize = 'h-4 w-4',
         iconColor = 'currentColor',
-    } = $props<{ name: string; iconSize?: string; iconColor?: string }>();
+    }: { name: string; iconSize?: string; iconColor?: string } = $props();
 
     let displayText = $derived.by(() => {
         return name.replace(' MOD3', '');

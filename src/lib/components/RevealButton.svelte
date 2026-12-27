@@ -7,12 +7,12 @@
         enableFlash = true,
         variant = 'responsive',
         onToggle = () => {},
-    } = $props<{
+    }: {
         isVisible: boolean;
         enableFlash?: boolean;
         variant?: 'responsive' | 'desktop';
         onToggle: () => void;
-    }>();
+    } = $props();
 
     let isHidden = $state(false);
     let isFlashing = $state(false);
@@ -86,7 +86,7 @@
         onclick={handleClick}
         class={[
             'border-border bg-background-secondary/95 text-foreground-secondary hover:border-accent hover:bg-accent/10 hover:text-foreground relative flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-500',
-            { flash: isFlashing, 'opacity-0 pointer-events-none': isHidden },
+            { flash: isFlashing, 'pointer-events-none opacity-0': isHidden },
         ]}
         title={isVisible ? 'Hide panels' : 'Show panels'}
         aria-label={isVisible ? 'Hide panels' : 'Show panels'}

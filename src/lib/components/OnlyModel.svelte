@@ -1,35 +1,36 @@
 <script lang="ts">
-    import GunViewer from '$lib/components/GunViewer.svelte';
-    import ErrorOverlay from '$lib/components/ErrorOverlay.svelte';
-    import { loadSingleModelData } from '$lib/model-data/gun';
-    import { resolveModel } from '$lib/modelResolve';
-    import { resolveVariant } from '$lib/model-data/variantPick';
-    import { flagEnabled, readInitParams, requestedVariant, URL_PARAM } from '$lib/urlSchema';
-    import type { Live2DModelIndex } from '$lib/model-data/live2d';
+    import GunViewer from '#lib/components/GunViewer.svelte';
+    import ErrorOverlay from '#lib/components/ErrorOverlay.svelte';
+    import { loadSingleModelData } from '#lib/model-data/gun.ts';
+    import { resolveModel } from '#lib/modelResolve.ts';
+    import { resolveVariant } from '#lib/model-data/variantPick.ts';
+    import { flagEnabled, readInitParams, requestedVariant, URL_PARAM } from '#lib/urlSchema.ts';
+    import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+    import type { ReadonlyURLSearchParams } from '$app/state';
 
-    let { models, aliases, assetBaseUrl, target, params } = $props<{
+    let {
+        models,
+        aliases,
+        assetBaseUrl,
+        target,
+        params,
+    }: {
         models: Live2DModelIndex[];
         aliases: Record<string, string>;
         assetBaseUrl: string;
         target: string;
-        params: URLSearchParams;
-    }>();
+        params: ReadonlyURLSearchParams;
+    } = $props();
 
     const model = $derived(target ? resolveModel(models, target, aliases) : null);
     const transparent = $derived(flagEnabled(params, URL_PARAM.transparent));
     const init = $derived(readInitParams(params));
 
     const resolveError = $derived(
-        !target
-            ? '?only needs a model, or a subdomain to take one from'
-            : !model
-              ? `No model matches "${target}"`
-              : '',
+        !target ? '?only needs a model, or a subdomain to take one from' : !model ? `No model matches "${target}"` : '',
     );
 
-    let loaded = $state<{ id: string; variants: string[]; motionData: any; voiceData: any } | null>(
-        null,
-    );
+    let loaded = $state<{ id: string; variants: string[]; motionData: any; voiceData: any } | null>(null);
     let loadError = $state('');
     let attempt = $state(0);
 
@@ -64,9 +65,7 @@
     });
 
     const ready = $derived(loaded?.id === model?.id ? loaded : null);
-    const variant = $derived(
-        ready ? resolveVariant(ready.variants, requestedVariant(params)) : 'normal',
-    );
+    const variant = $derived(ready ? resolveVariant(ready.variants, requestedVariant(params)) : 'normal');
 
     const name = $derived(model?.gunName || model?.code || '');
     const costume = $derived(model?.costumeName);

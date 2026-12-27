@@ -1,18 +1,16 @@
 <script lang="ts">
     import { building } from '$app/env';
     import { page } from '$app/state';
-    import GunViewer from '$lib/components/GunViewer.svelte';
-    import DataError from '$lib/components/DataError.svelte';
-    import { readInitParams } from '$lib/urlSchema';
-    import { loadSingleModelData } from '$lib/model-data/gun';
+    import GunViewer from '#lib/components/GunViewer.svelte';
+    import DataError from '#lib/components/DataError.svelte';
+    import { readInitParams } from '#lib/urlSchema.ts';
+    import { loadSingleModelData } from '#lib/model-data/gun.ts';
 
     let { data } = $props();
 
     const init = building ? {} : readInitParams(page.url.searchParams);
 
-    let loaded = $state<{ id: string; motionData: any; voiceData: any; assetBaseUrl: string } | null>(
-        null,
-    );
+    let loaded = $state<{ id: string; motionData: any; voiceData: any; assetBaseUrl: string } | null>(null);
     let loadFailed = $state(false);
 
     $effect(() => {
@@ -49,9 +47,7 @@
     const costume = $derived(data.model?.costumeName);
     const label = $derived(costume && costume !== name ? `${name} (${costume})` : name);
     const damaged = $derived(data.variant?.toLowerCase() === 'destroy');
-    const title = $derived(
-        `${label}${damaged ? ' Damaged' : ''} Live2D Model | GFL Live2D Viewer`,
-    );
+    const title = $derived(`${label}${damaged ? ' Damaged' : ''} Live2D Model | GFL Live2D Viewer`);
     const description = $derived(
         `Browser-based Live2D viewer for ${label} from Girls' Frontline. Play motions and voice lines, with focus tracking, zoom, and pan.`,
     );

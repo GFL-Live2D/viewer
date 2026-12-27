@@ -1,12 +1,12 @@
-import live2dData from '$lib/data/live2d.json';
-import namesData from '$lib/data/names.json';
-import aliasesData from '$lib/data/aliases.json';
-import variantsData from '$lib/data/variants.json';
-import costumesData from '$lib/data/costumes.json';
-import nameOverrides from '$lib/data/name-overrides.json';
-import { resolveModel } from '$lib/modelResolve';
-import type { Live2DCharacterEntry } from '$lib/live2d/types';
-export type { MotionData, VoiceData } from '$lib/live2d/types';
+import live2dData from '#lib/data/live2d.json';
+import namesData from '#lib/data/names.json';
+import aliasesData from '#lib/data/aliases.json';
+import variantsData from '#lib/data/variants.json';
+import costumesData from '#lib/data/costumes.json';
+import nameOverrides from '#lib/data/name-overrides.json';
+import { resolveModel } from '#lib/modelResolve.ts';
+import type { Live2DCharacterEntry } from '#lib/live2d/types.ts';
+export type { MotionData, VoiceData } from '#lib/live2d/types.ts';
 
 export interface Live2DModelIndex extends Live2DCharacterEntry {
     id: string;

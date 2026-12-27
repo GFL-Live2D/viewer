@@ -1,7 +1,7 @@
 import { error } from '@sveltejs/kit';
-import { findModelByName, getGunModelIndex, getGunModelVariants } from '$lib/model-data/live2d';
-import { displayVariant, internalVariant, modelSlugs } from '$lib/modelResolve';
-import { resolveVariant } from '$lib/model-data/variantPick';
+import { findModelByName, getGunModelIndex, getGunModelVariants } from '#lib/model-data/live2d.ts';
+import { displayVariant, internalVariant, modelSlugs } from '#lib/modelResolve.ts';
+import { resolveVariant } from '#lib/model-data/variantPick.ts';
 
 export async function loadModelRoute(modelParam: string, variantParam?: string) {
     const model = await findModelByName(modelParam);
@@ -32,9 +32,7 @@ export async function modelVariantEntries() {
     const paths = await Promise.all(
         models.map(async (m) => {
             const variants = await getGunModelVariants(m.directory);
-            return modelSlugs(m).flatMap((model) =>
-                variants.map((v) => ({ model, variant: displayVariant(v) })),
-            );
+            return modelSlugs(m).flatMap((model) => variants.map((v) => ({ model, variant: displayVariant(v) })));
         }),
     );
     return paths.flat();

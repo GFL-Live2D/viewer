@@ -2,39 +2,39 @@
     import { onDestroy, untrack } from 'svelte';
     import { slide } from 'svelte/transition';
     import { browser } from '$app/env';
-    import { afterNavigate, replaceState } from '$app/navigation';
+    import { afterNavigate, goto } from '$app/navigation';
     import { Check, ChevronDown, Info, ImageUp, Link, ArrowLeftRight } from '@lucide/svelte';
 
-    import MorphingChevron from '$lib/components/MorphingChevron.svelte';
-    import GunLive2D from '$lib/components/GunLive2D.svelte';
-    import CanvasOverlay from '$lib/components/CanvasOverlay.svelte';
-    import BackgroundManager from '$lib/components/BackgroundManager.svelte';
-    import ViewportControls from '$lib/components/ViewportControls.svelte';
-    import PanelControls from '$lib/components/PanelControls.svelte';
-    import GunPageHeader from '$lib/components/GunPageHeader.svelte';
-    import ModelFilters from '$lib/components/ModelFilters.svelte';
-    import ModelList from '$lib/components/ModelList.svelte';
-    import ModelInfoPanel from '$lib/components/ModelInfoPanel.svelte';
-    import GunNameDisplay from '$lib/components/GunNameDisplay.svelte';
-    import MotionControlsPanel from '$lib/components/MotionControlsPanel.svelte';
-    import ParametersPanel from '$lib/components/ParametersPanel.svelte';
-    import PartsPanel from '$lib/components/PartsPanel.svelte';
-    import RevealButton from '$lib/components/RevealButton.svelte';
-    import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-    import FullscreenToggle from '$lib/components/FullscreenToggle.svelte';
-    import SpeedDrawButton from '$lib/components/SpeedDrawButton.svelte';
-    import TabbedPanel from '$lib/components/TabbedPanel.svelte';
-    import ResizeHandle from '$lib/components/ResizeHandle.svelte';
-    import { Live2DController, ModelLoadingState } from '$lib/live2d/Live2DController.svelte';
-    import { provideControllerContext } from '$lib/live2d/controllerContext';
-    import { resolveModel } from '$lib/modelResolve';
-    import { filterModels, buildModelNames } from '$lib/modelFilter';
-    import { buildQuery } from '$lib/shareLinks';
-    import { sidePanelMinWidth, desktopMinWidth } from '$lib/breakpoints';
-    import names from '$lib/data/names.json';
-    import censorRules from '$lib/data/censor.json';
-    import * as Resizable from '$lib/components/ui/resizable';
-    import * as Popover from '$lib/components/ui/popover';
+    import MorphingChevron from '#lib/components/MorphingChevron.svelte';
+    import GunLive2D from '#lib/components/GunLive2D.svelte';
+    import CanvasOverlay from '#lib/components/CanvasOverlay.svelte';
+    import BackgroundManager from '#lib/components/BackgroundManager.svelte';
+    import ViewportControls from '#lib/components/ViewportControls.svelte';
+    import PanelControls from '#lib/components/PanelControls.svelte';
+    import GunPageHeader from '#lib/components/GunPageHeader.svelte';
+    import ModelFilters from '#lib/components/ModelFilters.svelte';
+    import ModelList from '#lib/components/ModelList.svelte';
+    import ModelInfoPanel from '#lib/components/ModelInfoPanel.svelte';
+    import GunNameDisplay from '#lib/components/GunNameDisplay.svelte';
+    import MotionControlsPanel from '#lib/components/MotionControlsPanel.svelte';
+    import ParametersPanel from '#lib/components/ParametersPanel.svelte';
+    import PartsPanel from '#lib/components/PartsPanel.svelte';
+    import RevealButton from '#lib/components/RevealButton.svelte';
+    import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+    import FullscreenToggle from '#lib/components/FullscreenToggle.svelte';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
+    import TabbedPanel from '#lib/components/TabbedPanel.svelte';
+    import ResizeHandle from '#lib/components/ResizeHandle.svelte';
+    import { Live2DController, ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
+    import { provideControllerContext } from '#lib/live2d/controllerContext.ts';
+    import { resolveModel } from '#lib/modelResolve.ts';
+    import { filterModels, buildModelNames } from '#lib/modelFilter.ts';
+    import { buildQuery } from '#lib/shareLinks.ts';
+    import { sidePanelMinWidth, desktopMinWidth } from '#lib/breakpoints.ts';
+    import names from '#lib/data/names.json';
+    import censorRules from '#lib/data/censor.json';
+    import * as Resizable from '#lib/components/ui/resizable/index.ts';
+    import * as Popover from '#lib/components/ui/popover/index.ts';
 
     import {
         selectedModel,
@@ -53,12 +53,12 @@
         preferredVariantKind,
         subdomainMode as storeSubdomainMode,
         subdomain as storeSubdomain,
-    } from '$lib/stores/gun-page';
-    import type { Live2DModelIndex } from '$lib/model-data/live2d.ts';
-    import { loadSingleModelData } from '$lib/model-data/gun';
-    import { copyShareLink, displayVariant, otherVariantOf } from '$lib/modelSelection';
-    import { applyInitState } from '$lib/initParams';
-    import { readInitParams, requestedVariant, URL_PARAM } from '$lib/urlSchema';
+    } from '#lib/stores/gun-page.ts';
+    import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+    import { loadSingleModelData } from '#lib/model-data/gun.ts';
+    import { copyShareLink, displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
+    import { applyInitState } from '#lib/initParams.ts';
+    import { readInitParams, requestedVariant, URL_PARAM } from '#lib/urlSchema.ts';
 
     let {
         models,
@@ -71,7 +71,7 @@
         subdomainMode = false,
         subdomain = '',
         subdomainModel = null,
-    } = $props<{
+    }: {
         models: Live2DModelIndex[];
         aliases: Record<string, string>;
         modelSearchTerms: Record<string, string>;
@@ -82,7 +82,7 @@
         subdomainMode?: boolean;
         subdomain?: string;
         subdomainModel?: Live2DModelIndex | null;
-    }>();
+    } = $props();
 
     let isLeftPanelOpen = $derived($uiState.isLeftPanelOpen);
     let isAllPanelsExpanded = $derived($uiState.isAllPanelsExpanded);
@@ -242,9 +242,7 @@
         };
     });
 
-    let modelData = $derived(
-        loadedModelData?.id === $selectedCharacterEntry?.id ? loadedModelData : null,
-    );
+    let modelData = $derived(loadedModelData?.id === $selectedCharacterEntry?.id ? loadedModelData : null);
 
     let filteredMotionData = $derived(modelData?.motionData?.[$selectedVariant]);
     let filteredVoiceData = $derived(modelData?.voiceData?.[$selectedVariant]);
@@ -277,7 +275,7 @@
     $effect(() => {
         if (!controller) return;
 
-        controller.setCaptionInsets(canvasInsets.left, canvasInsets.right, canvasInsets.bottom);
+        controller.setCaptionInsets(canvasInsets.left ?? 0, canvasInsets.right ?? 0, canvasInsets.bottom ?? 0);
     });
 
     $effect(() => {
@@ -286,7 +284,14 @@
 
     $effect(() => {
         if (!controller) return;
-        const { renderCaptionsOnCanvas, followParameterValues, focusWeight, isAlwaysFocus, showHitboxDebug, useCustomInitialPositioning } = controller.state;
+        const {
+            renderCaptionsOnCanvas,
+            followParameterValues,
+            focusWeight,
+            isAlwaysFocus,
+            showHitboxDebug,
+            useCustomInitialPositioning,
+        } = controller.state;
         viewerPreferences.set({
             renderCaptionsOnCanvas,
             followParameterValues,
@@ -379,7 +384,6 @@
         return t;
     });
 
-
     async function handleCopyLink() {
         const copied = await copyShareLink($selectedCharacterEntry, {
             subdomainMode,
@@ -428,10 +432,7 @@
         selectedCharacterEntry.set(entry ?? null);
     }
 
-    let otherVariant = $derived(
-        otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel),
-    );
-
+    let otherVariant = $derived(otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel));
     let animationSuspended = $derived(
         (controller?.state.isFrozen ?? false) || (controller?.state.motionsPaused ?? false),
     );
@@ -504,8 +505,7 @@
                 let targetVariant = '';
 
                 if (queryVariant) {
-                    targetVariant =
-                        variants.find((v) => v.toLowerCase() === queryVariant.toLowerCase()) || '';
+                    targetVariant = variants.find((v) => v.toLowerCase() === queryVariant.toLowerCase()) || '';
                 }
 
                 if (!targetVariant) {
@@ -521,7 +521,12 @@
     });
 
     let routerReady = $state(false);
-    afterNavigate(() => (routerReady = true));
+
+    afterNavigate(({ shallow, type }) => {
+        if (shallow && type === 'goto') return;
+
+        return (routerReady = true);
+    });
 
     $effect(() => {
         if (!routerReady || subdomainMode || !$selectedModel) return;
@@ -539,7 +544,7 @@
         const next = `${window.location.pathname}?${query}`;
         const settled = new URLSearchParams(query).toString();
         if (settled !== new URLSearchParams(window.location.search).toString()) {
-            replaceState(next, {});
+            goto(next, { shallow: true, replace: true });
         }
     });
 
@@ -616,8 +621,7 @@
         drawerHeight = Math.max(5, Math.min(100, newHeight));
     }
 
-    function handleDragEnd() {
-    }
+    function handleDragEnd() {}
 
     function handleDoubleClick() {
         drawerHeight = drawerHeight > 60 ? 45 : 75;
@@ -665,10 +669,7 @@
     {/if}
 </svelte:head>
 
-<div
-    class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}"
-    role="application"
->
+<div class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}" role="application">
     <BackgroundManager
         bind:this={bgManager}
         bind:isBgMoveMode
@@ -730,6 +731,7 @@
                     <div class="hidden 2xl:contents">
                         <GunPageHeader {baseHost} />
                         <ModelFilters onSelectModel={selectModelVariant} />
+
                         <ModelList {models} onSelectModel={selectModelVariant} formatVariant={getDisplayVariant} />
                     </div>
                     <div class="contents 2xl:hidden">
@@ -991,18 +993,16 @@
                 <Popover.Root>
                     <Popover.Trigger
                         class="border-border bg-background-secondary/95 text-foreground-tertiary hover:text-foreground fixed right-4 z-35 flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition md:hidden"
-                        style="bottom: calc({drawerHeight}vh + 1rem - 12px); opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI
-                            ? 'none'
-                            : 'auto'};"
+                        style="bottom: calc({drawerHeight}vh + 1rem - 12px); opacity: {hideUI
+                            ? 0
+                            : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                     >
                         <Info class="h-5 w-5" />
                     </Popover.Trigger>
                     <Popover.Content
                         class="border-border bg-background-secondary/95 max-h-[70vh] w-96 overflow-y-auto border"
-                        side="top"
+                        side="top"><GunPageHeader {baseHost} /></Popover.Content
                     >
-                        <GunPageHeader {baseHost} />
-                    </Popover.Content>
                 </Popover.Root>
 
                 <ResizeHandle

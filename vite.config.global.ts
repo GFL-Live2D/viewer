@@ -9,14 +9,8 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            'untitled-pixi-live2d-engine/cubism': resolve(
-                import.meta.dirname,
-                'src/lib/live2d/engineGlobal.ts',
-            ),
-            'untitled-pixi-live2d-engine': resolve(
-                import.meta.dirname,
-                'src/lib/live2d/engineGlobal.ts',
-            ),
+            'untitled-pixi-live2d-engine/cubism': resolve(import.meta.dirname, 'src/lib/live2d/engineGlobal.ts'),
+            'untitled-pixi-live2d-engine': resolve(import.meta.dirname, 'src/lib/live2d/engineGlobal.ts'),
         },
     },
     build: {

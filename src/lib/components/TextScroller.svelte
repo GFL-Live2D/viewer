@@ -3,11 +3,11 @@
         text = '',
         delay = 2000,
         duration = 3000,
-    } = $props<{
+    }: {
         text: string;
         delay?: number;
         duration?: number;
-    }>();
+    } = $props();
 
     let container = $state<HTMLDivElement>();
     let inner = $state<HTMLElement>();

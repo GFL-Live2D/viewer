@@ -1,5 +1,6 @@
-import { env as dynamic } from '$env/dynamic/public';
+import * as runtime from '$app/env/public';
 
+const dynamic = runtime as Record<string, string | undefined>;
 const vars = import.meta.env as Record<string, string | undefined>;
 
 function read(name: string): string | undefined {

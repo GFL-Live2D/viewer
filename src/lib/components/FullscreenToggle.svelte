@@ -1,6 +1,6 @@
 <script lang="ts">
     import { Maximize, Minimize } from '@lucide/svelte';
-    import SpeedDrawButton from '$lib/components/SpeedDrawButton.svelte';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
 
     let isFullscreen = $state(false);
 

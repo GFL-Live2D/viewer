@@ -1,14 +1,14 @@
 <script lang="ts">
     import { Info, Zap, SlidersHorizontal, Eye } from '@lucide/svelte';
-    import * as Tabs from '$lib/components/ui/tabs';
+    import * as Tabs from '#lib/components/ui/tabs/index.ts';
 
     let {
         activeTab = $bindable('info'),
         children,
-    } = $props<{
+    }: {
         activeTab?: 'info' | 'motions' | 'params' | 'parts';
         children?: any;
-    }>();
+    } = $props();
 
     const tabs = [
         { id: 'info' as const, label: 'Models', icon: Info },

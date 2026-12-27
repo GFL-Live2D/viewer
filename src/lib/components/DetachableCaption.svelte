@@ -9,12 +9,12 @@
         showProgressBar = false,
         motionProgress = 0,
         onDetachedChange,
-    } = $props<{
+    }: {
         caption: string | null;
         showProgressBar: boolean;
         motionProgress: number;
         onDetachedChange?: (isDetached: boolean) => void;
-    }>();
+    } = $props();
 
     let isDetached = $state(false);
     let panelRef: HTMLDivElement | null = $state(null);

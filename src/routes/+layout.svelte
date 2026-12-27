@@ -1,8 +1,8 @@
 <script lang="ts">
     import './layout.css';
-    import { theme } from '$lib/stores/theme';
-    import { DEFAULT_THEME, isEmbed, parseTheme, routeTheme, themeIcon } from '$lib/theme';
-    import { URL_PARAM } from '$lib/urlSchema';
+    import { theme } from '#lib/stores/theme.ts';
+    import { DEFAULT_THEME, isEmbed, parseTheme, routeTheme, themeIcon } from '#lib/theme.ts';
+    import { URL_PARAM } from '#lib/urlSchema.ts';
     import { page } from '$app/state';
 
     let { children } = $props();
@@ -14,9 +14,7 @@
         if (queryTheme && !embed) theme.set(queryTheme);
     });
 
-    let active = $derived(
-        embed ? (queryTheme ?? routeTheme(page.route.id) ?? DEFAULT_THEME) : $theme,
-    );
+    let active = $derived(embed ? (queryTheme ?? routeTheme(page.route.id) ?? DEFAULT_THEME) : $theme);
 
     $effect(() => {
         document.documentElement.dataset.theme = active;

@@ -1,11 +1,11 @@
 <script lang="ts">
     import { Move, Eye, Plus, Minus } from '@lucide/svelte';
-    import MorphingChevron from '$lib/components/MorphingChevron.svelte';
-    import SpeedDrawButton from '$lib/components/SpeedDrawButton.svelte';
-    import SpeedDrawIconButton from '$lib/components/SpeedDrawIconButton.svelte';
-    import { ZOOM_MIN, ZOOM_MAX } from '$lib/live2d/Live2DController.svelte';
-    import { uiState } from '$lib/stores/gun-page';
-    import { getControllerContext } from '$lib/live2d/controllerContext';
+    import MorphingChevron from '#lib/components/MorphingChevron.svelte';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
+    import SpeedDrawIconButton from '#lib/components/SpeedDrawIconButton.svelte';
+    import { ZOOM_MIN, ZOOM_MAX } from '#lib/live2d/Live2DController.svelte.ts';
+    import { uiState } from '#lib/stores/gun-page.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
 
     const controller = getControllerContext();
 
@@ -13,11 +13,11 @@
         hideChevronOnTablet = false,
         hideMobileChevron = false,
         isBgMoveMode = $bindable(false),
-    } = $props<{
+    }: {
         hideChevronOnTablet?: boolean;
         hideMobileChevron?: boolean;
         isBgMoveMode?: boolean;
-    }>();
+    } = $props();
 
     const step = 2;
 

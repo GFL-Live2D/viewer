@@ -1,4 +1,5 @@
-import { internalVariant } from '$lib/modelResolve';
+import type { ReadonlyURLSearchParams } from '$app/state';
+import { internalVariant } from '#lib/modelResolve.ts';
 
 export const URL_PARAM = {
     model: 'model',
@@ -31,12 +32,12 @@ export function isViewerUrlParam(key: string): key is ViewerUrlParam {
     return RESERVED_PARAMS.has(key);
 }
 
-export function flagEnabled(params: URLSearchParams, key: ViewerUrlParam): boolean {
+export function flagEnabled(params: ReadonlyURLSearchParams, key: ViewerUrlParam): boolean {
     const value = params.get(key);
     return value !== null && value !== '0' && value.toLowerCase() !== 'false';
 }
 
-export function requestedVariant(params: URLSearchParams): string {
+export function requestedVariant(params: ReadonlyURLSearchParams): string {
     const named = params.get(URL_PARAM.variant);
     if (named) return internalVariant(named);
 
@@ -65,14 +66,14 @@ export interface InitParams {
     bgAuto?: boolean;
 }
 
-function numberParam(params: URLSearchParams, key: ViewerUrlParam): number | undefined {
+function numberParam(params: ReadonlyURLSearchParams, key: ViewerUrlParam): number | undefined {
     const raw = params.get(key);
     if (raw === null || raw.trim() === '') return undefined;
     const value = Number(raw);
     return Number.isFinite(value) ? value : undefined;
 }
 
-function optionalFlag(params: URLSearchParams, key: ViewerUrlParam): boolean | undefined {
+function optionalFlag(params: ReadonlyURLSearchParams, key: ViewerUrlParam): boolean | undefined {
     return params.has(key) ? flagEnabled(params, key) : undefined;
 }
 
@@ -87,13 +88,13 @@ export function amplitudeToSlider(amplitude: number): number {
     return Math.round(Math.sqrt(Math.max(0, Math.min(1, amplitude))) * 100);
 }
 
-function volumeParam(params: URLSearchParams): number | undefined {
+function volumeParam(params: ReadonlyURLSearchParams): number | undefined {
     const value = numberParam(params, URL_PARAM.volume);
     if (value === undefined) return undefined;
     return sliderToAmplitude(value > 1 ? value : value * 100);
 }
 
-export function readInitParams(params: URLSearchParams): InitParams {
+export function readInitParams(params: ReadonlyURLSearchParams): InitParams {
     return {
         zoom: numberParam(params, URL_PARAM.zoom),
         offsetX: numberParam(params, URL_PARAM.x),
