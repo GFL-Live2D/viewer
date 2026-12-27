@@ -31,13 +31,11 @@ export function isViewerUrlParam(key: string): key is ViewerUrlParam {
     return RESERVED_PARAMS.has(key);
 }
 
-// A flag may be written bare, so ?transparent reads the same as ?transparent=1.
 export function flagEnabled(params: URLSearchParams, key: ViewerUrlParam): boolean {
     const value = params.get(key);
     return value !== null && value !== '0' && value.toLowerCase() !== 'false';
 }
 
-// Variant names double as bare query keys, so ?damaged reads the same as ?variant=damaged.
 export function requestedVariant(params: URLSearchParams): string {
     const named = params.get(URL_PARAM.variant);
     if (named) return internalVariant(named);

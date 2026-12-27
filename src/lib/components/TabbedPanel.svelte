@@ -20,7 +20,6 @@
 
 <div class="bg-background-secondary/95 flex h-full w-full flex-col overflow-hidden">
     <Tabs.Root bind:value={activeTab} class="flex h-full flex-col gap-0">
-        <!-- Tab Bar -->
         <Tabs.List class="border-border bg-background-secondary flex h-auto w-full rounded-none p-0 md:border-b">
             {#each tabs as tab}
                 <Tabs.Trigger
@@ -33,7 +32,6 @@
             {/each}
         </Tabs.List>
 
-        <!-- Tab Content -->
         <div class="flex-1 overflow-hidden">
             {@render children?.()}
         </div>

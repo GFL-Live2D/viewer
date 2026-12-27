@@ -5,7 +5,6 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Live2DController standalone demo</title>
 
-        <!-- GFL Live2d Viewer needs Cubism Core -->
         <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
 
         <style>
@@ -60,7 +59,7 @@
         <div id="status">loading...</div>
 
         <script type="module">
-            import { Live2DController } from 'https://cdn.jsdelivr.net/gh/GFL-Live2D/viewer@v0.6.1/dist/viewer.js';
+            import { Live2DController } from 'https://cdn.jsdelivr.net/gh/GFL-Live2D/viewer@v0.6.2/dist/viewer.js';
 
             const CDN = 'https://rawcdn.githack.com/GFL-Live2D/dump/527aac9245c06444d5d0259be843740915b715fd';
             const DIRECTORY = 'm4a1mod';
@@ -74,7 +73,6 @@
             const url = `${CDN}/models/${DIRECTORY}/${VARIANT}/${DIRECTORY}.data.json`;
             const { entry, motionData, voiceData } = await (await fetch(url)).json();
 
-            // Renderer init is awaited internally
             const ok = await controller.loadCharacter(entry, VARIANT, motionData, voiceData, true, CDN);
 
             if (!ok) {

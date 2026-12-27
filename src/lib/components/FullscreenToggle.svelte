@@ -4,7 +4,6 @@
 
     let isFullscreen = $state(false);
 
-    // Fullscreen can also be left via Esc or F11, so track the event rather than the click
     $effect(() => {
         const sync = () => (isFullscreen = !!document.fullscreenElement);
         sync();

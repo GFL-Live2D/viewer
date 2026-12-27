@@ -40,19 +40,15 @@
     let scrollFrame: number | undefined;
     let indicatorFrame: number | undefined;
 
-    // Roving tabindex: the list is one tab stop and arrow keys move within it, so tabbing past
-    // the list does not mean stepping through every row.
     let focusRow = $state(0);
     let focusCol = $state(0);
 
-    // Column 0 is the name button, the rest are that row's variant cells
     function rowLength(index: number): number {
         const model = $filteredModels[index];
         if (!model || isMobileTablet) return 1;
         return 1 + ($variantsByModel[model.directory]?.length ?? 0);
     }
 
-    // Entering the list lands on the selected model rather than the top of the list
     let tabStopRow = $derived.by(() => {
         if (focusRow > 0) return Math.min(focusRow, $filteredModels.length - 1);
         const selected = $filteredModels.findIndex((m) => m.id === $selectedModel);
@@ -178,7 +174,6 @@
 
     let previousSearchQuery = $searchQuery;
 
-    // A changed search owns the scroll position; selection changes own it otherwise.
     $effect(() => {
         const query = $searchQuery;
         if (query === previousSearchQuery) return;
@@ -267,8 +262,7 @@
                 <div
                     bind:this={listItemRefs[model.id]}
                     id={`model-list-item-${model.id}`}
-                    class="model-row flex transition-colors duration-200"
-                    class:is-selected={$selectedModel === model.id}
+                    class={['model-row flex transition-colors duration-200', { 'is-selected': $selectedModel === model.id }]}
                 >
                     <div class="model-row-id border-border bg-background-tertiary/50 flex shrink-0 items-center border-r px-2">
                         <span class="model-row-id-text margin-auto text-foreground-tertiary font-mono text-xs"
@@ -291,7 +285,7 @@
                             bind:this={containerRefs[model.id]}
                             onmouseenter={() => (hoveredModel = model.id)}
                             onmouseleave={() => (hoveredModel = null)}
-                            class:animate-scroll={scrollingContainers[model.id] && hoveredModel === model.id}
+                            class={{ 'animate-scroll': scrollingContainers[model.id] && hoveredModel === model.id }}
                             style="display: flex; align-items: center; will-change: transform; white-space: nowrap; transition: transform 0.3s ease-in-out;"
                         >
                             {#if $sortBy === 'name'}

@@ -27,17 +27,14 @@
     let controller = $state<Live2DController>();
     let canvas = $state<HTMLCanvasElement>();
 
-    // GunLive2D binds the controller but does not own its lifecycle
     $effect(() => {
         if (canvas && !controller) {
             controller = new Live2DController(canvas);
-            // A URL-placed model is framed by its query, so refitting would discard it
             controller.setAutoFitOnResize(!hasPlacement(init));
             applyInitState(controller, init);
         }
     });
 
-    // Placement needs a loaded model, and loadCharacter fits the model itself on the way in
     $effect(() => {
         if (controller?.state.loading !== ModelLoadingState.READY) return;
         untrack(() => controller?.applyPlacement(init));
@@ -48,7 +45,6 @@
 
 <svelte:head>
     {#if transparent}
-        <!-- The canvas already clears to alpha 0, so only the page beneath it has to give way -->
         <style>
             html,
             body {

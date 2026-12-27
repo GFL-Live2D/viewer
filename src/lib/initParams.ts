@@ -2,10 +2,6 @@ import type { InitParams } from '$lib/urlSchema';
 
 export type { InitParams } from '$lib/urlSchema';
 
-// Init-only overrides are consumed from the query on load. Normal dashboard URL rewrites keep the
-// selected model and variant; controls own the live state after that point.
-// Non-placement state, applied as soon as the controller exists. An absent key is left untouched,
-// so a stored preference survives, and background: false leaves ?bg to a caller that owns one.
 export function applyInitState(
     controller: {
         state: { renderCaptionsOnCanvas: boolean; focusWeight: number };
@@ -27,7 +23,6 @@ export function applyInitState(
     if (init.captions !== undefined) controller.state.renderCaptionsOnCanvas = init.captions;
     if (init.volume !== undefined) controller.setVolume(init.volume);
     if (init.background && options?.background !== false) {
-        // Placement first, so the sprite is sized as it lands rather than jumping afterwards
         controller.setBackgroundPlacement({
             x: init.bgX,
             y: init.bgY,

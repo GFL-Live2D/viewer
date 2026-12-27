@@ -25,13 +25,11 @@
         onReset: () => void;
     } = $props();
 
-    const THUMB_WIDTH = 8; // Matches .range-slider's thumb in layout.css
+    const THUMB_WIDTH = 8;
 
     let isAdjustingVolume = $state(false);
-    // The slider keeps showing the chosen level while muted, so it is not read through getVolume
     let volumePercent = $derived(amplitudeToSlider($controller?.state.volume ?? DEFAULT_VOLUME));
     let isMuted = $derived($controller?.state.muted ?? false);
-    // A thumb travels the track minus its own width, so its centre drifts inward from the percentage
     let thumbCentreOffset = $derived(THUMB_WIDTH * (0.5 - volumePercent / 100));
 
     let quotesUrl = $derived.by(() => {
@@ -46,7 +44,6 @@
     }
 </script>
 
-<!-- Motion Buttons Grid -->
 {#if $controller?.state.motionGroups?.length}
     <div class="overflow-y-auto px-6 py-4">
         <div class="mb-3 flex items-center justify-between">
@@ -116,7 +113,6 @@
                         oninput={(e) =>
                             $controller?.setVolume(sliderToAmplitude(parseInt(e.currentTarget.value, 10)))}
                         onpointerdown={(e) => {
-                            // Capture so releasing off the track still ends the drag
                             e.currentTarget.setPointerCapture(e.pointerId);
                             isAdjustingVolume = true;
                         }}
@@ -157,13 +153,13 @@
             </div>
 
             {#if $controller}
-                {@const unmappedVoicelines = $controller.getUnmappedVoicelines()}
+                {const unmappedVoicelines = $derived($controller.getUnmappedVoicelines())}
                 {#if unmappedVoicelines.length > 0}
                     <div class="mt-4">
                         <h4 class="text-foreground-tertiary text-xs font-medium mb-2">Voicelines</h4>
                         <div class="grid grid-cols-2 gap-2">
                             {#each unmappedVoicelines as voiceline}
-                                {@const isPlaying = $controller.state.showProgressBar && $controller.state.caption === voiceline.caption}
+                                {const isPlaying = $derived($controller.state.showProgressBar && $controller.state.caption === voiceline.caption)}
                                 <button
                                     onclick={() => $controller.playAudioOnly(voiceline.motionId)}
                                     class="border-border rounded border px-3 py-2 text-xs font-medium transition {isPlaying
@@ -182,9 +178,7 @@
     </div>
 {/if}
 
-<!-- Bottom Controls: Animation Progress -->
 <div class="mt-auto p-6">
-    <!-- Animation Progress & Caption -->
     <DetachableCaption
         showProgressBar={$controller?.state.showProgressBar ?? false}
         motionProgress={$controller?.state.motionProgress ?? 0}

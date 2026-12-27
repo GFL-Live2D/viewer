@@ -26,7 +26,6 @@
     let openAccess = $state<string[]>([]);
 
 
-    // The collapse animates to a height measured before it runs, so nested content has to fold first
     $effect(() => {
         if (!openSections.includes('about')) {
             openShortcuts = [];
@@ -34,7 +33,6 @@
         }
     });
 
-    // Falls back to a sample model so the snippet reads sensibly before a selection
     let embedUrl = $derived.by(() => {
         const entry = $selectedCharacterEntry ?? { code: 'pa-15' };
         const v = ($selectedVariant ?? '').toLowerCase();
@@ -55,7 +53,6 @@
             : buildPathEmbedLink(entry as Live2DModelIndex, ctx);
     });
 
-    // Browsers paint an opaque iframe background, so a see-through embed has to clear it too
     let embedSnippet = $derived(
         `<iframe src="${embedUrl}" width="100%" height="600" frameborder="0"` +
             ` style="background: transparent"></iframe>`,

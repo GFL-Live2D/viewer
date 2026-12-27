@@ -30,7 +30,6 @@ export default defineConfig({
         emptyOutDir: false,
         minify: true,
         rolldownOptions: {
-            // pixi.js/gif has no browser global, so it is bundled rather than externalised
             external: ['pixi.js'],
             output: {
                 comments: { legal: true },

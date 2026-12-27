@@ -19,7 +19,6 @@
         bgScale?: number;
     }>();
 
-    // Internal state for base scale
     let bgBaseScale = $state(1);
     let isDraggingBg = $state(false);
     const zoomSpring = new Spring(zoom, {
@@ -27,12 +26,10 @@
         damping: 0.8,
     });
 
-    // Only explicit UI-slider changes animate; direct manipulation stays under the pointer.
     $effect(() => {
         bgScale = bgBaseScale * Math.pow(1.1, zoomSpring.current);
     });
 
-    // Effect to update hasImage prop
     $effect(() => {
         hasImage = !!backgroundImage;
     });
@@ -67,13 +64,10 @@
 
     type BackgroundPlacement = { x?: number; y?: number; scale?: number; auto?: boolean };
 
-    // The zoom control steps by 1.1x, so a plain multiplier has to be expressed in those steps
     function scaleToZoom(scale: number) {
         return Math.log(scale) / Math.log(1.1);
     }
 
-    // Fits the image inside the viewport, so any source lands at the same size and position.
-    // Placement offsets are relative to that fit, or to unscaled origin when auto is off.
     function fitAndSet(src: string, placement?: BackgroundPlacement) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
@@ -145,7 +139,6 @@
                         loadAndSetBackgroundImage(blob);
                     }
                 } catch (err) {
-                    // Silently fail
                 }
             }
         }
@@ -183,7 +176,6 @@
         }
     }
 
-    // Touch support for drag
     $effect(() => {
         const opts = { passive: false };
         window.addEventListener('touchstart', handleWindowTouchStart, opts);
@@ -211,7 +203,6 @@
     function handleWindowTouchStart(e: TouchEvent) {
         if (!backgroundImage) return;
 
-        // Check if target is interactive (button, input, link, etc.)
         const target = e.target as HTMLElement;
         if (target.closest('button, a, input, textarea, [role="button"], .interactive')) {
             return;

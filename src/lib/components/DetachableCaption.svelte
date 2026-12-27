@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Maximize2, Minimize2 } from '@lucide/svelte';
     import { onMount, onDestroy } from 'svelte';
+    import type { Attachment } from 'svelte/attachments';
     import { fly, fade } from 'svelte/transition';
 
     let {
@@ -73,7 +74,6 @@
         const target = e.target as HTMLElement;
         if (target.closest('.no-drag')) return;
 
-        // Native resize handles are usually around 15-20px, we use 30px to be safe and comfortable
         const rect = panelRef.getBoundingClientRect();
         const offsetX = e.clientX - rect.left;
         const offsetY = e.clientY - rect.top;
@@ -94,7 +94,7 @@
     function detach() {
         const startWidth = 400;
         const startX = (window.innerWidth - startWidth) / 2;
-        const startY = window.innerHeight - 200; // 200px from bottom
+        const startY = window.innerHeight - 200;
 
         pos = { x: startX, y: startY };
         size = { width: startWidth, height: 'auto' };
@@ -107,21 +107,18 @@
         onDetachedChange?.(false);
     }
 
-    function portal(node: HTMLElement) {
+    const portal: Attachment<HTMLElement> = (node) => {
         if (portalContainer) {
             portalContainer.appendChild(node);
         }
-        return {
-            destroy() {
-                if (node.parentNode) {
-                    node.parentNode.removeChild(node);
-                }
-            },
+        return () => {
+            if (node.parentNode) {
+                node.parentNode.removeChild(node);
+            }
         };
-    }
+    };
 </script>
 
-<!-- Inline (attached) version -->
 {#if !isDetached}
     {#if showProgressBar}
         <div class="mb-4">
@@ -158,7 +155,6 @@
         </div>
     {/if}
 {:else}
-    <!-- Placeholder when detached -->
     {#if showProgressBar}
         <div class="mb-4">
             <div class="mb-2 flex items-center justify-between">
@@ -174,7 +170,6 @@
         </div>
     {/if}
 
-    <!-- Attach button placeholder -->
     <div
         class="border-border bg-background-tertiary/20 mb-4 rounded-lg border border-dashed px-4 py-3"
         transition:fade={{ duration: 150 }}
@@ -192,10 +187,9 @@
     </div>
 {/if}
 
-<!-- Floating detached panel (portaled to body) -->
 {#if isDetached && caption}
     <div
-        use:portal
+        {@attach portal}
         bind:this={panelRef}
         role="dialog"
         aria-label="Detached caption"
@@ -212,7 +206,6 @@
             </p>
         </div>
 
-        <!-- Floating Attach Button (Top Right) -->
         <button
             onclick={attach}
             class="hover:bg-background-tertiary text-foreground-tertiary hover:text-foreground no-drag absolute top-2 right-2 z-10 cursor-pointer rounded-md p-1.5 transition-colors"
@@ -224,9 +217,7 @@
 {/if}
 
 <style>
-    /* Any additional specific styles if tailwind isn't enough */
     .detachable-panel {
-        /* Hardware acceleration for smooth dragging */
         transform: translate3d(0, 0, 0);
         will-change: left, top, width;
     }

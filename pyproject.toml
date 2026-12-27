@@ -4,8 +4,8 @@ version = "0.1.0"
 description = "Live2D model extraction and conversion scripts"
 requires-python = ">=3.10"
 dependencies = [
-    "yamlium>=0.1.14",
-    "pyyaml>=6.0",
-    "boto3>=1.26.0",
-    "python-dotenv>=1.2.3",
+    "yamlium>=0.3.2",
+    "pyyaml>=6.0.5",
+    "boto3>=1.45.8",
+    "python-dotenv>=1.2.5",
 ]

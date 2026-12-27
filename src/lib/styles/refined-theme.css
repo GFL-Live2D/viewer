@@ -1,11 +1,8 @@
-/* Gallery theme: performance-optimised typography and utilities */
 
-/* Performance: CSS containment for panels */
 .panel-container {
     contain: layout style paint;
 }
 
-/* Performance-safe spinner animation */
 .spinner {
     display: inline-block;
     width: 1.5rem;
@@ -22,7 +19,6 @@
     }
 }
 
-/* GPU-accelerated slide-in animation */
 @keyframes slide-in-left {
     from {
         transform: translateX(-20px);
@@ -39,7 +35,6 @@
     animation: slide-in-left 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Stagger Animation for Lists */
 .animate-stagger > * {
     animation: slide-in-left 0.4s cubic-bezier(0.4, 0, 0.2, 1) backwards;
 }
@@ -64,20 +59,17 @@
     animation-delay: 200ms;
 }
 
-/* Selection Color */
 ::selection {
     background-color: var(--accent-primary);
     color: var(--surface-primary);
 }
 
-/* Very minimal, optional glow */
 .ambient-glow {
     position: absolute;
     pointer-events: none;
     background: radial-gradient(ellipse at center, rgb(var(--accent-primary) / 0.08) 0%, transparent 70%);
 }
 
-/* Speed Draw Button Hover Effects */
 .speed-draw-button:hover:not([data-state='on']) {
     border-color: var(--color-accent);
     background-color: color-mix(in srgb, var(--color-accent) 10%, var(--color-background-secondary));
@@ -88,7 +80,6 @@
     background-color: var(--accent-hover);
 }
 
-/* Speed Draw Icon Button Hover Effects */
 .speed-draw-icon-button:hover {
     background-color: color-mix(in srgb, var(--color-accent) 10%, transparent);
     color: var(--color-foreground);

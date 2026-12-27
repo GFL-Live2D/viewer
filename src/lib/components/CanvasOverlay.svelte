@@ -15,7 +15,6 @@
         children: import('svelte').Snippet;
     } = $props();
 
-    // Null insets leave the CSS breakpoint defaults in place, which is what SSR renders with.
     let overrides = $derived(
         [
             leftInset === null ? '' : `--overlay-left:${leftInset}px;`,
@@ -30,8 +29,6 @@
 </div>
 
 <style>
-    /* Defaults mirror the panel layout at each breakpoint so the server-rendered overlay is
-       already centred in the visible canvas area. JS overrides these once panels move. */
     .canvas-overlay {
         left: var(--overlay-left, 0px);
         right: var(--overlay-right, 0px);

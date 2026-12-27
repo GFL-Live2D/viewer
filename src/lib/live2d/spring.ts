@@ -1,6 +1,3 @@
-// Spring integrator driven externally by update() from a render tick.
-// Velocity is derived from the previous value rather than stored, which keeps
-// the simulation stable when frame deltas vary.
 export class Spring {
     current: number;
     target: number;
@@ -30,8 +27,6 @@ export class Spring {
         }
     }
 
-    // dt is elapsed time in 60fps frames, matching Pixi ticker.deltaTime.
-    // Clamped so a backgrounded tab cannot resume with a huge impulse.
     update(dt = 1) {
         if (this.current === this.target && this.last === this.current) return;
 

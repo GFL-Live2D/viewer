@@ -22,7 +22,7 @@ make sure `vgmstream-cli` and `ffmpeg` are on `PATH`:
 winget install vgmstream.vgmstream   # Windows
 winget install Gyan.FFmpeg           # Windows
 brew install vgmstream               # macOS
-brew install ffmpeg                   # macOS
+brew install ffmpeg                  # macOS
 ```
 
 Other platforms: grab a build from [the releases page](https://github.com/vgmstream/vgmstream/releases).

@@ -15,7 +15,6 @@
         params: URLSearchParams;
     }>();
 
-    // Embeds name one model, so a miss is an error rather than a substitution
     const model = $derived(target ? resolveModel(models, target, aliases) : null);
     const transparent = $derived(flagEnabled(params, URL_PARAM.transparent));
     const init = $derived(readInitParams(params));

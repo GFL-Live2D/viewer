@@ -3,7 +3,6 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import dts from 'vite-plugin-dts';
 import { resolve } from 'node:path';
 
-// Bundles Live2DController without SvelteKit, for use as a plain ES module.
 export default defineConfig({
     plugins: [
         svelte(),

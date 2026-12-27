@@ -4,7 +4,6 @@ export type Theme = 'sangvis' | 'paradeus';
 
 export const DEFAULT_THEME: Theme = 'sangvis';
 
-// Embed routes carry no toggle, so they pin a theme rather than follow the visitor's preference
 const EMBED_THEME: Theme = 'paradeus';
 const EMBED_ROUTES = new Set(['/[model]', '/[model]/[variant]']);
 
@@ -12,7 +11,6 @@ export function routeTheme(routeId: string | null): Theme | null {
     return EMBED_ROUTES.has(routeId ?? '') ? EMBED_THEME : null;
 }
 
-// `?only` strips the dashboard down to the model, taking the toggle with it
 export function isEmbed(routeId: string | null, params: URLSearchParams): boolean {
     return EMBED_ROUTES.has(routeId ?? '') || params.get(URL_PARAM.only) !== null;
 }

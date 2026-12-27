@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { building } from '$app/environment';
+    import { building } from '$app/env';
     import { page } from '$app/state';
     import GunViewer from '$lib/components/GunViewer.svelte';
     import DataError from '$lib/components/DataError.svelte';
@@ -8,7 +8,6 @@
 
     let { data } = $props();
 
-    // The prerendered shell has no query. The browser consumes these once when the route loads.
     const init = building ? {} : readInitParams(page.url.searchParams);
 
     let loaded = $state<{ id: string; motionData: any; voiceData: any; assetBaseUrl: string } | null>(

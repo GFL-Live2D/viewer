@@ -4,7 +4,6 @@ import { env } from '$lib/publicEnv';
 
 export { displayVariant, internalVariant } from '$lib/modelResolve';
 
-// The variant a swap button switches to, undefined when the model has only one
 export function otherVariantOf(
     entry: Live2DModelIndex | null,
     currentVariant: string,
@@ -20,7 +19,6 @@ export interface CopyLinkOptions {
     variant: string;
 }
 
-// Resolves false when the clipboard is unavailable, so callers can skip the copied indicator
 export async function copyShareLink(
     entry: Live2DModelIndex | null,
     opts: CopyLinkOptions,

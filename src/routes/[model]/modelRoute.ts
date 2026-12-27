@@ -3,7 +3,6 @@ import { findModelByName, getGunModelIndex, getGunModelVariants } from '$lib/mod
 import { displayVariant, internalVariant, modelSlugs } from '$lib/modelResolve';
 import { resolveVariant } from '$lib/model-data/variantPick';
 
-// Motion and voice rows live beside the model on the CDN, so only names resolve here
 export async function loadModelRoute(modelParam: string, variantParam?: string) {
     const model = await findModelByName(modelParam);
     if (!model) error(404, `No model matches "${modelParam}"`);

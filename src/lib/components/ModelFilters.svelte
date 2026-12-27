@@ -42,7 +42,6 @@
         statsTick = null;
     }
 
-    // Loaded on first enable so the library stays out of every bundle that never toggles it
     async function togglePerfMonitor() {
         showPerfMonitor = !showPerfMonitor;
 
@@ -83,7 +82,6 @@
         return buildWikiLink($modelNames[entry.id] || entry.gunName);
     });
 
-    // An unset density is resolved by CSS, which publishes the result as --density
     function toggleDensity(e: MouseEvent) {
         const current = getComputedStyle(e.currentTarget as HTMLElement).getPropertyValue('--density');
         listDensity.set(current.trim() === 'table' ? 'list' : 'table');
@@ -213,9 +211,8 @@
                         toggleVariants(),
                         filterButtonClass,
                         'min-w-[110px]',
+                        !wikiUrl && 'pointer-events-none opacity-50',
                     )}
-                    class:pointer-events-none={!wikiUrl}
-                    class:opacity-50={!wikiUrl}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <ExternalLink class="shrink-0 text-yellow-500" />

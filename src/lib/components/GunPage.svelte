@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onDestroy, untrack } from 'svelte';
     import { slide } from 'svelte/transition';
-    import { browser } from '$app/environment';
+    import { browser } from '$app/env';
     import { afterNavigate, replaceState } from '$app/navigation';
     import { Check, ChevronDown, Info, ImageUp, Link, ArrowLeftRight } from '@lucide/svelte';
 
@@ -88,14 +88,11 @@
     let isAllPanelsExpanded = $derived($uiState.isAllPanelsExpanded);
     let isParametersPanelOpen = $derived($uiState.isParametersPanelOpen);
 
-    // UI visibility state: controls opacity of panels and speed dials.
-    // Resolved server-side from ?ui=0 so SSR ships the hidden layout; no flash on hydration.
-    let hideUI = $state(hideUIOnLoad);
+    let hideUI = $state(untrack(() => hideUIOnLoad));
     let shouldApplyInitialCaptionMode = true;
 
     let isInitializing = $state(false);
 
-    // Read once: the query is rewritten as the viewer is used, so these are load-time only
     const initParams = browser ? readInitParams(new URLSearchParams(window.location.search)) : {};
 
     let buttonFadeTimer: NodeJS.Timeout | undefined = undefined;
@@ -104,10 +101,8 @@
     let bgHasImage = $state(false);
     let bgManager = $state<BackgroundManager | undefined>();
 
-    // BackgroundManager owns this, so a ?bg seeds it rather than calling the controller directly
     let backgroundImage = $state('');
 
-    // Seeded once through the manager so ?bg gets the same fit as a drop or paste
     let bgSeeded = false;
     $effect(() => {
         if (bgManager && initParams.background && !bgSeeded) {
@@ -144,13 +139,11 @@
         return window.location.host;
     });
 
-    // Panels build their own share links, so the routing mode has to reach them
     $effect(() => {
         storeSubdomainMode.set(subdomainMode);
         storeSubdomain.set(subdomain);
     });
 
-    // Set outside an effect so the prerendered HTML carries the list instead of hydrating into it
     modelNames.set(buildModelNames(untrack(() => models)));
     variantsByModel.set(untrack(() => variantsByModelProp));
 
@@ -159,22 +152,20 @@
         variantsByModel.set(variantsByModelProp);
     });
 
-    let isBgMoveMode = $state(false); // Managed by BackgroundManager
+    let isBgMoveMode = $state(false);
 
     let controller = $state<Live2DController>();
     const controllerContext = provideControllerContext();
     let canvas = $state<HTMLCanvasElement>();
-    let controllerKey = $state(0); // Bumped to rebuild the renderer on reset
+    let controllerKey = $state(0);
 
     let activeTab = $state<'info' | 'motions' | 'params' | 'parts'>('info');
-    let isTabPanelOpen = $state(true); // For tablet collapse
-    let drawerHeight = $state(45); // Mobile drawer height as percentage (40-85%)
+    let isTabPanelOpen = $state(true);
+    let drawerHeight = $state(45);
     let mobileModelDetailsExpanded = $state(false);
     let dragStartY = $state(0);
     let dragStartHeight = $state(0);
 
-    // Null until measured on the client. Inset-positioned overlays stay unrendered while it is
-    // null, since SSR would otherwise bake in zero insets that hydration does not repaint.
     let viewport = $state<{ width: number; height: number } | null>(
         browser ? { width: window.innerWidth, height: window.innerHeight } : null,
     );
@@ -192,10 +183,7 @@
         return () => window.removeEventListener('resize', updateViewport);
     });
 
-    // Keep transient canvas UI centered in the currently visible model area. Null before the
-    // viewport is measured, which leaves CanvasOverlay on its CSS breakpoint defaults.
     let canvasInsets = $derived.by(() => {
-        // hideUI is resolved server-side, so its zero insets are safe to emit before measuring.
         if (hideUI) return { left: 0, right: 0, bottom: 0 };
         if (!viewport) return { left: null, right: null, bottom: null };
 
@@ -260,7 +248,6 @@
 
     let filteredMotionData = $derived(modelData?.motionData?.[$selectedVariant]);
     let filteredVoiceData = $derived(modelData?.voiceData?.[$selectedVariant]);
-    // Fallback source for idle-only damaged variants lacking their own voicelines.
     let filteredNormalVoiceData = $derived(modelData?.voiceData?.['normal']);
 
     $effect(() => {
@@ -278,18 +265,15 @@
             controller.state.showHitboxDebug = prefs.showHitboxDebug;
             controller.state.useCustomInitialPositioning = prefs.useCustomInitialPositioning;
 
-            // Applied last so a query overrides the stored preference it names
             applyInitState(controller, initParams, { background: false });
         }
     });
 
-    // Placement needs a loaded model, and loadCharacter fits the model itself on the way in
     $effect(() => {
         if (controller?.state.loading !== ModelLoadingState.READY) return;
         untrack(() => controller?.applyPlacement(initParams));
     });
 
-    // Keep canvas captions centered in the area not covered by visible side panels.
     $effect(() => {
         if (!controller) return;
 
@@ -317,7 +301,6 @@
         controllerContext.set(controller);
     });
 
-    // Initial set runs during SSR, where effects do not, so the prerendered list is not empty
     storeFilteredModels.set(untrack(() => filteredModels));
     $effect(() => {
         storeFilteredModels.set(filteredModels);
@@ -338,9 +321,42 @@
 
     let currentDisplayVariant = $derived(getDisplayVariant($selectedVariant));
 
+    const SITE_TITLE = 'GFL Live2D Viewer';
+    const SITE_DESCRIPTION =
+        "Browser-based Live2D viewer for Girls' Frontline. Browse every T-Doll and costume, play motions and voice lines, and embed any model in your own page.";
+    let siteOrigin = $state('');
+    $effect(() => {
+        siteOrigin = location.origin;
+    });
+    let siteJsonLd = $derived(
+        JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'WebSite',
+            name: SITE_TITLE,
+            url: `${siteOrigin}/`,
+        }),
+    );
+
+    let randomPickId = $state('');
+    let visitorPresent = $state(false);
+
+    $effect(() => {
+        if (!randomPickId || visitorPresent) return;
+        const reveal = () => (visitorPresent = true);
+        const events = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'blur'] as const;
+        const onVisibility = () => document.hidden && reveal();
+        for (const e of events) window.addEventListener(e, reveal, { once: true, passive: true });
+        document.addEventListener('visibilitychange', onVisibility);
+        return () => {
+            for (const e of events) window.removeEventListener(e, reveal);
+            document.removeEventListener('visibilitychange', onVisibility);
+        };
+    });
+
     let pageTitle = $derived.by(() => {
         const entry = $selectedCharacterEntry;
-        if (!entry) return 'Live2D Viewer';
+        if (!entry) return SITE_TITLE;
+        if (randomPickId && !visitorPresent && $selectedModel === randomPickId) return SITE_TITLE;
 
         let n = selectedModelName;
         if ((!n || n === '') && entry) {
@@ -376,13 +392,11 @@
         setTimeout(() => (isCopied = false), 2000);
     }
 
-    // Turn off always-focus when variant changes, and reset slider/parts tracking
     $effect(() => {
         $selectedVariant;
         resetUIState();
     });
 
-    // Apply censoring when variant loads or censoring toggle changes
     $effect(() => {
         $selectedVariant;
         $decensor;
@@ -406,7 +420,6 @@
     });
 
     function selectModelVariant(modelId: string, variant: string = 'normal') {
-        // The renderer swaps models in place, so only a first selection waits on controller setup
         isInitializing = !controller;
         selectedModel.set(modelId);
         selectedVariant.set(variant);
@@ -419,7 +432,6 @@
         otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel),
     );
 
-    // Reset Model is the way back to a moving model, so it is highlighted while movement is off
     let animationSuspended = $derived(
         (controller?.state.isFrozen ?? false) || (controller?.state.motionsPaused ?? false),
     );
@@ -456,8 +468,6 @@
         }
     }
 
-    // Full renderer teardown. Reserved for the reset button, which is the way out of a frozen
-    // or otherwise stuck viewer; model switching reuses the live renderer instead.
     function resetModel() {
         if (controller) {
             controller.cleanup();
@@ -467,7 +477,6 @@
     }
 
     $effect(() => {
-        // Init: resolve model+variant from ?model=&variant= query, then the subdomain, else random
         if (models.length > 0 && !$selectedModel) {
             let initialModel: Live2DModelIndex | undefined;
             let queryVariant = '';
@@ -486,8 +495,8 @@
             }
 
             if (!initialModel) {
-                // Random pick comes from the visible list so filters don't get contradicted on load
                 initialModel = filteredModels[Math.floor(Math.random() * filteredModels.length)];
+                randomPickId = initialModel?.id ?? '';
             }
 
             if (initialModel) {
@@ -515,12 +524,10 @@
     afterNavigate(() => (routerReady = true));
 
     $effect(() => {
-        // In subdomain mode the hostname carries the model, so the query stays as the visitor left it
         if (!routerReady || subdomainMode || !$selectedModel) return;
 
         if (!$selectedCharacterEntry) return;
 
-        // A space reads better than +, and the browser encodes it on the way into the address bar
         const query = buildQuery({
             model: $selectedCharacterEntry,
             variant: currentDisplayVariant,
@@ -530,7 +537,6 @@
         });
 
         const next = `${window.location.pathname}?${query}`;
-        // The browser reports search encoded, so both sides are compared through the same parser
         const settled = new URLSearchParams(query).toString();
         if (settled !== new URLSearchParams(window.location.search).toString()) {
             replaceState(next, {});
@@ -580,7 +586,6 @@
                 const currentFocus = controller?.state.isAlwaysFocus ?? false;
                 controller?.setAlwaysFocus(!currentFocus);
                 break;
-            // Buttons zoom past the slider limits, so the keys stay unclamped to match
             case '+':
             case '=':
                 e.preventDefault();
@@ -603,7 +608,7 @@
     }
 
     function handleDrag(e: PointerEvent) {
-        const deltaY = dragStartY - e.clientY; // Negative = drag down
+        const deltaY = dragStartY - e.clientY;
         const viewportHeight = window.innerHeight;
         const deltaPercent = (deltaY / viewportHeight) * 100;
         const newHeight = dragStartHeight + deltaPercent;
@@ -627,6 +632,17 @@
 
 <svelte:head>
     <title>{pageTitle}</title>
+    <meta name="description" content={SITE_DESCRIPTION} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_TITLE} />
+    <meta property="og:title" content={SITE_TITLE} />
+    <meta property="og:description" content={SITE_DESCRIPTION} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={SITE_TITLE} />
+    <meta name="twitter:description" content={SITE_DESCRIPTION} />
+    {#if siteOrigin}
+        {@html `<script type="application/ld+json">${siteJsonLd}</script>`}
+    {/if}
     <link rel="preload" as="image" href="/gfloading.gif" />
     {#if transparent}
         <style>
@@ -649,12 +665,10 @@
     {/if}
 </svelte:head>
 
-<!-- Root Container: Full Screen, Stacked Layout -->
 <div
     class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}"
     role="application"
 >
-    <!-- Background Manager (handles image, drag/drop, paste, zoom, pan) -->
     <BackgroundManager
         bind:this={bgManager}
         bind:isBgMoveMode
@@ -665,7 +679,6 @@
         bind:bgY
         bind:bgScale
     />
-    <!-- LAYER 1: Canvas (Fixed Background) -->
     <div class="absolute inset-0 isolate z-0">
         {#if $selectedCharacterEntry}
             {#key controllerKey}
@@ -686,7 +699,6 @@
             {/key}
         {/if}
 
-        <!-- Initial Loading GIF (before model selection) -->
         {#if !$selectedCharacterEntry}
             <CanvasOverlay
                 bg={transparent ? 'bg-transparent' : 'bg-background/80'}
@@ -702,29 +714,25 @@
         {/if}
     </div>
 
-    <!-- LAYER 2: UI Overlay -->
     <div class="pointer-events-none absolute inset-0 z-10 flex justify-between">
-        <!-- DESKTOP/TABLET LAYOUT (md+) -->
         <div class="hidden w-full justify-between md:flex">
-            <!-- LEFT PANEL WRAPPER (desktop 2xl+: 600px, tablet md-xl: 400px) -->
             <div
-                class="absolute top-0 bottom-0 left-0 z-20 flex w-[400px] flex-col transition-transform duration-600 ease-in-out 2xl:w-[600px]"
-                class:-translate-x-full={!isLeftPanelOpen}
+                class={[
+                    'absolute top-0 bottom-0 left-0 z-20 flex w-[400px] flex-col transition-transform duration-600 ease-in-out 2xl:w-[600px]',
+                    !isLeftPanelOpen && '-translate-x-full',
+                ]}
             >
                 <div
                     class="border-border bg-background-secondary/95 flex h-full w-full flex-col overflow-hidden border-r transition-opacity duration-600 ease-in-out"
                     style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                     inert={!isLeftPanelOpen}
                 >
-                    <!-- Width is only known after hydration, so CSS hides the branch that does not
-                         apply and keeps the tab bar off desktop during SSR -->
                     <div class="hidden 2xl:contents">
                         <GunPageHeader {baseHost} />
                         <ModelFilters onSelectModel={selectModelVariant} />
                         <ModelList {models} onSelectModel={selectModelVariant} formatVariant={getDisplayVariant} />
                     </div>
                     <div class="contents 2xl:hidden">
-                        <!-- Tablet: Tabbed content -->
                         <TabbedPanel bind:activeTab>
                             {#if activeTab === 'info'}
                                 <div class="custom-scrollbar flex h-full flex-col overflow-hidden">
@@ -782,18 +790,15 @@
                     </div>
                 </div>
 
-                <!-- LEFT SPEED DIAL: Positioned at right edge of panel (slides with panel) -->
                 <div
                     class="absolute top-4 left-full z-50 ml-4 flex flex-row items-start gap-3 transition-opacity duration-600 ease-in-out"
                     style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                 >
                     <div class="flex flex-col gap-3">
-                        <!-- Theme Toggle (tablet+) -->
                         <div class="hidden md:block">
                             <ThemeToggle />
                         </div>
 
-                        <!-- Panel toggle chevron (tablet only, md-xl) - matches desktop styling -->
                         <SpeedDrawButton
                             onclick={togglePanel}
                             class="hidden md:flex 2xl:hidden"
@@ -804,18 +809,15 @@
                             <MorphingChevron class="h-5 w-5" pointsRight={!isLeftPanelOpen} />
                         </SpeedDrawButton>
 
-                        <!-- Viewport Controls (chevron hidden on tablet, shown on desktop only) -->
                         <ViewportControls hideChevronOnTablet={true} bind:isBgMoveMode />
                     </div>
 
-                    <!-- Fullscreen sits beside the theme toggle, tablet+ only to match it -->
                     <div class="hidden md:block">
                         <FullscreenToggle />
                     </div>
                 </div>
             </div>
 
-            <!-- PANELS PARENT CONTAINER (desktop only, 2xl+) -->
             <div
                 class="absolute top-0 right-0 bottom-0 z-20 hidden transition-transform ease-in-out select-none 2xl:flex {hideUI
                     ? 'translate-x-full'
@@ -826,12 +828,10 @@
                         : 'translate-x-[300px]'}"
                 style="transition-duration: {isParametersPanelOpen ? 600 : 300}ms;"
             >
-                <!-- RIGHT SPEED DIAL: Positioned relative to right panel edge (desktop only) -->
                 <div
                     class="absolute top-4 right-full z-50 mr-4 flex flex-col items-end gap-3"
                     style="pointer-events: auto;"
                 >
-                    <!-- HideUI Button (always visible) + Swap Variant Button (hideable) -->
                     <div class="flex flex-row gap-3">
                         {#if otherVariant}
                             <button
@@ -853,7 +853,6 @@
                         />
                     </div>
 
-                    <!-- BG Controls (hideable) -->
                     <PanelControls {bgHasImage} bind:isBgMoveMode bind:bgZoom {bgManager} {hideUI} />
                 </div>
 
@@ -862,7 +861,6 @@
                     style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                     inert={hideUI || !isAllPanelsExpanded}
                 >
-                    <!-- PANEL A: Parameters and Parts (slides within parent) -->
                     <div
                         class="transition-width overflow-hidden duration-300 ease-in-out {isParametersPanelOpen
                             ? 'w-[300px]'
@@ -874,14 +872,12 @@
                             class="border-border bg-background-secondary/95 flex h-full w-[300px] flex-col border-l"
                         >
                             <Resizable.PaneGroup direction="vertical" class="h-full w-full">
-                                <!-- PARAMETERS SECTION: Top 2/3 (Default 65%) -->
                                 <Resizable.Pane defaultSize={65}>
                                     <ParametersPanel />
                                 </Resizable.Pane>
 
                                 <Resizable.Handle withHandle />
 
-                                <!-- PARTS SECTION: Bottom 1/3 (Default 35%) -->
                                 <Resizable.Pane defaultSize={35}>
                                     <PartsPanel />
                                 </Resizable.Pane>
@@ -889,18 +885,15 @@
                         </div>
                     </div>
 
-                    <!-- PANEL B: Original Controls (slides within parent) -->
                     <div
                         id="panel-b"
                         class="custom-scrollbar border-border bg-background-secondary/95 flex w-[300px] flex-col overflow-y-auto border-l"
                         inert={hideUI}
                     >
-                        <!-- Model Info (collapsible on mobile) -->
                         <div class="border-border bg-background-secondary/50 border-b">
                             <ModelInfoPanel onSwapVariant={selectModelVariant} />
                         </div>
 
-                        <!-- Utility Buttons (Desktop) -->
                         <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-3">
                             <button
                                 onclick={handleReset}
@@ -933,9 +926,7 @@
             </div>
         </div>
 
-        <!-- SPEED DIALS (Mobile/Tablet only, hidden on desktop) -->
         <div class="pointer-events-none 2xl:hidden">
-            <!-- Top left: Theme Toggle + Viewport Controls (mobile only) -->
             <div
                 class="pointer-events-auto fixed top-4 left-4 z-20 flex flex-row items-start gap-3 transition-opacity duration-600 md:hidden"
                 style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
@@ -947,9 +938,7 @@
                 <FullscreenToggle />
             </div>
 
-            <!-- Top right: HideUI + BG controls -->
             <div class="pointer-events-auto fixed top-4 right-4 z-20 flex flex-col items-end gap-3">
-                <!-- HideUI button (always visible, manages its own fade) + Swap Variant Button (hideable) -->
                 <div class="flex flex-row gap-3">
                     {#if otherVariant}
                         <button
@@ -966,9 +955,7 @@
                     <RevealButton isVisible={!hideUI} enableFlash={hideUIOnLoad} onToggle={handleRevealToggle} />
                 </div>
 
-                <!-- BG controls wrapper (affected by hideUI) -->
                 <div class="flex flex-col gap-3">
-                    <!-- ImageUp button (mobile/tablet only, always visible) -->
                     <button
                         onclick={() => document.getElementById('bg-upload-input')?.click()}
                         class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-300 2xl:hidden {hideUI
@@ -978,7 +965,6 @@
                     >
                         <ImageUp class="h-5 w-5" />
                     </button>
-                    <!-- Hidden file input for background upload -->
                     <input
                         id="bg-upload-input"
                         type="file"
@@ -988,7 +974,6 @@
                         aria-label="Select background image file"
                     />
 
-                    <!-- BG controls (mobile/tablet, only when image loaded) -->
                     {#if bgHasImage}
                         <div class="flex flex-col gap-3 2xl:hidden">
                             <PanelControls {bgHasImage} bind:isBgMoveMode bind:bgZoom {bgManager} {hideUI} />
@@ -998,13 +983,11 @@
             </div>
         </div>
 
-        <!-- MOBILE LAYOUT (bottom drawer, sm only) -->
         <div
             class="absolute inset-x-0 bottom-0 z-30 flex transition-opacity duration-600 md:hidden"
             style="height: {drawerHeight}vh; opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
         >
             <div class="relative flex w-full flex-col">
-                <!-- Info Popover Button (floating above drawer) -->
                 <Popover.Root>
                     <Popover.Trigger
                         class="border-border bg-background-secondary/95 text-foreground-tertiary hover:text-foreground fixed right-4 z-35 flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition md:hidden"
@@ -1179,13 +1162,11 @@
 </div>
 
 <style>
-    /* CSS Containment: Isolate panel repaints (performance) */
     #panel-a,
     #panel-b {
         contain: layout style paint;
     }
 
-    /* Custom Scrollbar for panels */
     :global(.custom-scrollbar::-webkit-scrollbar) {
         width: 6px;
     }
@@ -1200,7 +1181,6 @@
         background: var(--color-foreground-tertiary);
     }
 
-    /* Non-selectable labels */
     :global(.user-select-none) {
         user-select: none;
         -webkit-user-select: none;
@@ -1209,7 +1189,6 @@
         pointer-events: none;
     }
 
-    /* Stats.js performance monitor position at top center */
     :global(#stats) {
         position: fixed !important;
         top: 0 !important;

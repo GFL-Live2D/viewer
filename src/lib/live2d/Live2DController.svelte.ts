@@ -1,6 +1,5 @@
 import * as PIXI from 'pixi.js';
 import { Graphics } from 'pixi.js';
-// Dynamic import used for Live2DModel to avoid SSR crashes regarding 'document'
 import type { Live2DModel } from 'untitled-pixi-live2d-engine';
 import { Spring } from './spring';
 import type {
@@ -41,7 +40,6 @@ import live2dOverrides from '../data/live2d-overrides.json';
 export const ZOOM_MIN = -20;
 export const ZOOM_MAX = 20;
 
-// Zoom values are logarithmic
 const ZOOM_BASE = 1.1;
 
 export enum ModelLoadingState {
@@ -51,9 +49,6 @@ export enum ModelLoadingState {
     ERROR = 'error',
 }
 
-// Internal structure types for untitled-pixi-live2d-engine
-// We need these to access internal properties that are not exposed in the public type definitions
-// or to fix type mismatches where the library uses 'any' or incorrect types.
 interface ExtendedModelSettings {
     layout?: {
         scale?: number;
@@ -77,7 +72,7 @@ interface PrivateMotion {
     _motionData?: {
         duration: number;
     };
-    File?: string; // Sometimes attached directly
+    File?: string;
 }
 
 interface ExtendedMotionManager {
@@ -116,22 +111,22 @@ export interface Live2DState {
     currentMotionIndex: number;
     scaleMultiplier: number;
     focusWeight: number;
-    volume: number; // Linear amplitude for voice lines, 0..1. The UI slider is its square root.
-    muted: boolean; // Silences playback without disturbing the chosen volume
+    volume: number;
+    muted: boolean;
     showHitboxDebug: boolean;
-    groupAudioState: Record<string, boolean>; // Cache for UI: "groupName:index" -> isLoaded
-    isMoveMode: boolean; // Move/drag mode toggle
-    isAlwaysFocus: boolean; // Always-on focus tracking toggle
+    groupAudioState: Record<string, boolean>;
+    isMoveMode: boolean;
+    isAlwaysFocus: boolean;
     parameters: Live2DParameterState[];
     parts: Live2DPartState[];
-    highlightHoveredPart: boolean; // Tint a part on the model while its label is hovered
-    overriddenParams: number[]; // Indices of parameters pinned to a manual value
-    isFrozen: boolean; // Suspend breath, physics, pose and focus so manual values hold still
-    motionsPaused: boolean; // Motions stopped and idle disabled until a motion is played
-    followParameterValues: boolean; // Auto-update parameters from animation
-    forceLipSync: boolean; // Enable library lip sync (audio-driven, additive to animation)
-    renderCaptionsOnCanvas: boolean; // Draw captions directly on canvas
-    useCustomInitialPositioning: boolean; // Apply CanvasOrigin centering and live2d-overrides.json nudges on load
+    highlightHoveredPart: boolean;
+    overriddenParams: number[];
+    isFrozen: boolean;
+    motionsPaused: boolean;
+    followParameterValues: boolean;
+    forceLipSync: boolean;
+    renderCaptionsOnCanvas: boolean;
+    useCustomInitialPositioning: boolean;
 }
 
 export class Live2DController {
@@ -139,13 +134,13 @@ export class Live2DController {
     model: Live2DModel | undefined;
     private canvas: HTMLCanvasElement;
     private bgSprite: PIXI.Sprite | null = null;
-    private bgUrl: string | null = null; // URL passed to Assets.load for the current bgSprite's texture
-    private modelUrl: string | null = null; // model3.json URL of the currently loaded model
+    private bgUrl: string | null = null;
+    private modelUrl: string | null = null;
     private highlightedPartId: string | null = null;
-    private paramOverrides = new Map<number, number>(); // parameter index -> pinned value
+    private paramOverrides = new Map<number, number>();
     private applyOverrides?: () => void;
     private frozenEffects?: { breath: unknown; physics: unknown; pose: unknown; eyeBlink: unknown };
-    private GifSource: any; // Set once pixi.js/gif is imported in initPixi
+    private GifSource: any;
     private captionText: PIXI.Text | null = null;
     private captionInsets = { left: 0, right: 0, bottom: 0 };
     private isCanvasCaptionSuppressed = false;
@@ -163,7 +158,7 @@ export class Live2DController {
         currentMotionIndex: 0,
         scaleMultiplier: 0,
         focusWeight: 3,
-        volume: 0.25, // A centred slider, since position is squared to reach amplitude
+        volume: 0.25,
         muted: false,
         showHitboxDebug: false,
         groupAudioState: {},
@@ -183,12 +178,12 @@ export class Live2DController {
 
     private motionMap: MotionDataMap = {};
     private voiceMap: VoiceDataMap = {};
-    private normalVoiceMap: VoiceDataMap = {}; // Fallback for idle-only damaged variants
+    private normalVoiceMap: VoiceDataMap = {};
     private currentCharacterCode: string = '';
     private currentVariant: string = '';
     private currentRenderOverride: Live2DCharacterEntry['renderOverride'];
     private assetBaseUrl: string = '/assets';
-    private fileToMotionId: Record<string, number> = {}; // MotionFile -> MotionID mapping
+    private fileToMotionId: Record<string, number> = {};
 
     private motionMetadata: Record<string, Array<{ duration: number; fps: number; probability?: number }>> = {};
     private motionGroups: string[] = [];
@@ -198,7 +193,7 @@ export class Live2DController {
     private dragStart = { x: 0, y: 0 };
     private modelStart = { x: 0, y: 0 };
     private baseScale = 0.1;
-    private defaultZoom = 1; // Default zoom from model metadata (Layout.Scale)
+    private defaultZoom = 1;
     private zoomSpring: Spring;
 
     private resizeObserver: ResizeObserver | null = null;
@@ -207,7 +202,7 @@ export class Live2DController {
 
     private gestureManager: any = null;
     private pinchZoomEnabled = true;
-    private directZoom: number | null = null; // When set, use this zoom value instead of spring (for hard: true updates)
+    private directZoom: number | null = null;
 
     private loadId = 0;
 
@@ -219,12 +214,10 @@ export class Live2DController {
     private motionDuration = 0;
 
     private currentAudio: HTMLAudioElement | null = null;
-    private audioPromiseCache: Map<string, Promise<string>> = new Map(); // key -> Promise<BlobURL>
+    private audioPromiseCache: Map<string, Promise<string>> = new Map();
     private audioProgressInterval: number | null = null;
-    private audioPlayPending: boolean = false; // Held while an audio-only voiceline loads and plays
+    private audioPlayPending: boolean = false;
 
-    // Resolves once `this.app` is initialized. PIXI v8's Application.init() is async,
-    // so anything touching `this.app` must await this first.
     private initPromise: Promise<void>;
 
     constructor(canvas: HTMLCanvasElement) {
@@ -240,24 +233,16 @@ export class Live2DController {
         window.addEventListener('resize', this.handleCanvasResize);
 
         this.initPromise = this.initPixi();
-        // Rejection is surfaced by whoever awaits initPromise, this only stops the
-        // unhandled rejection fired when nothing is awaiting it yet.
         this.initPromise.catch(() => {});
     }
 
     private async initPixi() {
-        // Must register before the renderer is created (app.init below), otherwise the
-        // engine falls back to lazily patching the render pipe on first draw. Imported from
-        // the same /cubism chunk as Live2DModel below, since each entry point bundles its
-        // own copy of these classes and the render pipe's instanceof check needs them to match.
         const { Live2DPlugin } = await import('untitled-pixi-live2d-engine/cubism');
         PIXI.extensions.add(Live2DPlugin);
 
         const { GifSource } = await import('pixi.js/gif');
         this.GifSource = GifSource;
 
-        // Cubism draws through raw GL calls, so the canvas fallback renderer can never work.
-        // Failing here beats letting the engine throw once per frame from inside the ticker.
         if (!PIXI.isWebGLSupported()) {
             throw new Error(
                 'WebGL is unavailable, so this model cannot be rendered. Please enable WebGL in your browser and reload.',
@@ -271,7 +256,6 @@ export class Live2DController {
             width,
             height,
             resolution: dpr * 2,
-            // CSS owns the canvas's displayed size. Pixi only scales its backing buffer.
             autoDensity: false,
             antialias: false,
             backgroundAlpha: 0,
@@ -348,8 +332,6 @@ export class Live2DController {
         });
     };
 
-    // Refitting is optional because it discards a viewer's explicit pan/zoom placement. Renderer
-    // resizing itself is always observed so a standalone canvas follows its container.
     public setAutoFitOnResize(enabled: boolean) {
         this.autoFitOnResize = enabled;
     }
@@ -388,7 +370,6 @@ export class Live2DController {
                     !this.isCanvasCaptionSuppressed &&
                     this.state.caption
                 ) {
-                    // Replace <> with space for canvas display (UI box uses newline instead)
                     this.captionText.text = this.state.caption.replace(/<>/g, ' ');
                     this.captionText.visible = true;
                 } else {
@@ -417,7 +398,6 @@ export class Live2DController {
         if (!this.model) return;
 
         const zoomValue = this.directZoom !== null ? this.directZoom : this.zoomSpring.current;
-        // Final Scale = Base (Fit to Screen) * Default (Layout.Scale) * UserOffset (Spring/Direct)
         const userScaleFactor = Math.pow(ZOOM_BASE, zoomValue);
         const targetScale = this.baseScale * this.defaultZoom * userScaleFactor;
         this.model.scale.set(targetScale, targetScale);
@@ -439,7 +419,6 @@ export class Live2DController {
         }
 
         try {
-            // Inside the try so a renderer init failure reaches the error overlay
             this.state.loadingStep = 'Starting renderer';
             await this.initPromise;
             if (this.loadId !== myLoadId) return false;
@@ -472,15 +451,10 @@ export class Live2DController {
                     const url = await p;
                     URL.revokeObjectURL(url);
                 } catch (err) {
-                    // Silently ignore revocation errors
                 }
             });
             this.audioPromiseCache.clear();
 
-            // Note: We DO NOT cleanup the previous model yet to prevent flickering.
-            // We verify the new model fully loads first (Swap pattern).
-
-            // Use directory if present (from extract-live2d.py), else fall back to code
             const dirName = entry.directory || entry.code;
             this.currentCharacterCode = entry.code;
             this.assetBaseUrl = assetBaseUrl;
@@ -494,7 +468,6 @@ export class Live2DController {
 
             if (this.loadId !== myLoadId) return false;
 
-            // Load model via URL with custom interaction (focus only on left click down)
             let newModel: any;
             try {
                 newModel = await Live2DModel.from(modelUrl, {
@@ -547,10 +520,10 @@ export class Live2DController {
 
             await Promise.all(allMotionLoadPromises);
 
-            if (this.loadId !== myLoadId) return false; // Should have been caught by cleanup check logic if we swapped earlier, but good for safety if we add async steps.
+            if (this.loadId !== myLoadId) return false;
 
             await Promise.all([
-                this.extractMotionDurationsFromModel(), // Uses this.model
+                this.extractMotionDurationsFromModel(),
                 this.loadMotionData(entry, motionData),
                 this.loadVoiceData(String(entry.id), voiceData, normalVoiceData),
             ]);
@@ -558,9 +531,8 @@ export class Live2DController {
             this.preloadAllVoiceLines();
 
             this.state.loadingStep = 'Setting up';
-            this.state.motionGroups = [...this.motionGroups]; // Update UI now that metadata is ready
+            this.state.motionGroups = [...this.motionGroups];
 
-            // Borrowed and idle-only voicelines play as bare audio, so nothing else would move the mouth.
             const isIdleOnly =
                 this.motionGroups.length === 0 || (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
             this.setForceLipSync(isIdleOnly || this.shouldBorrowNormalVoice());
@@ -581,7 +553,6 @@ export class Live2DController {
 
             return true;
         } catch (err: any) {
-            // A superseded load's error is irrelevant, only the current one surfaces to the UI.
             if (this.loadId === myLoadId) {
                 this.state.error = err.message;
                 this.state.loading = ModelLoadingState.ERROR;
@@ -591,9 +562,8 @@ export class Live2DController {
     }
 
     private extractDefaultZoom() {
-        // We must access internalModel.settings.json (raw) to find it reliably.
         const model = this.model;
-        if (!model) return; // Should not happen if called correctly
+        if (!model) return;
 
         const internalModel = model.internalModel;
         if (!internalModel || !internalModel.settings) {
@@ -603,11 +573,9 @@ export class Live2DController {
         const settings = internalModel.settings as unknown as ExtendedModelSettings;
         let scale: number | undefined;
 
-        // Try to access raw JSON if available (settings.json is typed as JSONObject in library)
         const rawJson = settings.json;
 
         if (rawJson) {
-            // 1. Cubism 3/4: FileReferences.Layout.Scale
             if (rawJson.FileReferences && rawJson.FileReferences.Layout) {
                 const rawLayout = rawJson.FileReferences.Layout;
                 if (typeof rawLayout.Scale === 'number') {
@@ -615,14 +583,12 @@ export class Live2DController {
                 }
             }
 
-            // 2. Cubism 2: layout.scale (or Layout.Scale depending on legacy format)
             if (scale === undefined && rawJson.layout) {
                 if (typeof rawJson.layout.scale === 'number') scale = rawJson.layout.scale;
                 else if (typeof rawJson.layout.Scale === 'number') scale = rawJson.layout.Scale;
             }
         }
 
-        // 3. Normalized fallback (unlikely to work for Scale but good hygiene)
         if (scale === undefined && settings.layout) {
             if (typeof settings.layout.scale === 'number') scale = settings.layout.scale;
             else if (typeof settings.layout.Scale === 'number') scale = settings.layout.Scale;
@@ -660,7 +626,6 @@ export class Live2DController {
 
         const motionManager = internalModel.motionManager;
 
-        // Loaded motions are stored in motionGroups (structure: Record<groupName, (Motion | undefined | null)[]>)
         if (!motionManager.motionGroups) {
             throw new Error('motionGroups not available on motion manager');
         }
@@ -714,8 +679,6 @@ export class Live2DController {
             throw new Error('Motion data is empty for model ' + entry.id);
         }
 
-        // motionData is already pre-filtered by model ID and variant on the server
-        // Structure: { motionId -> MotionData }
         const modelMotions = motionData;
 
         this.motionMap = {};
@@ -725,10 +688,6 @@ export class Live2DController {
             const motion = m;
             this.motionMap[motion.id] = motion;
 
-            // Build file -> motion ID map for onMotionStart lookup
-            // Motion metadata stores: "motions/touch_1.mtn"
-            // model3.json uses: "motions/touch_1.motion3.json"
-            // Convert to .motion3.json format for lookup
             if (motion.motion_name) {
                 const motion3Path = motion.motion_name.replace('.mtn', '.motion3.json');
                 this.fileToMotionId[motion3Path] = motion.id;
@@ -737,8 +696,6 @@ export class Live2DController {
                 this.fileToMotionId[basename3] = motion.id;
             }
 
-            // Build probability lookup by group and index
-            // Parse group and index from motion data (need to get from model during loading)
         }
 
     }
@@ -748,8 +705,6 @@ export class Live2DController {
             throw new Error('Voice data not provided by server for model ' + modelId);
         }
 
-        // voiceData is already pre-filtered by model ID and variant on the server
-        // Structure: { motionId -> { voice_key, caption } }
         if (typeof voiceData !== 'object') {
             throw new Error('Invalid voice data structure: expected object, got ' + typeof voiceData);
         }
@@ -761,23 +716,19 @@ export class Live2DController {
     private bgTransform = { x: 0, y: 0, scale: 1 };
     private bgRequest = 0;
     private bgAutoFit = false;
-    private bgPlaced = false; // A BackgroundManager drives the transform itself, so it never sets this
+    private bgPlaced = false;
     private bgPlacement: { x?: number; y?: number; scale?: number } = {};
 
     public async setBackground(url: string | null): Promise<void> {
         await this.initPromise;
 
-        // Overlapping calls share bgSprite and bgUrl, so a superseded one must not touch either
         const request = ++this.bgRequest;
 
-        // Cleanup old sprite. Its texture is owned by Assets (loaded via Assets.load below),
-        // so release it through Assets.unload rather than destroying the texture directly.
         if (this.bgSprite) {
             this.app.stage.removeChild(this.bgSprite);
             this.bgSprite.destroy({ children: true });
             this.bgSprite = null;
         }
-        // Unloading the URL being loaded would destroy the incoming texture too
         if (this.bgUrl && this.bgUrl !== url) {
             await PIXI.Assets.unload(this.bgUrl).catch(() => {});
         }
@@ -786,10 +737,8 @@ export class Live2DController {
         if (!url || request !== this.bgRequest) return;
 
         try {
-            // Texture.fromURL doesn't exist in Pixi v8; Assets.load is the replacement.
             const resource = await PIXI.Assets.load(url);
 
-            // GIFs load as a GifSource, not a Texture, and need GifSprite to animate.
             const { GifSprite } = await import('pixi.js/gif');
             if (request !== this.bgRequest) return;
 
@@ -804,7 +753,6 @@ export class Live2DController {
 
             this.app.stage.addChildAt(this.bgSprite, 0);
         } catch (err) {
-            // Silently ignore background loading errors
         }
     }
 
@@ -813,7 +761,6 @@ export class Live2DController {
         this.applyBackgroundTransform();
     }
 
-    // Mirrors the viewer's own fit, for callers with no BackgroundManager to size the image
     public setBackgroundPlacement(placement: Live2DBackgroundPlacement) {
         this.bgAutoFit = placement.auto !== false;
         this.bgPlacement = placement;
@@ -824,7 +771,6 @@ export class Live2DController {
         }
     }
 
-    // Offsets and scale are relative to the fitted size, or to the raw image when auto is off
     private placeBackground() {
         if (!this.bgSprite || !this.bgPlaced) return;
 
@@ -862,8 +808,6 @@ export class Live2DController {
         this.bgSprite.scale.set(scale);
     }
 
-    // moc3 "repeat" params should wrap at min/max instead of clamping. The SDK defaults to
-    // overriding that flag off, so we opt in to let moc3-authored repeat parameters wrap.
     private setupRepeatParameters(model: Live2DModel) {
         const coreModel = (model.internalModel as unknown as ExtendedInternalModel).coreModel;
         coreModel?.setOverrideFlagForModelParameterRepeat?.(false);
@@ -884,8 +828,6 @@ export class Live2DController {
 
         model.automator.autoHitTest = true;
 
-        // Runs once per model load against a reused window, so every listener drops its prior
-        // registration before re-adding
         this.removeWindowInteractionListeners();
         window.addEventListener('pointerup', this.handleGlobalPointerUp);
 
@@ -929,19 +871,17 @@ export class Live2DController {
     }
 
     private async setupGestureManager() {
-        // Client-only: interact.js requires browser APIs
         if (!this.model || typeof window === 'undefined') return;
-        // Bound to the canvas, not the model, so a model swap must not stack a second set
         if (this.gestureManager) return;
 
         try {
             const interact = (await import('interactjs')).default;
 
-            let isGestureActive = false; // Track which action is active to prevent conflicts
+            let isGestureActive = false;
 
             const canvasElement = this.canvas;
 
-            let pinchStartScaleMultiplier = 0; // Track UI target zoom at gesture start
+            let pinchStartScaleMultiplier = 0;
             interact(canvasElement)
                 .gesturable({})
                 .on('gesturestart', (event: any) => {
@@ -950,13 +890,11 @@ export class Live2DController {
                         return;
                     }
                     isGestureActive = true;
-                    // Start from the rendered value so interrupting a slider animation cannot jump.
                     pinchStartScaleMultiplier = this.getCurrentZoom();
                 })
                 .on('gesturemove', (event: any) => {
                     if (!this.model || !this.pinchZoomEnabled || !isGestureActive) return;
 
-                    // No limits here - model can zoom to any level, only UI slider has limits
                     const scaleFactor = Math.pow(ZOOM_BASE, pinchStartScaleMultiplier);
                     const gestureScale = scaleFactor * event.scale;
                     const targetScaleMultiplier = Math.log(gestureScale) / Math.log(ZOOM_BASE);
@@ -972,18 +910,14 @@ export class Live2DController {
                     if (!isGestureActive) return;
                     isGestureActive = false;
                     pinchStartScaleMultiplier = 0;
-                    // The hard updates keep the spring synchronised, so releasing never rebounds.
                     this.directZoom = null;
                 });
 
             this.gestureManager = { destroy: () => interact(canvasElement).unset() };
         } catch (err) {
-            // Silently ignore gesture manager initialization errors
         }
     }
 
-    // model3.json group names (TapHead/TapBody/etc) don't reliably match their touch_area,
-    // so resolve hit areas via STC's own touch_area and is_hurt fields instead.
     private findGroupsForHitArea(area: string): string[] {
         const model = this.model;
         if (!model) return [];
@@ -1011,14 +945,13 @@ export class Live2DController {
     private handleTap(hitAreas: string[]) {
         const model = this.model;
         if (hitAreas.length === 0 || !model) {
-            this.stopAudioProgress(); // Release the slot the hit handler claimed
+            this.stopAudioProgress();
             return;
         }
 
         const isIdleOnly = this.motionGroups.length === 0 ||
             (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
 
-        // Hit area names are arbitrary, so a lone "head" box may still cover the whole model
         const hasTouchMotion = hitAreas.some((area) => this.findGroupsForHitArea(area).length > 0);
 
         if ((isIdleOnly || this.shouldBorrowNormalVoice()) && !hasTouchMotion) {
@@ -1026,7 +959,6 @@ export class Live2DController {
             if (unmappedVoicelines.length > 0) {
                 const randomIndex = Math.floor(Math.random() * unmappedVoicelines.length);
                 const voiceline = unmappedVoicelines[randomIndex];
-                // Hit handler already claimed the playback slot, so hold it across the async audio load
                 this.playAudioOnly(voiceline.motionId);
                 return;
             }
@@ -1052,7 +984,7 @@ export class Live2DController {
 
         const groupNames = Object.keys(groupWeights);
         if (groupNames.length === 0) {
-            this.stopAudioProgress(); // Release the slot the hit handler claimed
+            this.stopAudioProgress();
             return;
         }
 
@@ -1131,7 +1063,6 @@ export class Live2DController {
                             }
                         };
                     } catch (err) {
-                        // Silently ignore audio playback errors
                     }
                 };
                 playAudioWithDelay();
@@ -1158,7 +1089,6 @@ export class Live2DController {
     }
 
     private getAudioUrl(charCode: string, voiceKey: string): string {
-        // charCode is STC's own voice bank id, which can differ from the skin code (e.g. HK416_0).
         const baseId = (charCode || this.currentCharacterCode.split('_')[0]).toUpperCase();
 
         return `${this.assetBaseUrl}/audio/${baseId}/${baseId}_${voiceKey}_JP.ogg`;
@@ -1192,7 +1122,7 @@ export class Live2DController {
                     }
                 }
 
-                this.audioPromiseCache.delete(url); // Remove failed promise so we can retry
+                this.audioPromiseCache.delete(url);
                 throw err;
             }
         })();
@@ -1202,12 +1132,11 @@ export class Live2DController {
     }
 
     private getFallbackAudioUrl(originalUrl: string): string {
-        // URL format: {assetBaseUrl}/audio/{baseId}/{baseId}_{voiceKey}_JP.ogg
         const voiceKeyPattern = /_([A-Z0-9_]+)_JP\.ogg$/i;
         const match = originalUrl.match(voiceKeyPattern);
 
         if (!match) {
-            return originalUrl; // Invalid format, return original
+            return originalUrl;
         }
 
         const voiceKey = match[1];
@@ -1237,7 +1166,6 @@ export class Live2DController {
     }
 
     private updateGroupAudioState(loadedKey: string) {
-        // Keyed per group+index since each motion variant is its own button in the grid.
         const model = this.model;
         if (!model) return;
 
@@ -1247,7 +1175,7 @@ export class Live2DController {
 
             for (let index = 0; index < defs.length; index++) {
                 const key = `${group}:${index}`;
-                if (this.state.groupAudioState[key]) continue; // Already loaded
+                if (this.state.groupAudioState[key]) continue;
 
                 const file = defs[index]?.File;
                 if (!file) continue;
@@ -1269,7 +1197,6 @@ export class Live2DController {
     }
 
     async playAudioOnly(motionId: number) {
-        // Claim the slot before any await, else rapid taps race through during the audio fetch
         if (this.audioPlayPending) return;
         this.audioPlayPending = true;
         this.state.showProgressBar = true;
@@ -1293,8 +1220,6 @@ export class Live2DController {
 
             this.stopAudio();
 
-            // Use the library's own speak() so it drives lipsync through its analyser,
-            // rather than a plain HTMLAudioElement the library's update loop doesn't see.
             const played = await model.speak(blobUrl, {
                 volume: this.getVolume(),
                 onFinish: () => this.stopAudioProgress(),
@@ -1361,7 +1286,6 @@ export class Live2DController {
         this.motionDuration = 0;
     }
 
-    // A damaged variant with zero voice rows is an STC gap, not a silent character, so normal's lines stand in.
     private shouldBorrowNormalVoice(): boolean {
         if (this.currentVariant === 'normal') return false;
         const hasOwnVoice = Object.values(this.voiceMap).some((v) => v && v.voice_key);
@@ -1408,7 +1332,6 @@ export class Live2DController {
     }
 
     private findMotionMetadata(file: string): MotionData | undefined {
-        // file: "motions/touch_1.mtn"
         const motionId = this.fileToMotionId[file] || this.fileToMotionId[file.split('/').pop() || ''];
         if (motionId) {
             return this.motionMap[motionId];
@@ -1442,7 +1365,6 @@ export class Live2DController {
         return variants;
     }
 
-    // model3.json group names don't reliably match their touch_area content, so label from STC instead.
     private getMotionLabel(groupName: string, index: number, file: string | undefined): string {
         const fallback = `${groupName} ${this.getMotionCountForGroup(groupName) > 1 ? index + 1 : ''}`;
         if (!file) return fallback;
@@ -1510,7 +1432,6 @@ export class Live2DController {
 
             await this.model.motion(groupName, motionIndex, 2, { sound: blobUrl, volume: this.getVolume(), loop: false });
         } else {
-            // Without library lip sync, audio isn't tied to the motion call so timing is handled manually below
             await this.model.motion(groupName, motionIndex, 2, { loop: false });
 
             if (audioUrl) {
@@ -1574,7 +1495,6 @@ export class Live2DController {
     setZoom(multiplier: number, options?: Live2DZoomOptions) {
         this.state.scaleMultiplier = multiplier;
         if (options?.hard) {
-            // Direct inputs stay synchronised with the spring so releasing a gesture cannot rebound.
             this.directZoom = multiplier;
             this.zoomSpring.set(multiplier, { instant: true });
         } else {
@@ -1583,7 +1503,6 @@ export class Live2DController {
         }
     }
 
-    // Keeps the canvas point under the cursor or pinch midpoint fixed while the model scales
     zoomAtPoint(multiplier: number, x: number, y: number) {
         if (!this.model) {
             this.setZoom(multiplier, { hard: true });
@@ -1602,8 +1521,6 @@ export class Live2DController {
         return this.directZoom ?? this.zoomSpring.current;
     }
 
-    // Placement requested by the URL. Runs after loadCharacter's own fit, which would
-    // otherwise discard it. An absolute position wins over an offset from the fitted centre.
     applyPlacement(placement: Live2DModelPlacement) {
         if (!this.model) return;
 
@@ -1659,9 +1576,6 @@ export class Live2DController {
         this.isForcedDrag = false;
     }
 
-    // untitled-pixi-live2d-engine's own HitAreaFrames tool extends Graphics and calls
-    // addChild on itself, which Pixi v8 no longer allows (only Containers may have children).
-    // Draw the same rectangles + labels ourselves, rooted in a real Container instead.
     async toggleHitboxDebug(enable: boolean) {
         const model = this.model;
         if (!model) return;
@@ -1736,7 +1650,6 @@ export class Live2DController {
             try {
                 model.removeChild(this.hitAreaFrames);
             } catch (err) {
-                // Already removed or not in model
             }
             this.hitAreaFrames.destroy({ children: true });
             this.hitAreaFrames = undefined;
@@ -1761,14 +1674,11 @@ export class Live2DController {
             return;
         }
 
-        // Pixi's screen and model positions use logical CSS pixels; renderer resolution alone
-        // controls the number of physical pixels used to draw them.
         const { width: canvasWidth, height: canvasHeight } = this.getCanvasSize();
 
         const scaleX = canvasWidth / width;
         const scaleY = canvasHeight / height;
 
-        // Multiplied by 0.85 for breathing room (padding)
         let fitScale = Math.min(scaleX, scaleY) * 0.85;
 
         let centerX = canvasWidth / 2;
@@ -1779,8 +1689,6 @@ export class Live2DController {
             centerY += displacement.y ?? 0;
         }
 
-        // CanvasOrigin centering and manual per-model overrides are opt-in;
-        // some deployments want raw geometric centering instead
         if (this.state.useCustomInitialPositioning) {
             try {
                 // @ts-ignore
@@ -1796,8 +1704,6 @@ export class Live2DController {
                     fitScale *= manualOverride.scale;
                 }
 
-                // Aligns the model's declared origin with screen center rather than its geometric center.
-                // "origin": false opts out, so a y offset tunes from a stable baseline instead.
                 if (
                     manualOverride?.origin !== false &&
                     typeof originX === 'number' &&
@@ -1806,7 +1712,6 @@ export class Live2DController {
                     const offsetX = (width / 2 - originX) / 2;
                     let offsetY = (height / 2 - originY) / 2;
 
-                    // Origin below center would push the model down when subtracted, so only lift up, never down
                     if (offsetY < 0) {
                         offsetY = 0;
                     }
@@ -1816,18 +1721,15 @@ export class Live2DController {
                 }
 
                 if (manualOverride && typeof manualOverride.y === 'number') {
-                    // Apply offset scaled by fitScale to maintain consistency across resolutions
                     const manualLift = manualOverride.y * fitScale;
                     centerY -= manualLift;
                 }
             } catch (e) {
-                // Silently ignore centering calculation errors
             }
         }
 
         model.position.set(centerX, centerY);
 
-        // Used as the baseline frequency for zoom
         this.baseScale = fitScale;
         this.defaultZoom = 1.0;
         this.applyModelScale();
@@ -1849,10 +1751,8 @@ export class Live2DController {
         this.stopAudio();
         this.cleanupModel();
         try {
-            // Keep canvas element; Svelte owns it and will clean up
             this.app.destroy(false, { children: true });
         } catch (e) {
-            // Silently ignore cleanup errors
         }
     }
 
@@ -1940,7 +1840,6 @@ export class Live2DController {
             const param = this.state.parameters.find((p) => p.name === paramName);
             if (!param) return;
 
-            // *ById needs a framework-interned CubismIdHandle; paramName is a plain string, so use the index.
             coreModel.setParameterValueByIndex(param.index, value);
             model.update(0);
 
@@ -1950,12 +1849,9 @@ export class Live2DController {
             this.state.overriddenParams = [...this.paramOverrides.keys()];
             this.ensureOverrideHook();
         } catch (e) {
-            // Silently ignore invalid parameter names or out-of-range values
         }
     }
 
-    // Motions, focus, physics and pose all write parameters each frame, so pinned values are
-    // re-applied on beforeModelUpdate, the last hook before the core model reads them.
     private ensureOverrideHook() {
         const model = this.model;
         if (!model || this.applyOverrides) return;
@@ -2003,7 +1899,6 @@ export class Live2DController {
         if (!internal) return;
 
         if (frozen) {
-            // Motions outrank every ambient effect, so they have to go too for the pose to hold
             this.pauseMotions();
             this.frozenEffects = {
                 breath: internal.breath,
@@ -2050,7 +1945,6 @@ export class Live2DController {
         const params = this.getAvailableParameters();
         this.state.parameters = params.map((p) => ({
             ...p,
-            // A pinned slider tracks the user's value, not what the animation wrote
             value: this.paramOverrides.get(p.index) ?? p.value,
             missing: p.missing ?? false,
         }));
@@ -2085,7 +1979,6 @@ export class Live2DController {
     setPartOpacity(id: string, opacity: number) {
         if (!this.model) return;
         const coreModel = this.model.internalModel.coreModel as any;
-        // *ById needs a framework-interned CubismIdHandle; id is a plain string, so use the index.
         const index = this.state.parts.find((p) => p.id === id)?.index;
         if (index === undefined) return;
         coreModel.setPartOpacityByIndex?.(index, opacity);
@@ -2117,7 +2010,6 @@ export class Live2DController {
         const apply = (partId: string, on: boolean) => {
             const index = this.state.parts.find((p) => p.id === partId)?.index;
             if (index === undefined) return;
-            // Child drawables only inherit the colour while the part's override flag is set
             coreModel.setOverrideColorForPartScreenColors?.(index, on);
             const v = on ? 1 : 0;
             coreModel.setPartScreenColorByRGBA(index, v, v, v, 1);
@@ -2146,12 +2038,10 @@ export class Live2DController {
         this.state.focusWeight = weight;
     }
 
-    // Gain every playback path should use, which is the chosen volume unless muted
     getVolume(): number {
         return this.state.muted ? 0 : this.state.volume;
     }
 
-    // HTMLMediaElement rejects gain outside 0..1, and the engine clamps its own path to match
     setVolume(volume: number) {
         this.state.volume = Math.max(0, Math.min(1, volume));
         this.applyVolume();
@@ -2191,31 +2081,26 @@ export class Live2DController {
             try {
                 this.model?.removeChild(this.hitAreaFrames);
             } catch (e) {
-                // Already removed
             }
             this.hitAreaFrames = undefined;
         }
 
-        // Indices are per-model, so pinned values must not carry over to the next one
         this.removeOverrideHook();
         this.paramOverrides.clear();
         this.state.overriddenParams = [];
         this.frozenEffects = undefined;
         this.state.isFrozen = false;
         this.state.motionsPaused = false;
-        // Names a group on the outgoing model, so resuming must not restore it onto the next one
         this.originalIdleGroup = null;
 
         if (this.model) {
             try {
                 this.app.stage.removeChild(this.model);
             } catch (e) {
-                // Already removed or not in stage
             }
             try {
                 this.model.destroy({ children: true });
             } catch (e) {
-                // Already destroyed or partially initialized
             }
             this.model = undefined;
             this.modelUrl = null;
@@ -2286,9 +2171,8 @@ export class Live2DController {
 
         const weight = this.state.focusWeight;
         let focusX = viewX * weight;
-        let focusY = -viewY * weight; // Invert Y
+        let focusY = -viewY * weight;
 
-        // Clamp magnitude to 1.0 to avoid "over-looking" when far away
         const mag = Math.sqrt(focusX * focusX + focusY * focusY);
         if (mag > 1.0) {
             focusX /= mag;

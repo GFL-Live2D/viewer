@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Mint token for the Pages repo
         id: token
-        uses: actions/create-github-app-token@v1
+        uses: actions/create-github-app-token@v3
         with:
           app-id: '4836441'
           private-key: ${{ secrets.PAGES_APP_PRIVATE_KEY }}

@@ -13,21 +13,18 @@
         overlayInsets = { left: null, right: null, bottom: null },
         controller = $bindable<Live2DController | undefined>(),
         canvas = $bindable<HTMLCanvasElement | undefined>(),
-        isBgMoveMode = false, // Received from parent
-        isInitializing = false, // Initializing state during controller recreation
-        displayOnly = false, // Embed mode: focus tracking and hitbox motions only
-        transparent = false, // Page background is see-through, so overlays add no scrim
+        isBgMoveMode = false,
+        isInitializing = false,
+        displayOnly = false,
+        transparent = false,
     } = $props();
 
-    // Multi-touch drag tracking: cache active pointers to avoid resetting on second finger
     const activePointers = new Map<number, { x: number; y: number }>();
 
-    // Reactive Load: Reload whenever characterEntry or variant changes
     let lastLoadedSignature = '';
 
     let awaitingData = $derived(!!characterEntry && !!variant && !motionData);
 
-    // Motion data arrives from its own fetch, so loading waits for it to land
     $effect(() => {
         if (controller && characterEntry && variant && motionData) {
             const signature = `${characterEntry.id}-${variant}`;
@@ -38,7 +35,6 @@
         }
     });
 
-    // Two-finger model zoom is always available; background move mode temporarily owns the gesture.
     $effect(() => {
         controller?.setPinchZoomEnabled(!isBgMoveMode);
     });
@@ -143,17 +139,14 @@
         try {
             (e.target as Element).releasePointerCapture(e.pointerId);
         } catch (ex) {
-            // Already released or not captured
         }
     }
 
     function onWheel(e: WheelEvent) {
-        // Page scroll belongs to the embedding document when zoom is locked
         if (displayOnly) return;
-        if (isBgMoveMode) return; // Allow event to bubble / be handled by window listener
+        if (isBgMoveMode) return;
         if (!controller) return;
 
-        // Wheel input is already continuous, so apply it directly without spring lag.
         e.preventDefault();
         const delta = e.deltaY < 0 ? 1 : -1;
         const newZoom = controller.getCurrentZoom() + delta;
@@ -167,11 +160,10 @@
 
 <canvas
     bind:this={canvas}
-    class="absolute inset-0 block h-full w-full touch-none"
-    class:opacity-100={controller?.state.loading === ModelLoadingState.READY}
-    class:opacity-0={controller?.state.loading !== ModelLoadingState.READY}
-    class:transition-opacity={true}
-    class:duration-300={true}
+    class={[
+        'absolute inset-0 block h-full w-full touch-none transition-opacity duration-300',
+        controller?.state.loading === ModelLoadingState.READY ? 'opacity-100' : 'opacity-0',
+    ]}
     onpointerdown={onMouseDown}
     onpointermove={onMouseMove}
     onpointerup={onMouseUp}
@@ -179,7 +171,6 @@
     onwheel={onWheel}
 ></canvas>
 
-<!-- Loading Overlay -->
 {#if controller?.state.loading === ModelLoadingState.LOADING || isInitializing || awaitingData}
     <CanvasOverlay
         bg={transparent ? 'bg-transparent' : 'bg-background/80'}
@@ -199,7 +190,6 @@
     </CanvasOverlay>
 {/if}
 
-<!-- Error Overlay -->
 {#if controller?.state.loading === ModelLoadingState.ERROR}
     <ErrorOverlay
         message={controller.state.error}

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { building } from '$app/environment';
+    import { building } from '$app/env';
     import { page } from '$app/state';
     import type { PageData } from './$types';
     import GunPage from '$lib/components/GunPage.svelte';
@@ -11,7 +11,6 @@
 
     let { data } = $props<{ data: PageData }>();
 
-    // Prerendering forbids reading the query, so the built shell renders as the dashboard
     const params = $derived(building ? new URLSearchParams() : page.url.searchParams);
     const subdomain = $derived(building ? '' : modelSubdomain(page.url.host));
     const onlyQuery = $derived(params.get(URL_PARAM.only));

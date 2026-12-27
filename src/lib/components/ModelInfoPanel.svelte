@@ -20,7 +20,6 @@
     let isCopied = $state(false);
     let copiedTimeout: ReturnType<typeof setTimeout> | undefined = $state(undefined);
 
-    // Derived display name, use modelNames store for proper display
     let selectedModelName = $derived.by(() => {
         const entry = $selectedCharacterEntry;
         if (!entry) return '';
@@ -54,7 +53,6 @@
         onSwapVariant(entry.id, otherVariant);
     }
 
-    // Auto-fit costume name to one line via fitty (handles resize + mutation observation itself).
     let costumeNameEl = $state<HTMLSpanElement | undefined>();
     let fittyInstance: FittyInstance | undefined;
 
@@ -65,21 +63,15 @@
     });
 
     $effect(() => {
-        // Re-fit whenever the costume name text changes.
         $selectedCharacterEntry?.costumeName;
         fittyInstance?.fit();
     });
 </script>
 
-<!-- Header Info with refined styling -->
 <div class="group @container relative flex flex-col overflow-hidden select-text">
-    <!-- Main content -->
     <div class="relative flex-1 p-4">
-        <!-- Title and metadata -->
         <div class="space-y-3">
-            <!-- Model name section with controls -->
             <div class="flex items-start gap-0">
-                <!-- Title (Center area, wraps) -->
                 <h2
                     class="text-foreground flex min-w-0 flex-1 flex-wrap items-center gap-3 font-semibold tracking-tight"
                     style="font-size: clamp(1.25rem, 6cqw + 0.5rem, 2.25rem);"
@@ -92,7 +84,6 @@
                         />
                     </span>
 
-                    <!-- Copy Link Button (Inline with title, centered vertically) -->
                     <button
                         onclick={handleCopyLink}
                         class="text-foreground-tertiary hover:text-foreground bg-background-secondary/50 hover:bg-background-tertiary flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-lg transition-all duration-200 active:scale-95"
@@ -108,7 +99,6 @@
                 </h2>
             </div>
 
-            <!-- Metadata section -->
             <div class="text-md space-y-2.5">
                 {#if $selectedCharacterEntry?.costumeName}
                     <div class="text-accent flex min-w-0 gap-3">

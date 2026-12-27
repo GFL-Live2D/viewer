@@ -1,6 +1,5 @@
 import type { Live2DModelIndex } from '$lib/model-data/live2d';
 
-// "destroy" is the internal name for what the UI and share links call "damaged"
 export function displayVariant(variant: string): string {
     return variant.toLowerCase() === 'destroy' ? 'damaged' : variant;
 }
@@ -9,7 +8,6 @@ export function internalVariant(variant: string): string {
     return variant.toLowerCase() === 'damaged' ? 'destroy' : variant;
 }
 
-// Hostname labels and query values both lose punctuation, so keys are compared stripped
 export function normaliseKey(value: string): string {
     return value.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
@@ -19,12 +17,10 @@ function shareName(entry: Pick<Live2DModelIndex, 'code' | 'costumeName'>): strin
     return mod || !entry.costumeName ? entry.code : entry.costumeName;
 }
 
-// Hostname labels cannot carry spaces or punctuation
 export function shareLabel(entry: Pick<Live2DModelIndex, 'code' | 'costumeName'>): string {
     return normaliseKey(shareName(entry));
 }
 
-// A query value only has to survive encoding, so it keeps the spacing that makes it readable
 export function shareQueryLabel(entry: Pick<Live2DModelIndex, 'code' | 'costumeName'>): string {
     return shareName(entry)
         .trim()
@@ -32,7 +28,6 @@ export function shareQueryLabel(entry: Pick<Live2DModelIndex, 'code' | 'costumeN
         .replace(/\s+/g, ' ');
 }
 
-// Hyphens survive normaliseKey's stripping, so a readable path still matches a flat one
 export function pathSlug(value: string): string {
     return value
         .toLowerCase()
@@ -63,7 +58,6 @@ export function resolveModel(
 
     const suffixless = (m: Live2DModelIndex) => normaliseKey(m.code.replace(/_\d+$/, '')) === target;
 
-    // Costumes are matched last so they never shadow a gun name or code
     return (
         models.find(exact) ??
         models.find(suffixless) ??

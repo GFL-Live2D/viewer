@@ -39,13 +39,11 @@
 
     function adjustZoom(delta: number) {
         const current = $controller?.getCurrentZoom() ?? 0;
-        // No clamping - buttons can zoom beyond slider limits
         const newZoom = current + delta;
         $controller?.setZoom(newZoom, { hard: true });
     }
 </script>
 
-<!-- Collapse/Expand (conditionally hidden based on props) -->
 <button
     onclick={togglePanel}
     class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition {hideMobileChevron
@@ -60,7 +58,6 @@
     <MorphingChevron class="h-5 w-5" pointsRight={!$uiState.isLeftPanelOpen} />
 </button>
 
-<!-- Move Mode -->
 <SpeedDrawButton
     onclick={toggleMoveMode}
     title="Toggle Drag/Move Mode (Keyboard: M)"
@@ -71,7 +68,6 @@
     <Move class="h-5 w-5" />
 </SpeedDrawButton>
 
-<!-- Always Focus -->
 <SpeedDrawButton
     onclick={toggleAlwaysFocus}
     title="Toggle Always-On Focus Tracking (Keyboard: F)"
@@ -83,7 +79,6 @@
     <Eye class="h-5 w-5" />
 </SpeedDrawButton>
 
-<!-- Zoom Slider -->
 <div
     class="border-border bg-background-secondary/95 flex h-full w-10 flex-col items-center justify-center gap-1 rounded-lg border py-3 shadow-lg"
 >

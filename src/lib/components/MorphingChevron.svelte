@@ -9,10 +9,6 @@
 
     let { class: className, pointsRight = false }: Props = $props();
 
-    // Spring animation for chevron pointing
-    // Left (<): [15, 9, 15]
-    // Right (>): [9, 15, 9]
-    // untrack() to avoid warning about reading signal in constructor
     const chevronCoords = new Spring(
         untrack(() => (pointsRight ? [9, 15, 9] : [15, 9, 15])),
         {

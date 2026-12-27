@@ -65,7 +65,6 @@ export function filterModels({
         });
     }
 
-    // Sort-mode dropdown doubles as search priority, so its favoured field outranks
     const weights: Record<'numericId' | 'displayName' | 'code' | 'costumeName' | 'aliasTerms', number> = {
         numericId: sortBy === 'id' ? 3 : 1,
         displayName: sortBy === 'gun' ? 3 : 1,

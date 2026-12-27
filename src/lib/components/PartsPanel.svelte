@@ -17,7 +17,6 @@
     }
 </script>
 
-<!-- PARTS SECTION: Bottom 1/3 -->
 <div class="flex h-full flex-col overflow-hidden">
     <div class="border-border border-b p-4">
         <div class="flex items-center justify-between gap-2">

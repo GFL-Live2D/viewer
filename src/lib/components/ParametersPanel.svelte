@@ -7,7 +7,6 @@
 
     const controller = getControllerContext();
 
-    // Setup parameter polling when follow is enabled
     $effect(() => {
         if (!$controller || !$controller.state.followParameterValues) return;
         if ($controller.state.loading !== ModelLoadingState.READY) return;
@@ -23,7 +22,6 @@
     });
 </script>
 
-<!-- PARAMETERS SECTION: Top 2/3 -->
 <div class="flex h-full flex-col overflow-hidden">
     <div class="border-border border-b p-4">
         <div class="flex items-center gap-2">
@@ -65,7 +63,6 @@
             <span class="text-foreground text-sm">Custom initial positioning</span>
         </label>
 
-        <!-- Focus Strength Slider -->
         <div class="mt-4 flex flex-col gap-1">
             <div class="flex items-center justify-between">
                 <label for="focus-slider" class="text-foreground-secondary text-xs">Look Focus Strength</label>
@@ -86,7 +83,6 @@
     </div>
 
     {#if $controller?.state.loading === ModelLoadingState.READY}
-        <!-- Button overlays the scroll area so appearing does not resize it or shift scroll position -->
         <div class="relative flex min-h-0 flex-1 flex-col">
             {#if ($controller?.state.overriddenParams.length ?? 0) > 0}
                 <div class="absolute top-4 right-4 left-4 z-10">

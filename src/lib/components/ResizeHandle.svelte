@@ -38,8 +38,10 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div
-    class="before:bg-background-secondary/95 hover:before:bg-background-secondary relative flex h-6 cursor-ns-resize items-center justify-center select-none before:absolute before:inset-x-0 before:bottom-0 before:h-1/2 before:transition-colors"
-    class:before:bg-accent={isDragging}
+    class={[
+        'before:bg-background-secondary/95 hover:before:bg-background-secondary relative flex h-6 cursor-ns-resize items-center justify-center select-none before:absolute before:inset-x-0 before:bottom-0 before:h-1/2 before:transition-colors',
+        isDragging && 'before:bg-accent',
+    ]}
     onpointerdown={handlePointerDown}
     ondblclick={handleDoubleClick}
     role="separator"
