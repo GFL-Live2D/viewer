@@ -91,7 +91,7 @@ export function amplitudeToSlider(amplitude: number): number {
 function volumeParam(params: ReadonlyURLSearchParams): number | undefined {
     const value = numberParam(params, URL_PARAM.volume);
     if (value === undefined) return undefined;
-    return sliderToAmplitude(value > 1 ? value : value * 100);
+    return sliderToAmplitude(value);
 }
 
 export function readInitParams(params: ReadonlyURLSearchParams): InitParams {
