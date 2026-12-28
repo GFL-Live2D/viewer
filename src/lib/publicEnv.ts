@@ -19,4 +19,11 @@ export const env = {
     },
 };
 
-export const PUBLIC_MIRROR_URL = 'https://rawcdn.githack.com/GFL-Live2D/dump/527aac9245c06444d5d0259be843740915b715fd';
+const STATIC_BUILD = import.meta.env.VITE_BUILD_TARGET === 'static';
+
+export const PUBLIC_MIRROR_URL = 'https://rawcdn.githack.com/GFL-Live2D/dump/7e08d0e1bed7bcc5da56d4c69429d6af37f5ae8b';
+
+export function assetBaseUrl(): string {
+    if (env.PUBLIC_CDN_URL) return env.PUBLIC_CDN_URL;
+    return STATIC_BUILD ? PUBLIC_MIRROR_URL : '/assets';
+}

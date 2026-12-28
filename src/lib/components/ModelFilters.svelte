@@ -14,7 +14,7 @@
     import * as Accordion from '#lib/components/ui/accordion/index.ts';
     import * as Select from '#lib/components/ui/select/index.ts';
     import { Input } from '#lib/components/ui/input/index.ts';
-    import { toggleVariants } from '#lib/components/ui/toggle/index.js';
+    import PanelButton, { panelButtonVariants } from '#lib/components/PanelButton.svelte';
     import { cn } from '#lib/utils.js';
     import { onDestroy } from 'svelte';
     import type Stats from 'stats.js';
@@ -42,7 +42,7 @@
     } = $props();
 
     const filterButtonClass =
-        'border-border bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground grow basis-auto rounded-lg border px-3 py-2 text-xs font-medium whitespace-normal transition';
+        'inline-flex h-9 grow basis-auto items-center justify-center rounded-lg px-3 py-2 whitespace-normal [&_svg]:size-4';
 
     let showPerfMonitor = $state(false);
     let stats: Stats | null = null;
@@ -140,11 +140,11 @@
         </div>
         <Accordion.Content class="px-4 pb-4">
             <div class="flex w-full flex-wrap gap-2">
-                <button
+                <PanelButton
                     type="button"
                     onclick={() => filterDuplicates.set(!$filterDuplicates)}
                     aria-pressed={$filterDuplicates}
-                    class={cn(toggleVariants(), filterButtonClass)}
+                    class={filterButtonClass}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         {#if $filterDuplicates}
@@ -154,12 +154,12 @@
                         {/if}
                         <span>Filter duplicates</span>
                     </div>
-                </button>
-                <button
+                </PanelButton>
+                <PanelButton
                     type="button"
                     onclick={() => decensor.set(!$decensor)}
                     aria-pressed={$decensor}
-                    class={cn(toggleVariants(), filterButtonClass)}
+                    class={filterButtonClass}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         {#if $decensor}
@@ -169,25 +169,25 @@
                         {/if}
                         <span>Use decensored models</span>
                     </div>
-                </button>
-                <button
+                </PanelButton>
+                <PanelButton
                     type="button"
                     onclick={togglePerfMonitor}
                     aria-pressed={showPerfMonitor}
-                    class={cn(toggleVariants(), filterButtonClass)}
+                    class={filterButtonClass}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <Activity class="shrink-0 {showPerfMonitor ? 'stroke-yellow-500' : ''}" />
                         <span>Performance monitor</span>
                     </div>
-                </button>
+                </PanelButton>
             </div>
             <div class="mt-2 flex w-full flex-wrap gap-2">
-                <button
+                <PanelButton
                     type="button"
                     onclick={toggleDensity}
                     data-density={$listDensity ?? 'auto'}
-                    class={cn(toggleVariants(), filterButtonClass, 'density-toggle', 'min-w-[110px]')}
+                    class={cn(filterButtonClass, 'density-toggle', 'min-w-[110px]')}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <span class="density-label-table flex items-center gap-2">
@@ -199,24 +199,24 @@
                             <span>List view</span>
                         </span>
                     </div>
-                </button>
-                <button
+                </PanelButton>
+                <PanelButton
                     type="button"
                     onclick={pickRandom}
-                    class={cn(toggleVariants(), filterButtonClass, 'min-w-[110px]')}
+                    class={cn(filterButtonClass, 'min-w-[110px]')}
                 >
                     <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
                         <Dices class="shrink-0" strokeWidth={1.75} />
                         <span>Random</span>
                     </div>
-                </button>
+                </PanelButton>
                 <a
                     href={wikiUrl ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-disabled={!wikiUrl}
                     class={cn(
-                        toggleVariants(),
+                        panelButtonVariants(),
                         filterButtonClass,
                         'min-w-[110px]',
                         !wikiUrl && 'pointer-events-none opacity-50',

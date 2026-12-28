@@ -30,7 +30,7 @@
         !target ? '?only needs a model, or a subdomain to take one from' : !model ? `No model matches "${target}"` : '',
     );
 
-    let loaded = $state<{ id: string; variants: string[]; motionData: any; voiceData: any } | null>(null);
+    let loaded = $state<{ id: string; variants: string[]; motionData: any; voiceData: any; renderOverrides: any } | null>(null);
     let loadError = $state('');
     let attempt = $state(0);
 
@@ -53,6 +53,7 @@
                     variants: data.variants,
                     motionData: data.motionData,
                     voiceData: data.voiceData,
+                    renderOverrides: data.renderOverrides,
                 };
             })
             .catch((err) => {
@@ -103,6 +104,7 @@
         {variant}
         motionData={ready.motionData}
         voiceData={ready.voiceData}
+        renderOverrides={ready.renderOverrides}
         {assetBaseUrl}
         {transparent}
         {init}

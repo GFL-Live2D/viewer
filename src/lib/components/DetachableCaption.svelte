@@ -119,22 +119,28 @@
     };
 </script>
 
-{#if !isDetached}
-    {#if showProgressBar}
-        <div class="mb-4">
-            <div class="mb-2 flex items-center justify-between">
-                <div class="text-foreground-tertiary text-xs font-medium">Animation Progress</div>
-                <span class="text-foreground-tertiary text-xs">{Math.round(motionProgress * 100)}%</span>
-            </div>
-            <div class="bg-background-tertiary h-2 w-full overflow-hidden rounded-full">
-                <div
-                    class="bg-accent h-full transition-all duration-75"
-                    style="width: {(motionProgress || 0) * 100}%"
-                ></div>
-            </div>
-        </div>
-    {/if}
+{#snippet captionLines(text: string)}
+    {#each text.split('<>') as line, i (i)}
+        {#if i > 0}<br />{/if}{line}
+    {/each}
+{/snippet}
 
+{#if showProgressBar}
+    <div class="mb-4">
+        <div class="mb-2 flex items-center justify-between">
+            <div class="text-foreground-tertiary text-xs font-medium">Animation Progress</div>
+            <span class="text-foreground-tertiary text-xs">{Math.round(motionProgress * 100)}%</span>
+        </div>
+        <div class="bg-background-tertiary h-2 w-full overflow-hidden rounded-full">
+            <div
+                class="bg-accent h-full transition-all duration-75"
+                style="width: {(motionProgress || 0) * 100}%"
+            ></div>
+        </div>
+    </div>
+{/if}
+
+{#if !isDetached}
     {#if caption}
         <div
             class="border-border bg-background-tertiary/50 group relative mb-4 rounded-lg border px-4 py-3"
@@ -148,28 +154,11 @@
                 <Maximize2 class="h-3.5 w-3.5" />
             </button>
             <p class="text-foreground-secondary pr-6 text-sm leading-relaxed font-medium">
-                {#each caption.split('<>') as line, i (i)}
-                    {line}{#if i < caption.split('<>').length - 1}<br />{/if}
-                {/each}
+                {@render captionLines(caption)}
             </p>
         </div>
     {/if}
 {:else}
-    {#if showProgressBar}
-        <div class="mb-4">
-            <div class="mb-2 flex items-center justify-between">
-                <div class="text-foreground-tertiary text-xs font-medium">Animation Progress</div>
-                <span class="text-foreground-tertiary text-xs">{Math.round(motionProgress * 100)}%</span>
-            </div>
-            <div class="bg-background-tertiary h-2 w-full overflow-hidden rounded-full">
-                <div
-                    class="bg-accent h-full transition-all duration-75"
-                    style="width: {(motionProgress || 0) * 100}%"
-                ></div>
-            </div>
-        </div>
-    {/if}
-
     <div
         class="border-border bg-background-tertiary/20 mb-4 rounded-lg border border-dashed px-4 py-3"
         transition:fade={{ duration: 150 }}
@@ -200,9 +189,7 @@
     >
         <div class="p-3">
             <p class="text-foreground-secondary cursor-default text-base leading-relaxed font-medium drop-shadow-sm">
-                {#each caption.split('<>') as line, i (i)}
-                    {line}{#if i < caption.split('<>').length - 1}<br />{/if}
-                {/each}
+                {@render captionLines(caption)}
             </p>
         </div>
 

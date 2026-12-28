@@ -1,5 +1,6 @@
 <script lang="ts">
     import { PanelBottomOpen, SquareDashed, PanelLeftRightDashed, PanelLeftDashed } from '@lucide/svelte';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
     import { onMount } from 'svelte';
 
     let {
@@ -82,29 +83,28 @@
     onmouseleave={handleMouseLeave}
     ontouchstart={handleTouchStart}
 >
-    <button
-        onclick={handleClick}
-        class={[
-            'border-border bg-background-secondary/95 text-foreground-secondary hover:border-accent hover:bg-accent/10 hover:text-foreground relative flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-500',
-            { flash: isFlashing, 'pointer-events-none opacity-0': isHidden },
-        ]}
-        title={isVisible ? 'Hide panels' : 'Show panels'}
-        aria-label={isVisible ? 'Hide panels' : 'Show panels'}
-    >
-        {#if isVisible}
-            <SquareDashed class="h-5 w-5" />
-        {:else if variant === 'responsive'}
-            <PanelBottomOpen class="block h-5 w-5 md:hidden" />
+    <div class={['transition-opacity duration-500', isHidden && 'pointer-events-none opacity-0']}>
+        <SpeedDrawButton
+            onclick={handleClick}
+            class={isFlashing ? 'flash' : ''}
+            title={isVisible ? 'Hide panels' : 'Show panels'}
+            ariaLabel={isVisible ? 'Hide panels' : 'Show panels'}
+        >
+            {#if isVisible}
+                <SquareDashed class="h-5 w-5" />
+            {:else if variant === 'responsive'}
+                <PanelBottomOpen class="block h-5 w-5 md:hidden" />
 
-            <PanelLeftDashed class="hidden h-5 w-5 md:block" />
-        {:else if variant === 'desktop'}
-            <PanelLeftRightDashed class="h-5 w-5" />
-        {/if}
-    </button>
+                <PanelLeftDashed class="hidden h-5 w-5 md:block" />
+            {:else if variant === 'desktop'}
+                <PanelLeftRightDashed class="h-5 w-5" />
+            {/if}
+        </SpeedDrawButton>
+    </div>
 </div>
 
 <style>
-    .flash {
+    div :global(.flash) {
         animation: flash-glow 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 

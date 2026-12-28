@@ -1,4 +1,15 @@
+<script lang="ts" module>
+    export type BackgroundStatus = 'idle' | 'loading' | 'error';
+</script>
+
 <script lang="ts">
+    import { onDestroy } from 'svelte';
+    import { ImageOff, X } from '@lucide/svelte';
+    import PanelIconButton from '#lib/components/PanelIconButton.svelte';
+    import * as Alert from '#lib/components/ui/alert/index.ts';
+    import { findBackground, isBackgroundId, type BackgroundPreset } from '#lib/backgrounds.ts';
+    import type { Live2DBackgroundFrame } from '#lib/live2d/types.ts';
+    import { isVideoBackground, loadVideo, releaseVideo } from '#lib/live2d/videoBackground.ts';
     import { Spring } from 'svelte/motion';
 
     let {
@@ -9,6 +20,12 @@
         bgX = $bindable(0),
         bgY = $bindable(0),
         bgScale = $bindable(1),
+        isVideo = $bindable(false),
+        frame = $bindable(),
+        presetId = $bindable(''),
+        status = $bindable('idle'),
+        hideUI = false,
+        onReset,
     }: {
         isBgMoveMode: boolean;
         zoom?: number;
@@ -17,10 +34,26 @@
         bgX?: number;
         bgY?: number;
         bgScale?: number;
+        frame?: Live2DBackgroundFrame;
+        presetId?: string;
+        status?: BackgroundStatus;
+        isVideo?: boolean;
+        hideUI?: boolean;
+        onReset?: () => void;
     } = $props();
 
-    let bgBaseScale = $state(1);
+    let viewportWidth = $state(0);
+    let viewportHeight = $state(0);
+    let fit = $state.raw<{ width: number; height: number; cover: boolean } | null>(null);
+    let bgBaseScale = $derived.by(() => {
+        if (!fit || !viewportWidth || !viewportHeight) return 1;
+        const pick = fit.cover ? Math.max : Math.min;
+        return pick(viewportWidth / fit.width, viewportHeight / fit.height);
+    });
     let isDraggingBg = $state(false);
+    let request = 0;
+    let errorMessage = $state('');
+    let presetName = '';
     const zoomSpring = new Spring(zoom, {
         stiffness: 0.1,
         damping: 0.8,
@@ -48,10 +81,15 @@
         bgX = 0;
         bgY = 0;
         setZoom(0);
+        onReset?.();
     }
 
     export function clear() {
-        backgroundImage = '';
+        request += 1;
+        useSource('');
+        frame = undefined;
+        presetId = '';
+        status = 'idle';
         reset();
     }
 
@@ -68,34 +106,138 @@
         return Math.log(scale) / Math.log(1.1);
     }
 
+    /** Switch the background source and free the previous blob URL */
+    function useSource(src: string, video = false) {
+        if (backgroundImage !== src) releaseUrl(backgroundImage);
+        backgroundImage = src;
+        isVideo = video;
+    }
+
+    function releaseUrl(url: string) {
+        if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+    }
+
+    onDestroy(() => releaseUrl(backgroundImage));
+
+    const ERROR_VISIBLE_MS = 8000;
+
+    $effect(() => {
+        if (status !== 'error') return;
+        const timer = setTimeout(dismissError, ERROR_VISIBLE_MS);
+        return () => clearTimeout(timer);
+    });
+
+    function reportError(message: string) {
+        errorMessage = message;
+        status = 'error';
+    }
+
+    function dismissError() {
+        if (status === 'error') status = 'idle';
+    }
+
+    function describeFailure(src: string) {
+        return src.startsWith('blob:') || src.startsWith('data:')
+            ? 'Could not open that file. This browser may not support its format.'
+            : 'Could not load that background. Check the link, and that its host allows cross-origin requests.';
+    }
+
+    function show(src: string, width: number, height: number, placement?: BackgroundPlacement, cover = false) {
+        useSource(src);
+        place(width, height, placement, cover);
+    }
+
+    function place(width: number, height: number, placement?: BackgroundPlacement, cover = false) {
+        fit = placement?.auto === false ? null : { width, height, cover };
+
+        const scale = placement?.scale;
+        setZoom(scale !== undefined && scale > 0 ? scaleToZoom(scale) : 0);
+        bgX = placement?.x ?? 0;
+        bgY = placement?.y ?? 0;
+    }
+
     function fitAndSet(src: string, placement?: BackgroundPlacement) {
+        const current = ++request;
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-            backgroundImage = src;
-
-            if (placement?.auto === false) {
-                bgBaseScale = 1;
-            } else {
-                const scaleW = window.innerWidth / img.width;
-                const scaleH = window.innerHeight / img.height;
-                bgBaseScale = Math.min(scaleW, scaleH);
-            }
-
-            const scale = placement?.scale;
-            setZoom(scale !== undefined && scale > 0 ? scaleToZoom(scale) : 0);
-            bgX = placement?.x ?? 0;
-            bgY = placement?.y ?? 0;
+            if (current !== request) return;
+            frame = undefined;
+            presetId = '';
+            show(src, img.width, img.height, placement);
+        };
+        img.onerror = () => {
+            if (current === request) reportError(describeFailure(src));
         };
         img.src = src;
     }
 
-    export function setBackgroundUrl(url: string, placement?: BackgroundPlacement) {
-        if (url) fitAndSet(url, placement);
+    async function fitAndSetVideo(src: string, placement?: BackgroundPlacement) {
+        const current = ++request;
+        try {
+            const video = await loadVideo(src);
+            const { videoWidth, videoHeight } = video;
+            releaseVideo(video);
+            if (current !== request) return releaseUrl(src);
+
+            frame = undefined;
+            presetId = '';
+            useSource(src, true);
+            place(videoWidth, videoHeight, placement);
+        } catch {
+            releaseUrl(src);
+            if (current === request) reportError(describeFailure(src));
+        }
     }
 
-    export function loadAndSetBackgroundImage(blob: Blob) {
-        if (!SUPPORTED_IMAGE_TYPES.includes(blob.type)) return;
+    export function setPreset(preset: BackgroundPreset, placement?: BackgroundPlacement) {
+        request += 1;
+        frame = preset.frame;
+        presetId = preset.id;
+        presetName = preset.name;
+        const { width, height } = preset.size;
+        show(preset.url, width * preset.frame.width, height * preset.frame.height, placement, true);
+    }
+
+    async function findAndSetPreset(id: string, placement?: BackgroundPlacement) {
+        const current = ++request;
+        try {
+            const preset = await findBackground(id);
+            if (current === request) setPreset(preset, placement);
+        } catch {
+            if (current === request) reportError(`Could not find background "${id}" on the asset host.`);
+        }
+    }
+
+    export function setBackgroundUrl(url: string, placement?: BackgroundPlacement) {
+        if (!url) return;
+        if (isBackgroundId(url)) void findAndSetPreset(url, placement);
+        else if (isVideoBackground(url)) void fitAndSetVideo(url, placement);
+        else fitAndSet(url, placement);
+    }
+
+    /** Drop a background the renderer could not load */
+    export function fail() {
+        const message = presetId
+            ? `Could not load background "${presetName}". It may be missing from the asset host.`
+            : describeFailure(backgroundImage);
+        clear();
+        reportError(message);
+    }
+
+    function isOverPicker(e: Event) {
+        return e.target instanceof Element && !!e.target.closest('.interactive');
+    }
+
+    export function loadAndSetBackgroundFile(blob: Blob) {
+        if (blob.type.startsWith('video/')) {
+            void fitAndSetVideo(URL.createObjectURL(blob));
+            return;
+        }
+        if (!SUPPORTED_IMAGE_TYPES.includes(blob.type)) {
+            reportError('That file type is not supported as a background.');
+            return;
+        }
 
         const reader = new FileReader();
         reader.onload = (evt) => {
@@ -110,7 +252,7 @@
         e.preventDefault();
         if (e.dataTransfer?.files?.length) {
             const file = e.dataTransfer.files[0];
-            loadAndSetBackgroundImage(file);
+            loadAndSetBackgroundFile(file);
         }
     }
 
@@ -119,11 +261,11 @@
 
         const items = e.clipboardData.items;
         for (let i = 0; i < items.length; i++) {
-            if (items[i].type.indexOf('image') !== -1) {
+            if (/^(image|video)\//.test(items[i].type)) {
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const blob = items[i].getAsFile();
                 if (blob) {
-                    loadAndSetBackgroundImage(blob);
+                    loadAndSetBackgroundFile(blob);
                     return;
                 }
             }
@@ -131,14 +273,18 @@
 
         const text = e.clipboardData.getData('text');
         if (text && (text.startsWith('http://') || text.startsWith('https://'))) {
-            if (/\.(jpg|jpeg|png|webp|gif)$/i.test(text)) {
+            if (isVideoBackground(text)) {
+                void fitAndSetVideo(text);
+            } else if (/\.(jpg|jpeg|png|webp|gif)$/i.test(text)) {
                 try {
                     const resp = await fetch(text);
                     const blob = await resp.blob();
                     if (blob.type.startsWith('image/')) {
-                        loadAndSetBackgroundImage(blob);
+                        loadAndSetBackgroundFile(blob);
                     }
-                } catch (err) {}
+                } catch {
+                    reportError(describeFailure(text));
+                }
             }
         }
     }
@@ -155,7 +301,7 @@
     }
 
     function handleWindowMouseDown(e: MouseEvent) {
-        if (!backgroundImage) return;
+        if (!backgroundImage || isOverPicker(e)) return;
 
         if (e.button === 2 || (e.button === 0 && isBgMoveMode)) {
             isDraggingBg = true;
@@ -269,7 +415,7 @@
     }
 
     function handleWindowWheel(e: WheelEvent) {
-        if (!backgroundImage) return;
+        if (!backgroundImage || isOverPicker(e)) return;
 
         if (isBgMoveMode) {
             e.preventDefault();
@@ -280,6 +426,8 @@
 </script>
 
 <svelte:window
+    bind:innerWidth={viewportWidth}
+    bind:innerHeight={viewportHeight}
     ondragover={handleDragOver}
     ondrop={handleDrop}
     onkeydown={handleKeydown}
@@ -290,3 +438,15 @@
     onwheel={handleWindowWheel}
     onpaste={handleWindowPaste}
 />
+
+{#if status === 'error' && !hideUI}
+    <Alert.Root
+        class="interactive fixed top-4 left-1/2 z-60 w-max max-w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 shadow-lg"
+    >
+        <ImageOff />
+        <Alert.Description>{errorMessage}</Alert.Description>
+        <PanelIconButton onclick={dismissError} title="Dismiss" aria-label="Dismiss background error">
+            <X class="h-4 w-4" />
+        </PanelIconButton>
+    </Alert.Root>
+{/if}

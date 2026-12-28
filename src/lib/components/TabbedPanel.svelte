@@ -24,7 +24,7 @@
             {#each tabs as tab}
                 <Tabs.Trigger
                     value={tab.id}
-                    class="hover:bg-background-tertiary/50 data-[state=active]:border-accent data-[state=active]:bg-accent/10 data-[state=active]:text-accent data-[state=inactive]:bg-background-secondary data-[state=inactive]:text-foreground-secondary flex flex-1 items-center justify-center gap-1.5 rounded-none border-b-2 border-transparent px-2 py-2.5 transition-all duration-200"
+                    class="hover:bg-background-tertiary/50 data-[state=active]:border-accent data-[state=active]:bg-accent/10 data-[state=active]:text-foreground data-[state=inactive]:bg-background-secondary data-[state=inactive]:text-foreground-secondary flex flex-1 items-center justify-center gap-1.5 rounded-none border-b-2 border-transparent px-2 py-2.5 transition-all duration-200"
                 >
                     <tab.icon class="h-4 w-4" />
                     <span class="text-xs font-medium">{tab.label}</span>

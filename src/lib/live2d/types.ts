@@ -9,7 +9,7 @@ export interface Live2DCharacterEntry {
     id: string | number;
     code: string;
     directory: string;
-    motions: number[];
+    motions?: number[];
     renderOverride?: Live2DRenderOverride;
 }
 
@@ -79,6 +79,15 @@ export interface Live2DBackgroundPlacement {
     y?: number;
     scale?: number;
     auto?: boolean;
+    cover?: boolean;
+}
+
+/** Part of a background to show as fractions of its full width and height */
+export interface Live2DBackgroundFrame {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
 }
 
 export interface Live2DModelPlacement {
@@ -96,4 +105,31 @@ export interface Live2DFitDisplacement {
 
 export interface Live2DZoomOptions {
     hard?: boolean;
+}
+
+export interface Live2DLoadRequest {
+    entry: Live2DCharacterEntry;
+    variant?: string;
+    motionData?: MotionDataMap;
+    voiceData?: VoiceDataMap;
+    normalVoiceData?: VoiceDataMap;
+    assetBaseUrl?: string;
+    resetZoom?: boolean;
+    keepPlacement?: boolean;
+    displacement?: Live2DFitDisplacement;
+}
+
+export interface Live2DLayerSnapshot {
+    offsetX: number;
+    offsetY: number;
+    zoom: number;
+    displacement?: Live2DFitDisplacement;
+    parameters: { name: string; value: number }[];
+    parts: { id: string; opacity: number }[];
+}
+
+export interface Live2DAddLayerOptions {
+    id?: string;
+    index?: number;
+    activate?: boolean;
 }

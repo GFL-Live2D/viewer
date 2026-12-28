@@ -8,13 +8,13 @@
         <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/pixi.js@8/dist/pixi.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/untitled-pixi-live2d-engine@1.5.3/dist/cubism.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/gh/GFL-Live2D/viewer@v0.6.4/dist/viewer.external.js"></script>
+        <script src="https://cdn.jsdelivr.net/gh/GFL-Live2D/viewer@v0.7.0/dist/viewer.external.js"></script>
 
         <style>
             body {
                 margin: 0;
-                background: #14141a;
-                color: #e6e6ea;
+                background: black;
+                color: white;
                 font: 14px system-ui, sans-serif;
             }
 
@@ -35,9 +35,9 @@
             }
 
             button {
-                background: #24242e;
+                background: black;
                 color: inherit;
-                border: 1px solid #3a3a48;
+                border: 1px solid gray;
                 border-radius: 4px;
                 padding: 0.4rem 0.7rem;
                 font: inherit;
@@ -45,7 +45,7 @@
             }
 
             button:hover {
-                border-color: #ff2e63;
+                border-color: red;
             }
 
             #status {
@@ -64,7 +64,7 @@
         <script>
             const { Live2DController } = GflLive2D;
 
-            const CDN = 'https://rawcdn.githack.com/GFL-Live2D/dump/527aac9245c06444d5d0259be843740915b715fd';
+            const CDN = 'https://rawcdn.githack.com/GFL-Live2D/dump/7e08d0e1bed7bcc5da56d4c69429d6af37f5ae8b';
             const DIRECTORY = 'm4a1mod';
             const VARIANT = 'normal';
 

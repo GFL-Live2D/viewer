@@ -19,7 +19,7 @@
                 await document.documentElement.requestFullscreen();
             }
         } catch (err) {
-            console.error('Fullscreen request failed:', err);
+            console.error('[gfl] Fullscreen request failed:', err);
         }
     }
 </script>

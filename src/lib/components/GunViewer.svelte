@@ -4,6 +4,7 @@
     import { Live2DController, ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
     import { applyInitState, hasPlacement } from '#lib/initParams.ts';
     import type { InitParams } from '#lib/urlSchema.ts';
+    import type { Live2DRenderOverride } from '#lib/live2d/types.ts';
     import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
     let {
@@ -11,6 +12,7 @@
         variant,
         motionData,
         voiceData,
+        renderOverrides,
         assetBaseUrl,
         transparent = false,
         init = {},
@@ -19,6 +21,7 @@
         variant: string;
         motionData: Record<string, Record<number, any>>;
         voiceData: Record<string, Record<number, any>>;
+        renderOverrides: Record<string, Live2DRenderOverride | undefined>;
         assetBaseUrl: string;
         transparent?: boolean;
         init?: InitParams;
@@ -57,7 +60,7 @@
 <div class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}" role="application">
     <div class="absolute inset-0 isolate z-0">
         <GunLive2D
-            characterEntry={model}
+            characterEntry={{ ...model, renderOverride: renderOverrides[variant] }}
             {variant}
             motionData={motionData[variant]}
             voiceData={voiceData[variant]}
@@ -66,7 +69,7 @@
             overlayInsets={{ left: 0, right: 0, bottom: 0 }}
             displayOnly={true}
             {transparent}
-            bind:controller
+            {controller}
             bind:canvas
         />
     </div>

@@ -33,7 +33,7 @@ export async function copyShareLink(entry: Live2DModelIndex | null, opts: CopyLi
         await navigator.clipboard.writeText(link);
         return true;
     } catch (err) {
-        console.error('Failed to copy link:', err);
+        console.error('[gfl] Failed to copy link:', err);
         return false;
     }
 }

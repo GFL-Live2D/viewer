@@ -1,5 +1,10 @@
+<!--
+@component
+Pass only layout classes. Use inside `Popover.Trigger` through the `child` snippet.
+-->
 <script lang="ts">
     import { cn } from '#lib/utils.js';
+    import type { HTMLButtonAttributes } from 'svelte/elements';
 
     let {
         onclick,
@@ -10,13 +15,10 @@
         children,
         class: className,
         ...restProps
-    }: {
-        onclick?: () => void;
-        title?: string;
+    }: Omit<HTMLButtonAttributes, 'class'> & {
         ariaLabel?: string;
         ariaPressed?: boolean;
         isActive?: boolean;
-        children?: any;
         class?: string;
     } = $props();
 </script>
@@ -29,7 +31,9 @@
     data-state={isActive ? 'on' : 'off'}
     class={cn(
         'border-border speed-draw-button flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition',
-        isActive ? 'border-accent bg-accent text-white' : 'bg-background-secondary/95 text-foreground-tertiary',
+        isActive
+            ? 'border-accent bg-accent text-accent-foreground'
+            : 'bg-background-secondary/95 text-foreground-tertiary',
         className,
     )}
     {...restProps}

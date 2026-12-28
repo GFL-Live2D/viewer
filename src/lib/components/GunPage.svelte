@@ -1,14 +1,17 @@
 <script lang="ts">
-    import { onDestroy, untrack } from 'svelte';
+    import { onDestroy, tick, untrack } from 'svelte';
     import { slide } from 'svelte/transition';
     import { browser } from '$app/env';
     import { afterNavigate, goto } from '$app/navigation';
-    import { Check, ChevronDown, Info, ImageUp, Link, ArrowLeftRight } from '@lucide/svelte';
+    import { ChevronDown, Info, ArrowLeftRight } from '@lucide/svelte';
 
     import MorphingChevron from '#lib/components/MorphingChevron.svelte';
-    import GunLive2D from '#lib/components/GunLive2D.svelte';
+    import Live2DCanvas from '#lib/components/Live2DCanvas.svelte';
+    import LayerRuntime from '#lib/components/LayerRuntime.svelte';
+    import CanvasActions from '#lib/components/CanvasActions.svelte';
     import CanvasOverlay from '#lib/components/CanvasOverlay.svelte';
-    import BackgroundManager from '#lib/components/BackgroundManager.svelte';
+    import BackgroundManager, { type BackgroundStatus } from '#lib/components/BackgroundManager.svelte';
+    import BackgroundPicker from '#lib/components/BackgroundPicker.svelte';
     import ViewportControls from '#lib/components/ViewportControls.svelte';
     import PanelControls from '#lib/components/PanelControls.svelte';
     import GunPageHeader from '#lib/components/GunPageHeader.svelte';
@@ -19,9 +22,10 @@
     import MotionControlsPanel from '#lib/components/MotionControlsPanel.svelte';
     import ParametersPanel from '#lib/components/ParametersPanel.svelte';
     import PartsPanel from '#lib/components/PartsPanel.svelte';
-    import RevealButton from '#lib/components/RevealButton.svelte';
     import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+    import CopyLinkButton from '#lib/components/CopyLinkButton.svelte';
     import FullscreenToggle from '#lib/components/FullscreenToggle.svelte';
+    import PanelButton from '#lib/components/PanelButton.svelte';
     import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
     import TabbedPanel from '#lib/components/TabbedPanel.svelte';
     import ResizeHandle from '#lib/components/ResizeHandle.svelte';
@@ -31,8 +35,6 @@
     import { filterModels, buildModelNames } from '#lib/modelFilter.ts';
     import { buildQuery } from '#lib/shareLinks.ts';
     import { sidePanelMinWidth, desktopMinWidth } from '#lib/breakpoints.ts';
-    import names from '#lib/data/names.json';
-    import censorRules from '#lib/data/censor.json';
     import * as Resizable from '#lib/components/ui/resizable/index.ts';
     import * as Popover from '#lib/components/ui/popover/index.ts';
 
@@ -43,7 +45,6 @@
         searchQuery,
         sortBy,
         filterDuplicates,
-        decensor,
         filteredModels as storeFilteredModels,
         modelNames,
         variantsByModel,
@@ -55,9 +56,18 @@
         subdomain as storeSubdomain,
     } from '#lib/stores/gun-page.ts';
     import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
-    import { loadSingleModelData } from '#lib/model-data/gun.ts';
-    import { copyShareLink, displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
+    import {
+        activeLayer,
+        activeLayerId,
+        addLayer,
+        layers,
+        reloadLayer,
+        setActiveLayer,
+        setActiveModel,
+    } from '#lib/stores/layers.ts';
+    import { displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
     import { applyInitState } from '#lib/initParams.ts';
+    import type { Live2DBackgroundFrame } from '#lib/live2d/types.ts';
     import { readInitParams, requestedVariant, URL_PARAM } from '#lib/urlSchema.ts';
 
     let {
@@ -91,8 +101,6 @@
     let hideUI = $state(untrack(() => hideUIOnLoad));
     let shouldApplyInitialCaptionMode = true;
 
-    let isInitializing = $state(false);
-
     const initParams = browser ? readInitParams(new URLSearchParams(window.location.search)) : {};
 
     let buttonFadeTimer: NodeJS.Timeout | undefined = undefined;
@@ -102,6 +110,10 @@
     let bgManager = $state<BackgroundManager | undefined>();
 
     let backgroundImage = $state('');
+    let backgroundIsVideo = $state(false);
+    let backgroundFrame = $state.raw<Live2DBackgroundFrame>();
+    let backgroundPresetId = $state('');
+    let backgroundStatus = $state<BackgroundStatus>('idle');
 
     let bgSeeded = false;
     $effect(() => {
@@ -121,9 +133,26 @@
     let bgScale = $state(1);
 
     $effect(() => {
-        if (controller) {
-            controller.setBackground(backgroundImage);
+        if (!controller) return;
+        if (!backgroundImage) {
+            void controller.setBackground(null);
+            return;
         }
+
+        let stale = false;
+        backgroundStatus = 'loading';
+        controller
+            .setBackground(backgroundImage, { frame: backgroundFrame, video: backgroundIsVideo })
+            .catch(() => false)
+            .then((shown) => {
+                if (stale) return;
+                if (shown) backgroundStatus = 'idle';
+                else bgManager?.fail();
+            });
+
+        return () => {
+            stale = true;
+        };
     });
 
     $effect(() => {
@@ -131,8 +160,6 @@
             controller.updateBackground(bgX, bgY, bgScale);
         }
     });
-
-    let isCopied = $state(false);
 
     let baseHost = $derived.by(() => {
         if (typeof window === 'undefined') return '';
@@ -157,12 +184,14 @@
     let controller = $state<Live2DController>();
     const controllerContext = provideControllerContext();
     let canvas = $state<HTMLCanvasElement>();
-    let controllerKey = $state(0);
+    const baseLayerId = untrack(() => $layers[0].id);
 
     let activeTab = $state<'info' | 'motions' | 'params' | 'parts'>('info');
     let isTabPanelOpen = $state(true);
     let drawerHeight = $state(45);
-    let mobileModelDetailsExpanded = $state(false);
+    let isModelDetailsExpanded = $state(
+        browser && window.innerWidth >= sidePanelMinWidth() && window.innerHeight >= 600,
+    );
     let dragStartY = $state(0);
     let dragStartHeight = $state(0);
 
@@ -207,50 +236,10 @@
 
     let selectedModelName = $derived($modelNames[$selectedModel] ?? $selectedModel?.replace(/_/g, ' ') ?? '');
 
-    let loadedModelData = $state<{ id: string; motionData: any; voiceData: any } | null>(null);
-
-    $effect(() => {
-        const entry = $selectedCharacterEntry;
-        if (!entry) return;
-        if (untrack(() => loadedModelData)?.id === entry.id) return;
-
-        let stale = false;
-        loadSingleModelData(entry)
-            .then((data) => {
-                if (stale) return;
-                if (data.assetsMissing) {
-                    if (controller) {
-                        controller.state.error = 'No Live2D assets are configured for this deployment.';
-                        controller.state.loading = ModelLoadingState.ERROR;
-                    }
-                    return;
-                }
-                loadedModelData = {
-                    id: entry.id,
-                    motionData: data.motionData,
-                    voiceData: data.voiceData,
-                };
-            })
-            .catch((err) => {
-                if (stale || !controller) return;
-                controller.state.error = `Could not load data for "${entry.code}". ${err.message}`;
-                controller.state.loading = ModelLoadingState.ERROR;
-            });
-
-        return () => {
-            stale = true;
-        };
-    });
-
-    let modelData = $derived(loadedModelData?.id === $selectedCharacterEntry?.id ? loadedModelData : null);
-
-    let filteredMotionData = $derived(modelData?.motionData?.[$selectedVariant]);
-    let filteredVoiceData = $derived(modelData?.voiceData?.[$selectedVariant]);
-    let filteredNormalVoiceData = $derived(modelData?.voiceData?.['normal']);
-
     $effect(() => {
         if (canvas && !controller) {
-            controller = new Live2DController(canvas);
+            controller = new Live2DController(canvas, { initialLayerId: untrack(() => $layers[0].id) });
+            controller.onLayerSelected = setActiveLayer;
 
             const prefs = untrack(() => $viewerPreferences);
             controller.state.renderCaptionsOnCanvas = shouldApplyInitialCaptionMode
@@ -268,8 +257,13 @@
     });
 
     $effect(() => {
-        if (controller?.state.loading !== ModelLoadingState.READY) return;
-        untrack(() => controller?.applyPlacement(initParams));
+        const ids = $layers.map((layer) => layer.id);
+        const activeId = $activeLayerId;
+        if (!controller?.layers.length) return;
+        untrack(() => {
+            controller?.setLayerOrder(ids);
+            controller?.setActiveLayer(activeId);
+        });
     });
 
     $effect(() => {
@@ -328,7 +322,7 @@
 
     const SITE_TITLE = 'GFL Live2D Viewer';
     const SITE_DESCRIPTION =
-        "Browser-based Live2D viewer for Girls' Frontline. Browse every T-Doll and costume, play motions and voice lines, and embed any model in your own page.";
+        "View all Girls' Frontline (GFL) Live2D models in your browser. Play synced T-Doll motions and voice lines, layer several models, browse backgrounds and art, or get an embed onto your own page.";
     let siteOrigin = $state('');
     $effect(() => {
         siteOrigin = location.origin;
@@ -365,8 +359,7 @@
 
         let n = selectedModelName;
         if ((!n || n === '') && entry) {
-            const nameData = (names as any)[entry.id];
-            n = nameData?.en_name || entry.gunName || entry.code;
+            n = entry.gunName || entry.code;
             n = String(n).replace(/_/g, ' ');
         }
 
@@ -384,58 +377,41 @@
         return t;
     });
 
-    async function handleCopyLink() {
-        const copied = await copyShareLink($selectedCharacterEntry, {
-            subdomainMode,
-            subdomain,
-            variant: currentDisplayVariant,
-        });
-        if (!copied) return;
-
-        isCopied = true;
-        setTimeout(() => (isCopied = false), 2000);
+    function getFitDisplacement() {
+        if (hideUI) return undefined;
+        if (hasSidePanelLayout) return !isDesktopWidth && isLeftPanelOpen ? { x: 200 } : undefined;
+        return canvasInsets.bottom ? { y: -canvasInsets.bottom / 2 } : undefined;
     }
 
-    $effect(() => {
-        $selectedVariant;
-        resetUIState();
-    });
-
-    $effect(() => {
-        $selectedVariant;
-        $decensor;
-        if (controller?.state.loading === ModelLoadingState.READY) {
-            setTimeout(() => {
-                applyDecensor();
-                const isTablet = window.innerWidth >= sidePanelMinWidth() && window.innerWidth < desktopMinWidth();
-                if (isTablet && isLeftPanelOpen && !hideUI) {
-                    controller?.fitModelToScreen({ x: 200 });
-                } else if (!hasSidePanelLayout && !hideUI && canvasInsets.bottom) {
-                    controller?.fitModelToScreen({ y: -canvasInsets.bottom / 2 });
-                }
-            }, 50);
-        }
-    });
-
-    $effect(() => {
-        if (controller && isInitializing) {
-            isInitializing = false;
-        }
-    });
-
     function selectModelVariant(modelId: string, variant: string = 'normal') {
-        isInitializing = !controller;
-        selectedModel.set(modelId);
-        selectedVariant.set(variant);
-        preferredVariantKind.set(getDisplayVariant(variant) === 'damaged' ? 'damaged' : 'normal');
         const entry = models.find((m: Live2DModelIndex) => m.id === modelId);
-        selectedCharacterEntry.set(entry ?? null);
+        if (!entry) return;
+        setActiveModel(entry, variant);
+        preferredVariantKind.set(getDisplayVariant(variant) === 'damaged' ? 'damaged' : 'normal');
+    }
+
+    function openLayersCard() {
+        uiState.update((s) => ({ ...s, isLayersOpen: true }));
+    }
+
+    function handleAddModel(modelId: string, variant: string) {
+        const entry = models.find((m: Live2DModelIndex) => m.id === modelId);
+        if (!entry) return;
+        addLayer(entry, variant);
+        openLayersCard();
+    }
+
+    function handleAddLayer() {
+        addLayer();
+        openLayersCard();
+        if (isDesktopWidth) return;
+
+        activeTab = 'info';
+        if (hasSidePanelLayout) uiState.update((s) => ({ ...s, isLeftPanelOpen: true }));
+        else drawerHeight = Math.max(45, drawerHeight);
     }
 
     let otherVariant = $derived(otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel));
-    let animationSuspended = $derived(
-        (controller?.state.isFrozen ?? false) || (controller?.state.motionsPaused ?? false),
-    );
 
     function handleSwapVariant() {
         const entry = $selectedCharacterEntry;
@@ -449,36 +425,15 @@
         }
     }
 
-    function applyDecensor() {
-        if (!$selectedCharacterEntry || !controller) return;
-
-        if ($decensor) {
-            controller.resetPartOpacities();
-        } else {
-            const modelCode = $selectedCharacterEntry.code || $selectedCharacterEntry.id;
-            const rules = (censorRules as any)[modelCode];
-
-            if (!rules || !rules[$selectedVariant]) return;
-
-            const partsToCensor = rules[$selectedVariant];
-            if (!Array.isArray(partsToCensor)) return;
-
-            partsToCensor.forEach((partId: string) => {
-                controller?.setPartOpacity(partId, 0);
-            });
-        }
-    }
-
-    function resetModel() {
-        if (controller) {
-            controller.cleanup();
-            controller = undefined;
-            controllerKey++;
-        }
-    }
+    let hasPickedInitialModel = false;
 
     $effect(() => {
-        if (models.length > 0 && !$selectedModel) {
+        if (models.length > 0 && !hasPickedInitialModel) {
+            if ($selectedModel) {
+                hasPickedInitialModel = true;
+                return;
+            }
+
             let initialModel: Live2DModelIndex | undefined;
             let queryVariant = '';
 
@@ -515,6 +470,7 @@
                             : variants[0] || 'normal';
                 }
 
+                hasPickedInitialModel = true;
                 selectModelVariant(initialModel.id, targetVariant);
             }
         }
@@ -548,28 +504,12 @@
         }
     });
 
-    function resetUIState() {
-        if (controller) {
-            controller.stopAllMotions();
-        }
-    }
-
     function handleReset() {
-        resetUIState();
-        resetModel();
+        reloadLayer($activeLayerId);
     }
 
     function handleRevealToggle() {
         hideUI = !hideUI;
-    }
-
-    function handleBgUpload(e: Event) {
-        const target = e.target as HTMLInputElement;
-        const file = target.files?.[0];
-        if (file && bgManager) {
-            bgManager.loadAndSetBackgroundImage(file);
-        }
-        target.value = '';
     }
 
     function adjustZoom(delta: number) {
@@ -590,6 +530,11 @@
                 e.preventDefault();
                 const currentFocus = controller?.state.isAlwaysFocus ?? false;
                 controller?.setAlwaysFocus(!currentFocus);
+                break;
+            case 'l':
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                e.preventDefault();
+                uiState.update((s) => ({ ...s, isLayersOpen: !s.isLayersOpen }));
                 break;
             case '+':
             case '=':
@@ -669,6 +614,107 @@
     {/if}
 </svelte:head>
 
+{#snippet modelButtons()}
+    <PanelButton onclick={handleReset} class="h-10 px-3 py-2">Reset Model</PanelButton>
+    <PanelButton
+        onclick={() => {
+            if (controller) {
+                controller.state.showHitboxDebug = !controller.state.showHitboxDebug;
+            }
+        }}
+        isActive={controller?.state.showHitboxDebug ?? false}
+        class="h-10 px-3 py-2"
+    >
+        {controller?.state.showHitboxDebug ? 'Hide Hitboxes' : 'Show Hitboxes'}
+    </PanelButton>
+{/snippet}
+
+{#snippet compactMotionsTab()}
+    <div class="custom-scrollbar flex h-full flex-col overflow-y-auto">
+        <div class="grid grid-cols-2 gap-2 px-4 pt-4">
+            {@render modelButtons()}
+        </div>
+
+        <div class="px-4 pt-4">
+            <div class="flex items-center">
+                <h2
+                    class="text-foreground flex min-w-0 flex-1 items-center gap-3 text-2xl font-semibold tracking-tight"
+                >
+                    <GunNameDisplay
+                        name={selectedModelName || $selectedCharacterEntry?.code || $selectedModel || 'Select Model'}
+                        iconSize="h-6 w-6 ml-1"
+                        iconColor="#F05A1C"
+                    />
+                    <CopyLinkButton />
+                </h2>
+                <button
+                    onclick={() => (isModelDetailsExpanded = !isModelDetailsExpanded)}
+                    class="text-foreground-tertiary hover:bg-background-tertiary hover:text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors"
+                    title={isModelDetailsExpanded ? 'Hide model details' : 'Show model details'}
+                    aria-label={isModelDetailsExpanded ? 'Hide model details' : 'Show model details'}
+                    aria-expanded={isModelDetailsExpanded}
+                >
+                    <ChevronDown
+                        class="h-5 w-5 transition-transform duration-200 {isModelDetailsExpanded ? 'rotate-180' : ''}"
+                    />
+                </button>
+            </div>
+
+            {#if isModelDetailsExpanded}
+                <div class="overflow-hidden" transition:slide={{ duration: 200 }}>
+                    <div class="text-md space-y-2.5 pt-4">
+                        {#if $selectedCharacterEntry?.costumeName}
+                            <div class="text-accent flex gap-3">
+                                <div
+                                    class="my-0.5 w-0.5 shrink-0 self-stretch"
+                                    style="background: linear-gradient(to bottom, var(--color-accent-secondary), var(--color-accent));"
+                                ></div>
+                                <span class="py-0.5 leading-tight font-bold">{$selectedCharacterEntry.costumeName}</span
+                                >
+                            </div>
+                        {/if}
+                        <div class="flex items-center gap-3">
+                            {#if $selectedCharacterEntry?.code}
+                                <div class="text-foreground-tertiary flex min-w-0 flex-1 gap-3">
+                                    <div
+                                        class="my-0.5 w-0.5 shrink-0 self-stretch"
+                                        style="background: var(--text-tertiary);"
+                                    ></div>
+                                    <span
+                                        class="truncate py-0.5 font-mono text-sm leading-tight font-medium tracking-widest uppercase"
+                                        >{$selectedCharacterEntry.code}</span
+                                    >
+                                </div>
+                            {/if}
+                            {#if otherVariant}
+                                <button
+                                    onclick={handleSwapVariant}
+                                    class="text-foreground-secondary hover:text-foreground hover:bg-background-tertiary flex shrink-0 items-center gap-1.5 rounded px-2 py-1 transition-colors"
+                                    title="Switch to {getDisplayVariant(otherVariant)}"
+                                    aria-label="Switch variant"
+                                >
+                                    <ArrowLeftRight class="h-3.5 w-3.5 shrink-0" />
+                                    <span class="font-mono text-sm leading-tight font-medium tracking-widest uppercase"
+                                        >{currentDisplayVariant || 'Normal'}</span
+                                    >
+                                </button>
+                            {:else}
+                                <span
+                                    class="text-foreground-secondary shrink-0 px-2 font-mono text-sm leading-tight font-medium tracking-widest uppercase"
+                                    >{currentDisplayVariant || 'Normal'}</span
+                                >
+                            {/if}
+                        </div>
+                    </div>
+                </div>
+            {/if}
+        </div>
+
+        <hr class="border-border mt-4" />
+        <MotionControlsPanel onPlayMotion={playMotion} onReset={handleReset} />
+    </div>
+{/snippet}
+
 <div class="fixed inset-0 h-full w-full overflow-hidden {transparent ? '' : 'bg-background'}" role="application">
     <BackgroundManager
         bind:this={bgManager}
@@ -676,31 +722,42 @@
         bind:zoom={bgZoom}
         bind:hasImage={bgHasImage}
         bind:backgroundImage
+        bind:frame={backgroundFrame}
+        bind:isVideo={backgroundIsVideo}
+        bind:presetId={backgroundPresetId}
+        bind:status={backgroundStatus}
+        {hideUI}
         bind:bgX
         bind:bgY
         bind:bgScale
+        onReset={() => void tick().then(() => controller?.updateBackground(bgX, bgY, bgScale))}
     />
     <div class="absolute inset-0 isolate z-0">
-        {#if $selectedCharacterEntry}
-            {#key controllerKey}
-                <GunLive2D
-                    characterEntry={$selectedCharacterEntry}
-                    variant={$selectedVariant}
-                    motionData={filteredMotionData}
-                    voiceData={filteredVoiceData}
-                    normalVoiceData={filteredNormalVoiceData}
+        <Live2DCanvas
+            {controller}
+            bind:canvas
+            loadingLabel={$selectedCharacterEntry?.code}
+            isPending={!!$selectedCharacterEntry && controller?.state.loading === ModelLoadingState.IDLE}
+            onRetry={handleReset}
+            overlayInsets={canvasInsets}
+            {isBgMoveMode}
+            {transparent}
+        />
+
+        {#if controller}
+            {#each $layers as layer (layer.id)}
+                <LayerRuntime
+                    {layer}
+                    {controller}
+                    label={layer.entry ? $modelNames[layer.entry.id] || layer.entry.code : ''}
                     {assetBaseUrl}
-                    overlayInsets={canvasInsets}
-                    bind:controller
-                    bind:canvas
-                    {isBgMoveMode}
-                    {isInitializing}
-                    {transparent}
+                    initialPlacement={layer.id === baseLayerId ? initParams : null}
+                    getDisplacement={getFitDisplacement}
                 />
-            {/key}
+            {/each}
         {/if}
 
-        {#if !$selectedCharacterEntry}
+        {#if $layers.length === 1 && !$activeLayer.entry}
             <CanvasOverlay
                 bg={transparent ? 'bg-transparent' : 'bg-background/80'}
                 leftInset={canvasInsets.left}
@@ -732,7 +789,12 @@
                         <GunPageHeader {baseHost} />
                         <ModelFilters onSelectModel={selectModelVariant} />
 
-                        <ModelList {models} onSelectModel={selectModelVariant} formatVariant={getDisplayVariant} />
+                        <ModelList
+                            {models}
+                            onSelectModel={selectModelVariant}
+                            onAddModel={handleAddModel}
+                            formatVariant={getDisplayVariant}
+                        />
                     </div>
                     <div class="contents 2xl:hidden">
                         <TabbedPanel bind:activeTab>
@@ -743,42 +805,13 @@
                                     <ModelList
                                         {models}
                                         onSelectModel={selectModelVariant}
+                                        onAddModel={handleAddModel}
                                         formatVariant={getDisplayVariant}
                                         isMobileTablet={true}
                                     />
                                 </div>
                             {:else if activeTab === 'motions'}
-                                <div class="custom-scrollbar flex h-full flex-col overflow-y-auto">
-                                    <div class="border-border bg-background-secondary/50 border-b">
-                                        <ModelInfoPanel onSwapVariant={selectModelVariant} />
-                                    </div>
-                                    <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-3">
-                                        <button
-                                            onclick={handleReset}
-                                            class="bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground rounded border px-3 py-2 text-xs font-medium transition {animationSuspended
-                                                ? 'border-accent text-accent'
-                                                : 'border-border'}"
-                                        >
-                                            Reset Model
-                                        </button>
-                                        <button
-                                            onclick={() => {
-                                                if (controller) {
-                                                    controller.state.showHitboxDebug =
-                                                        !controller.state.showHitboxDebug;
-                                                }
-                                            }}
-                                            class="border-border bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground rounded border px-3 py-2 text-xs font-medium transition {controller
-                                                ?.state.showHitboxDebug
-                                                ? 'border-accent text-accent'
-                                                : ''}"
-                                        >
-                                            {controller?.state.showHitboxDebug ? 'Hide Hitboxes' : 'Show Hitboxes'}
-                                        </button>
-                                    </div>
-                                    <hr class="border-border" />
-                                    <MotionControlsPanel onPlayMotion={playMotion} onReset={handleReset} />
-                                </div>
+                                {@render compactMotionsTab()}
                             {:else if activeTab === 'params'}
                                 <div class="h-full overflow-hidden">
                                     <ParametersPanel />
@@ -796,7 +829,9 @@
                     class="absolute top-4 left-full z-50 ml-4 flex flex-row items-start gap-3 transition-opacity duration-600 ease-in-out"
                     style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                 >
-                    <div class="flex flex-col gap-3">
+                    <div
+                        class="flex max-h-[calc(100dvh-2rem)] [scrollbar-width:none]! flex-col gap-3 overflow-y-auto *:shrink-0"
+                    >
                         <div class="hidden md:block">
                             <ThemeToggle />
                         </div>
@@ -831,31 +866,28 @@
                 style="transition-duration: {isParametersPanelOpen ? 600 : 300}ms;"
             >
                 <div
-                    class="absolute top-4 right-full z-50 mr-4 flex flex-col items-end gap-3"
+                    class="absolute top-4 right-full z-50 mr-4 flex max-h-[calc(100dvh-2rem)] flex-col items-end gap-3 *:shrink-0"
                     style="pointer-events: auto;"
                 >
-                    <div class="flex flex-row gap-3">
-                        {#if otherVariant}
-                            <button
-                                onclick={handleSwapVariant}
-                                class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-300 {hideUI
-                                    ? 'pointer-events-none opacity-0'
-                                    : ''}"
-                                title="Switch to {getDisplayVariant(otherVariant)}"
-                                aria-label="Switch variant"
-                            >
-                                <ArrowLeftRight class="h-5 w-5" />
-                            </button>
-                        {/if}
-                        <RevealButton
-                            isVisible={!hideUI}
-                            enableFlash={hideUIOnLoad}
-                            onToggle={handleRevealToggle}
-                            variant="desktop"
-                        />
-                    </div>
+                    <CanvasActions
+                        {hideUI}
+                        enableFlash={hideUIOnLoad}
+                        revealVariant="desktop"
+                        otherVariantLabel={otherVariant && getDisplayVariant(otherVariant)}
+                        onSwapVariant={handleSwapVariant}
+                        onToggleUI={handleRevealToggle}
+                        onAddLayer={handleAddLayer}
+                    />
 
-                    <PanelControls {bgHasImage} bind:isBgMoveMode bind:bgZoom {bgManager} {hideUI} />
+                    <PanelControls {bgHasImage} bind:isBgMoveMode bind:bgZoom {bgManager} {hideUI}>
+                        <BackgroundPicker
+                            selectedId={backgroundPresetId}
+                            status={backgroundStatus}
+                            {hideUI}
+                            onSelect={(preset) => bgManager?.setPreset(preset)}
+                            onUpload={(file) => bgManager?.loadAndSetBackgroundFile(file)}
+                        />
+                    </PanelControls>
                 </div>
 
                 <div
@@ -897,27 +929,7 @@
                         </div>
 
                         <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-3">
-                            <button
-                                onclick={handleReset}
-                                class="bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground rounded border px-3 py-2 text-xs font-medium transition {animationSuspended
-                                    ? 'border-accent text-accent'
-                                    : 'border-border'}"
-                            >
-                                Reset Model
-                            </button>
-                            <button
-                                onclick={() => {
-                                    if (controller) {
-                                        controller.state.showHitboxDebug = !controller.state.showHitboxDebug;
-                                    }
-                                }}
-                                class="border-border bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground rounded border px-3 py-2 text-xs font-medium transition {controller
-                                    ?.state.showHitboxDebug
-                                    ? 'border-accent text-accent'
-                                    : ''}"
-                            >
-                                {controller?.state.showHitboxDebug ? 'Hide Hitboxes' : 'Show Hitboxes'}
-                            </button>
+                            {@render modelButtons()}
                         </div>
 
                         <hr class="border-border" />
@@ -933,51 +945,39 @@
                 class="pointer-events-auto fixed top-4 left-4 z-20 flex flex-row items-start gap-3 transition-opacity duration-600 md:hidden"
                 style="opacity: {hideUI ? 0 : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
             >
-                <div class="flex flex-col gap-3">
+                <div
+                    class="flex [scrollbar-width:none]! flex-col gap-3 overflow-y-auto *:shrink-0"
+                    style="max-height: calc(100dvh - 2rem - {drawerHeight}vh);"
+                >
                     <ThemeToggle />
                     <ViewportControls hideChevronOnTablet={false} hideMobileChevron={true} bind:isBgMoveMode />
                 </div>
                 <FullscreenToggle />
             </div>
 
-            <div class="pointer-events-auto fixed top-4 right-4 z-20 flex flex-col items-end gap-3">
-                <div class="flex flex-row gap-3">
-                    {#if otherVariant}
-                        <button
-                            onclick={handleSwapVariant}
-                            class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-300 {hideUI
-                                ? 'pointer-events-none opacity-0'
-                                : ''}"
-                            title="Switch to {getDisplayVariant(otherVariant)}"
-                            aria-label="Switch variant"
-                        >
-                            <ArrowLeftRight class="h-5 w-5" />
-                        </button>
-                    {/if}
-                    <RevealButton isVisible={!hideUI} enableFlash={hideUIOnLoad} onToggle={handleRevealToggle} />
-                </div>
+            <div
+                class="pointer-events-auto fixed top-4 right-4 z-20 flex flex-col items-end gap-3 *:shrink-0"
+                style="max-height: calc(100dvh - 2rem - {hasSidePanelLayout || hideUI ? 0 : drawerHeight}vh);"
+            >
+                <CanvasActions
+                    {hideUI}
+                    enableFlash={hideUIOnLoad}
+                    otherVariantLabel={otherVariant && getDisplayVariant(otherVariant)}
+                    onSwapVariant={handleSwapVariant}
+                    onToggleUI={handleRevealToggle}
+                    onAddLayer={handleAddLayer}
+                />
 
-                <div class="flex flex-col gap-3">
-                    <button
-                        onclick={() => document.getElementById('bg-upload-input')?.click()}
-                        class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-300 2xl:hidden {hideUI
-                            ? 'pointer-events-none opacity-0'
-                            : ''}"
-                        title="Upload background image"
-                    >
-                        <ImageUp class="h-5 w-5" />
-                    </button>
-                    <input
-                        id="bg-upload-input"
-                        type="file"
-                        accept="image/*"
-                        onchange={handleBgUpload}
-                        class="hidden"
-                        aria-label="Select background image file"
+                <div class="flex min-h-0 shrink! flex-col gap-3 *:shrink-0">
+                    <BackgroundPicker
+                        selectedId={backgroundPresetId}
+                        status={backgroundStatus}
+                        {hideUI}
+                        onSelect={(preset) => bgManager?.setPreset(preset)}
+                        onUpload={(file) => bgManager?.loadAndSetBackgroundFile(file)}
                     />
-
                     {#if bgHasImage}
-                        <div class="flex flex-col gap-3 2xl:hidden">
+                        <div class="flex min-h-0 shrink! flex-col gap-3 2xl:hidden">
                             <PanelControls {bgHasImage} bind:isBgMoveMode bind:bgZoom {bgManager} {hideUI} />
                         </div>
                     {/if}
@@ -992,17 +992,26 @@
             <div class="relative flex w-full flex-col">
                 <Popover.Root>
                     <Popover.Trigger
-                        class="border-border bg-background-secondary/95 text-foreground-tertiary hover:text-foreground fixed right-4 z-35 flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition md:hidden"
+                        class="fixed right-4 z-35 md:hidden"
                         style="bottom: calc({drawerHeight}vh + 1rem - 12px); opacity: {hideUI
                             ? 0
                             : 1}; pointer-events: {hideUI ? 'none' : 'auto'};"
                     >
-                        <Info class="h-5 w-5" />
+                        {#snippet child({ props })}
+                            <SpeedDrawButton {...props}>
+                                <Info class="h-5 w-5" />
+                            </SpeedDrawButton>
+                        {/snippet}
                     </Popover.Trigger>
                     <Popover.Content
-                        class="border-border bg-background-secondary/95 max-h-[70vh] w-96 overflow-y-auto border"
-                        side="top"><GunPageHeader {baseHost} /></Popover.Content
+                        side="top"
+                        align="end"
+                        sideOffset={12}
+                        collisionPadding={16}
+                        class="border-border bg-background-secondary/95 custom-scrollbar max-h-(--bits-popover-content-available-height) w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain border"
                     >
+                        <GunPageHeader {baseHost} />
+                    </Popover.Content>
                 </Popover.Root>
 
                 <ResizeHandle
@@ -1018,134 +1027,13 @@
                             <ModelList
                                 {models}
                                 onSelectModel={selectModelVariant}
+                                onAddModel={handleAddModel}
                                 formatVariant={getDisplayVariant}
                                 isMobileTablet={true}
                             />
                         </div>
                     {:else if activeTab === 'motions'}
-                        <div class="custom-scrollbar flex h-full flex-col overflow-y-auto">
-                            <div class="grid grid-cols-2 gap-2 px-4 pt-4">
-                                <button
-                                    onclick={handleReset}
-                                    class="bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground h-10 rounded border px-3 py-2 text-xs font-medium transition {animationSuspended
-                                        ? 'border-accent text-accent'
-                                        : 'border-border'}"
-                                >
-                                    Reset Model
-                                </button>
-                                <button
-                                    onclick={() => {
-                                        if (controller) {
-                                            controller.state.showHitboxDebug = !controller.state.showHitboxDebug;
-                                        }
-                                    }}
-                                    class="border-border bg-background-tertiary text-foreground-secondary hover:border-accent hover:bg-background-secondary hover:text-foreground h-10 rounded border px-3 py-2 text-xs font-medium transition {controller
-                                        ?.state.showHitboxDebug
-                                        ? 'border-accent text-accent'
-                                        : ''}"
-                                >
-                                    {controller?.state.showHitboxDebug ? 'Hide Hitboxes' : 'Show Hitboxes'}
-                                </button>
-                            </div>
-
-                            <div class="px-4 pt-4">
-                                <div class="flex items-center">
-                                    <h2
-                                        class="text-foreground flex min-w-0 flex-1 items-center gap-3 text-2xl font-semibold tracking-tight"
-                                    >
-                                        <GunNameDisplay
-                                            name={selectedModelName ||
-                                                $selectedCharacterEntry?.code ||
-                                                $selectedModel ||
-                                                'Select Model'}
-                                            iconSize="h-6 w-6 ml-1"
-                                            iconColor="#F05A1C"
-                                        />
-                                        <button
-                                            onclick={handleCopyLink}
-                                            class="text-foreground-tertiary hover:text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 active:scale-95"
-                                            title="Copy direct link"
-                                            aria-label="Copy direct link"
-                                        >
-                                            {#if isCopied}
-                                                <Check class="h-4 w-4 text-emerald-500" />
-                                            {:else}
-                                                <Link class="h-4 w-4" />
-                                            {/if}
-                                        </button>
-                                    </h2>
-                                    <button
-                                        onclick={() => (mobileModelDetailsExpanded = !mobileModelDetailsExpanded)}
-                                        class="text-foreground-tertiary hover:bg-background-tertiary hover:text-foreground flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors"
-                                        title={mobileModelDetailsExpanded ? 'Hide model details' : 'Show model details'}
-                                        aria-label={mobileModelDetailsExpanded
-                                            ? 'Hide model details'
-                                            : 'Show model details'}
-                                        aria-expanded={mobileModelDetailsExpanded}
-                                    >
-                                        <ChevronDown
-                                            class="h-5 w-5 transition-transform duration-200 {mobileModelDetailsExpanded
-                                                ? 'rotate-180'
-                                                : ''}"
-                                        />
-                                    </button>
-                                </div>
-
-                                {#if mobileModelDetailsExpanded}
-                                    <div class="overflow-hidden" transition:slide={{ duration: 200 }}>
-                                        <div class="text-md space-y-2.5 pt-4">
-                                            {#if $selectedCharacterEntry?.costumeName}
-                                                <div class="text-accent flex gap-3">
-                                                    <div
-                                                        class="my-0.5 w-0.5 shrink-0 self-stretch"
-                                                        style="background: linear-gradient(to bottom, var(--color-accent-secondary), var(--color-accent));"
-                                                    ></div>
-                                                    <span class="py-0.5 leading-tight font-bold"
-                                                        >{$selectedCharacterEntry.costumeName}</span
-                                                    >
-                                                </div>
-                                            {/if}
-                                            <div class="flex items-center gap-3">
-                                                {#if $selectedCharacterEntry?.code}
-                                                    <div class="text-foreground-tertiary flex min-w-0 flex-1 gap-3">
-                                                        <div
-                                                            class="my-0.5 w-0.5 shrink-0 self-stretch"
-                                                            style="background: var(--text-tertiary);"
-                                                        ></div>
-                                                        <span
-                                                            class="truncate py-0.5 font-mono text-sm leading-tight font-medium tracking-widest uppercase"
-                                                            >{$selectedCharacterEntry.code}</span
-                                                        >
-                                                    </div>
-                                                {/if}
-                                                {#if otherVariant}
-                                                    <button
-                                                        onclick={handleSwapVariant}
-                                                        class="text-foreground-secondary hover:text-foreground hover:bg-background-tertiary flex shrink-0 items-center gap-1.5 rounded px-2 py-1 transition-colors"
-                                                        title="Switch to {getDisplayVariant(otherVariant)}"
-                                                        aria-label="Switch variant"
-                                                    >
-                                                        <ArrowLeftRight class="h-3.5 w-3.5 shrink-0" />
-                                                        <span
-                                                            class="font-mono text-sm leading-tight font-medium tracking-widest uppercase"
-                                                            >{currentDisplayVariant || 'Normal'}</span
-                                                        >
-                                                    </button>
-                                                {:else}
-                                                    <span
-                                                        class="text-foreground-secondary shrink-0 px-2 font-mono text-sm leading-tight font-medium tracking-widest uppercase"
-                                                        >{currentDisplayVariant || 'Normal'}</span
-                                                    >
-                                                {/if}
-                                            </div>
-                                        </div>
-                                    </div>
-                                {/if}
-                            </div>
-
-                            <hr class="border-border mt-4" />
-                            <MotionControlsPanel onPlayMotion={playMotion} onReset={handleReset} />
-                        </div>
+                        {@render compactMotionsTab()}
                     {:else if activeTab === 'params'}
                         <div class="h-full overflow-hidden">
                             <ParametersPanel />

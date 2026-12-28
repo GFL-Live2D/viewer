@@ -1,15 +1,20 @@
 <script lang="ts">
     import { TriangleAlert, X } from '@lucide/svelte';
-    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
     import { Separator } from '#lib/components/ui/separator/index.ts';
-    import { ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
+    import LayerNameSuffix from '#lib/components/LayerNameSuffix.svelte';
+    import PanelButton from '#lib/components/PanelButton.svelte';
+    import PanelCheckbox from '#lib/components/PanelCheckbox.svelte';
+    import RangeSlider from '#lib/components/RangeSlider.svelte';
     import { getControllerContext } from '#lib/live2d/controllerContext.ts';
+    import { activeLayerId, reloadLayer } from '#lib/stores/layers.ts';
 
     const controller = getControllerContext();
 
+    let isStopped = $derived(($controller?.state.motionsPaused ?? false) && !($controller?.state.isFrozen ?? false));
+
     $effect(() => {
         if (!$controller || !$controller.state.followParameterValues) return;
-        if ($controller.state.loading !== ModelLoadingState.READY) return;
+        if (!$controller.state.hasModel) return;
 
         const updateParams = () => {
             $controller?.refreshParametersState();
@@ -25,78 +30,72 @@
 <div class="flex h-full flex-col overflow-hidden">
     <div class="border-border border-b p-4">
         <div class="flex items-center gap-2">
-            <h3 class="subtitle text-foreground-secondary flex-1 text-lg font-semibold tracking-wide">Parameters</h3>
-            <button
-                onclick={() => $controller?.pauseMotions()}
-                class="border-border bg-background-tertiary text-foreground-secondary hover:bg-background-secondary hover:text-foreground hover:border-accent shrink-0 rounded border px-2 py-2 text-xs font-medium transition"
-                title="Stop motions, resume by playing a motion from button or hitbox"
+            <h3 class="subtitle text-foreground-secondary text-lg font-semibold tracking-wide">Parameters</h3>
+            <LayerNameSuffix />
+            <PanelButton
+                onclick={() => (isStopped ? reloadLayer($activeLayerId) : $controller?.pauseMotions())}
+                class="min-w-13 p-2"
+                title={isStopped
+                    ? 'Reset the model to start its motions again'
+                    : 'Stop motions, resume by resetting or by playing a motion from button or hitbox'}
             >
-                Stop
-            </button>
-            <button
+                {isStopped ? 'Reset' : 'Stop'}
+            </PanelButton>
+            <PanelButton
                 onclick={() => $controller?.setFrozen(!$controller.state.isFrozen)}
-                class="border-border shrink-0 rounded border px-2 py-2 text-xs font-medium transition {$controller
-                    ?.state.isFrozen
-                    ? 'border-accent bg-accent/10 text-accent'
-                    : 'bg-background-tertiary text-foreground-secondary hover:bg-background-secondary hover:text-foreground hover:border-accent'}"
+                isActive={$controller?.state.isFrozen ?? false}
+                class="p-2"
                 title="Suspend breath, physics, pose and gaze so manual values hold still"
                 aria-pressed={$controller?.state.isFrozen ?? false}
             >
                 Freeze
-            </button>
+            </PanelButton>
         </div>
-        <label class="mt-3 flex cursor-pointer items-center gap-3">
-            <Checkbox
+        <div class="mt-3 flex flex-col gap-3">
+            <PanelCheckbox
+                label="Follow animation"
                 checked={$controller?.state.followParameterValues ?? false}
                 onCheckedChange={(checked) => $controller?.setFollowParameters(checked)}
             />
-            <span class="text-foreground text-sm">Follow animation</span>
-        </label>
-
-        <label class="mt-3 flex cursor-pointer items-center gap-3">
-            <Checkbox
+            <PanelCheckbox
+                label="Custom initial positioning"
                 checked={$controller?.state.useCustomInitialPositioning ?? true}
                 onCheckedChange={(checked) => {
                     if ($controller) $controller.state.useCustomInitialPositioning = checked;
                 }}
             />
-            <span class="text-foreground text-sm">Custom initial positioning</span>
-        </label>
+        </div>
 
         <div class="mt-4 flex flex-col gap-1">
             <div class="flex items-center justify-between">
                 <label for="focus-slider" class="text-foreground-secondary text-xs">Look Focus Strength</label>
                 <span class="text-foreground-tertiary font-mono text-xs">{$controller?.state.focusWeight ?? 3}</span>
             </div>
-            <input
+            <RangeSlider
                 id="focus-slider"
-                type="range"
                 min="1"
                 max="10"
                 step="0.5"
                 value={$controller?.state.focusWeight ?? 3}
                 oninput={(e) => $controller?.setFocusWeight(parseFloat(e.currentTarget.value))}
-                class="range-slider w-full cursor-pointer appearance-none bg-transparent"
                 title="Adjust the sensitivity of the model's gaze tracking"
             />
         </div>
     </div>
 
-    {#if $controller?.state.loading === ModelLoadingState.READY}
+    {#if $controller?.state.hasModel}
         <div class="relative flex min-h-0 flex-1 flex-col">
             {#if ($controller?.state.overriddenParams.length ?? 0) > 0}
                 <div class="absolute top-4 right-4 left-4 z-10">
-                    <button
-                        onclick={() => $controller?.releaseAllParameters()}
-                        class="border-border bg-background-tertiary text-foreground-secondary hover:bg-background-secondary hover:text-foreground hover:border-accent h-9 w-full rounded border px-3 text-xs font-medium shadow-md transition"
-                    >
+                    <PanelButton onclick={() => $controller?.releaseAllParameters()} class="h-9 w-full px-3 shadow-md">
                         Release all ({$controller?.state.overriddenParams.length})
-                    </button>
+                    </PanelButton>
                 </div>
             {/if}
             <div class="custom-scrollbar flex flex-1 flex-col gap-3 overflow-y-auto p-4">
                 <p class="text-foreground-tertiary shrink-0 text-xs">
-                    Moving a slider pins that parameter, holding it against any animation until released.
+                    Moving a slider pins that parameter, allowing adjustments without being changed by the model's
+                    animation.
                 </p>
                 <Separator class="bg-border my-2" />
                 {#each $controller?.state.parameters ?? [] as param (param.index)}
@@ -132,16 +131,14 @@
                                 >
                             {/if}
                         </div>
-                        <input
+                        <RangeSlider
                             id="param-slider-{param.index}"
-                            type="range"
                             min={param.min}
                             max={param.max}
                             step="0.01"
                             value={param.value}
                             oninput={(e) =>
                                 $controller?.setParameterValue(param.name, parseFloat(e.currentTarget.value))}
-                            class="range-slider w-full cursor-pointer appearance-none bg-transparent"
                         />
                     </div>
                 {/each}

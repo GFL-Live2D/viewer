@@ -12,16 +12,21 @@
         searchQuery,
         listDensity,
     } from '#lib/stores/gun-page.ts';
+    import { layers } from '#lib/stores/layers.ts';
+    import { getControllerContext } from '#lib/live2d/controllerContext.ts';
+    import { ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
     import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 
     let {
         models = [],
         onSelectModel = (modelId: string, variant: string) => {},
+        onAddModel,
         formatVariant = (v: string) => v,
         isMobileTablet = false,
     }: {
         models: Live2DModelIndex[];
         onSelectModel: (modelId: string, variant: string) => void;
+        onAddModel?: (modelId: string, variant: string) => void;
         formatVariant?: (variant: string) => string;
         isMobileTablet?: boolean;
     } = $props();
@@ -42,6 +47,22 @@
 
     let focusRow = $state(0);
     let focusCol = $state(0);
+
+    let stagedModelIds = $derived(new Set($layers.length > 1 ? $layers.map((layer) => layer.entry?.id) : []));
+
+    const controller = getControllerContext();
+
+    function cellKey(modelId: string, variant: string) {
+        return `${modelId}/${variant}`;
+    }
+
+    let loadingCells = $derived(
+        new Set(
+            $layers
+                .filter((layer) => $controller?.getLayer(layer.id)?.state.loading === ModelLoadingState.LOADING)
+                .map((layer) => layer.entry && cellKey(layer.entry.id, layer.variant)),
+        ),
+    );
 
     function rowLength(index: number): number {
         const model = $filteredModels[index];
@@ -86,7 +107,7 @@
         focusCell(r, Math.min(c, rowLength(r) - 1));
     }
 
-    function selectModelInternal(modelId: string, variant?: string, directory?: string) {
+    function selectModelInternal(e: MouseEvent, modelId: string, variant?: string, directory?: string) {
         const finalVariant =
             variant ??
             (() => {
@@ -104,7 +125,8 @@
                 return 'normal';
             })();
 
-        onSelectModel(modelId, finalVariant);
+        const isAdding = onAddModel && (e.ctrlKey || e.metaKey);
+        (isAdding ? onAddModel : onSelectModel)?.(modelId, finalVariant);
     }
 
     function scrollToSelected() {
@@ -247,7 +269,7 @@
             transition:fade={{ duration: 200 }}
             class="from-accent/40 via-accent/10 hover:from-accent/50 pointer-events-auto absolute top-0 right-0 left-0 z-10 flex h-24 w-full cursor-pointer flex-col items-center justify-start bg-gradient-to-b to-transparent pt-2"
         >
-            <ChevronUp class="text-accent-foreground/80 h-5 w-5 animate-bounce drop-shadow-md" />
+            <ChevronUp class="text-foreground/80 h-5 w-5 animate-bounce drop-shadow-md" />
         </button>
     {/if}
 
@@ -263,26 +285,27 @@
                     bind:this={listItemRefs[model.id]}
                     id={`model-list-item-${model.id}`}
                     class={[
-                        'model-row flex transition-colors duration-200',
+                        'model-row list-row flex transition-colors duration-200',
                         { 'is-selected': $selectedModel === model.id },
                     ]}
                 >
                     <div
                         class="model-row-id border-border bg-background-tertiary/50 flex shrink-0 items-center border-r px-2"
                     >
-                        <span class="model-row-id-text margin-auto text-foreground-tertiary font-mono text-xs"
-                            >{model.id.match(/\d+$/)}</span
+                        <span
+                            class={[
+                                'model-row-id-text margin-auto font-mono text-xs',
+                                stagedModelIds.has(model.id) ? 'text-accent' : 'text-foreground-tertiary',
+                            ]}>{model.id.match(/\d+$/)}</span
                         >
                     </div>
 
                     <button
-                        onclick={() => selectModelInternal(model.id, undefined, model.directory)}
+                        onclick={(e) => selectModelInternal(e, model.id, undefined, model.directory)}
                         onkeydown={(e) => handleGridKeydown(e, rowIndex, 0)}
                         onfocus={() => ((focusRow = rowIndex), (focusCol = 0))}
                         tabindex={isTabStop(rowIndex, 0) ? 0 : -1}
-                        class="overflow-hidden bg-transparent transition-colors {$selectedModel === model.id
-                            ? 'hover:bg-accent-hover/30'
-                            : 'hover:bg-background-tertiary/20'}"
+                        class="list-row-select overflow-hidden transition-colors"
                         style={isMobileTablet ? 'width: 100%;' : 'width: 320px;'}
                     >
                         <div
@@ -326,21 +349,31 @@
                             class="border-border bg-background-tertiary/50 grid grow border-l"
                             style="grid-template-columns: repeat({$variantsByModel[model.directory].length}, 1fr);"
                         >
-                            {#each $variantsByModel[model.directory] as variant, variantIndex}
+                            {#each $variantsByModel[model.directory] as variant, variantIndex (variant)}
+                                {@const isSelected = $selectedModel === model.id && $selectedVariant === variant}
+                                {@const isLoading = loadingCells.has(cellKey(model.id, variant))}
                                 <button
-                                    onclick={() => selectModelInternal(model.id, variant)}
+                                    onclick={(e) => selectModelInternal(e, model.id, variant)}
                                     onkeydown={(e) => handleGridKeydown(e, rowIndex, variantIndex + 1)}
                                     onfocus={() => ((focusRow = rowIndex), (focusCol = variantIndex + 1))}
                                     tabindex={isTabStop(rowIndex, variantIndex + 1) ? 0 : -1}
-                                    class="variant-cell border-border flex items-center justify-center px-2 transition-all duration-300 not-first:border-l {$selectedModel ===
-                                        model.id && $selectedVariant === variant
-                                        ? 'bg-accent text-foreground font-bold shadow-inner'
+                                    aria-busy={isLoading}
+                                    class="variant-cell border-border relative flex items-center justify-center px-2 transition-all duration-300 not-first:border-l {isSelected
+                                        ? 'bg-accent text-accent-foreground font-bold shadow-inner'
                                         : 'bg-background-secondary/30 text-foreground-tertiary hover:bg-accent/40 hover:text-foreground'}"
                                     title={formatVariant(variant)}
                                 >
-                                    <span class="truncate text-[10px] tracking-wider uppercase"
-                                        >{formatVariant(variant)}</span
+                                    <span
+                                        class={[
+                                            'truncate text-[10px] tracking-wider uppercase',
+                                            isLoading && 'opacity-0',
+                                        ]}>{formatVariant(variant)}</span
                                     >
+                                    {#if isLoading}
+                                        <span class="absolute inset-0 flex items-center justify-center">
+                                            <span class={['spinner variant-spinner', isSelected && 'on-accent']}></span>
+                                        </span>
+                                    {/if}
                                 </button>
                             {/each}
                         </div>
@@ -356,12 +389,22 @@
             transition:fade={{ duration: 200 }}
             class="from-accent/40 via-accent/10 hover:from-accent/50 pointer-events-auto absolute right-0 bottom-0 left-0 z-10 flex h-24 w-full cursor-pointer flex-col items-center justify-end bg-gradient-to-t to-transparent pb-2"
         >
-            <ChevronDown class="text-accent-foreground/80 h-5 w-5 animate-bounce drop-shadow-md" />
+            <ChevronDown class="text-foreground/80 h-5 w-5 animate-bounce drop-shadow-md" />
         </button>
     {/if}
 </div>
 
 <style>
+    .variant-spinner {
+        width: 0.875rem;
+        height: 0.875rem;
+    }
+
+    .variant-spinner.on-accent {
+        border-color: color-mix(in srgb, currentColor 25%, transparent);
+        border-top-color: currentColor;
+    }
+
     :global(.animate-scroll) {
         transform: translateX(calc(-1 * var(--overflow-distance)));
     }

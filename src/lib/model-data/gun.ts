@@ -1,15 +1,11 @@
 import { getGunModelIndex, getAliases, getGunModelVariants } from '#lib/model-data/live2d.ts';
 import type { Live2DModelIndex, MotionData, VoiceData } from '#lib/model-data/live2d.ts';
-import { env, PUBLIC_MIRROR_URL } from '#lib/publicEnv.ts';
+import type { Live2DRenderOverride } from '#lib/live2d/types.ts';
+import { assetBaseUrl, env } from '#lib/publicEnv.ts';
 import { building } from '$app/env';
 
 const STATIC_BUILD = import.meta.env.VITE_BUILD_TARGET === 'static';
 const SELF_HOSTED_ASSETS = import.meta.env.VITE_SELF_HOSTED_ASSETS === true;
-
-function assetBaseUrl(): string {
-    if (env.PUBLIC_CDN_URL) return env.PUBLIC_CDN_URL;
-    return STATIC_BUILD ? PUBLIC_MIRROR_URL : '/assets';
-}
 
 function assetsConfigured(): boolean {
     if (building && !STATIC_BUILD) return true;
@@ -62,7 +58,7 @@ interface VariantData {
         gunName?: string;
         costumeName?: string;
         aliases?: string[];
-        renderOverride?: { x?: number; y?: number; scale?: number; origin?: boolean };
+        renderOverride?: Live2DRenderOverride;
         censorParts?: string[];
     };
     variant: string;
@@ -78,6 +74,8 @@ export async function loadSingleModelData(model: Live2DModelIndex, fetcher: type
 
     const motionData: Record<string, Record<number, MotionData>> = {};
     const voiceData: Record<string, Record<number, VoiceData>> = {};
+    const renderOverrides: Record<string, Live2DRenderOverride | undefined> = {};
+    const censorParts: Record<string, string[]> = {};
 
     await Promise.all(
         variants.map(async (variant) => {
@@ -87,6 +85,8 @@ export async function loadSingleModelData(model: Live2DModelIndex, fetcher: type
             const payload = (await res.json()) as VariantData;
             motionData[variant] = payload.motionData;
             voiceData[variant] = payload.voiceData;
+            renderOverrides[variant] = payload.entry.renderOverride;
+            censorParts[variant] = payload.entry.censorParts ?? [];
         }),
     );
 
@@ -96,6 +96,20 @@ export async function loadSingleModelData(model: Live2DModelIndex, fetcher: type
         variants,
         motionData,
         voiceData,
+        renderOverrides,
+        censorParts,
         assetBaseUrl: baseUrl,
     };
+}
+
+const singleModelData = new Map<string, ReturnType<typeof loadSingleModelData>>();
+
+export function loadSharedModelData(model: Live2DModelIndex): ReturnType<typeof loadSingleModelData> {
+    const cached = singleModelData.get(model.id);
+    if (cached) return cached;
+
+    const data = loadSingleModelData(model);
+    singleModelData.set(model.id, data);
+    data.catch(() => singleModelData.delete(model.id));
+    return data;
 }

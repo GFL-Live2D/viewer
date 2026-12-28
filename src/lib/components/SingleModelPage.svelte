@@ -10,7 +10,7 @@
 
     const init = building ? {} : readInitParams(page.url.searchParams);
 
-    let loaded = $state<{ id: string; motionData: any; voiceData: any; assetBaseUrl: string } | null>(null);
+    let loaded = $state<{ id: string; motionData: any; voiceData: any; renderOverrides: any; assetBaseUrl: string } | null>(null);
     let loadFailed = $state(false);
 
     $effect(() => {
@@ -29,6 +29,7 @@
                     id: model.id,
                     motionData: result.motionData,
                     voiceData: result.voiceData,
+                    renderOverrides: result.renderOverrides,
                     assetBaseUrl: result.assetBaseUrl,
                 };
             })
@@ -75,6 +76,7 @@
         variant={data.variant}
         motionData={ready.motionData}
         voiceData={ready.voiceData}
+        renderOverrides={ready.renderOverrides}
         assetBaseUrl={ready.assetBaseUrl}
         transparent
         {init}

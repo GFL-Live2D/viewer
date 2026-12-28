@@ -23,7 +23,7 @@ _tmp_flaky_test_output.txt
 __pycache__/
 *.py[codz]
 *$py.class
-uv.lock
+/Assets
 
 static/assets/
 static/assets/sounds

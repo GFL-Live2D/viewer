@@ -1,7 +1,7 @@
 {
     "name": "live2d-viewer",
     "private": false,
-    "version": "0.6.4",
+    "version": "0.7.0",
     "description": "Standalone Live2D model viewer with motion, audio, parameter, and part controls. Powered by PixiJS and untitled-pixi-live2d-engine.",
     "type": "module",
     "license": "MIT",
@@ -15,6 +15,9 @@
         "check": "svelte-kit sync && svelte-check --tsgo --tsconfig ./tsconfig.json"
     },
     "dependencies": {
+        "@dnd-kit/abstract": "^0.5.4",
+        "@dnd-kit/dom": "^0.5.4",
+        "@dnd-kit/svelte": "^0.5.4",
         "@lucide/svelte": "^0.561.0",
         "@pixi/sound": "^6.2.0",
         "@pixi/ticker": "^7.4.3",

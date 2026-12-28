@@ -1,19 +1,26 @@
-export { Live2DController, ModelLoadingState, ZOOM_MAX, ZOOM_MIN } from './live2d/Live2DController.svelte';
+export { Live2DController, Live2DLayer, ModelLoadingState, ZOOM_MAX, ZOOM_MIN } from './live2d/Live2DController.svelte';
 export type {
+    Live2DAddLayerOptions,
     Live2DAvailableParameter,
+    Live2DBackgroundFrame,
     Live2DBackgroundPlacement,
     Live2DCharacterEntry,
     Live2DFitDisplacement,
+    Live2DLayerSnapshot,
+    Live2DLayerState,
+    Live2DLoadRequest,
     Live2DModelPayload,
     Live2DModelPlacement,
     Live2DMotionVariant,
     Live2DParameterState,
     Live2DPartState,
     Live2DRenderOverride,
+    Live2DSharedState,
+    Live2DState,
     Live2DUnmappedVoiceline,
     Live2DZoomOptions,
     MotionData,
     MotionDataMap,
     VoiceData,
     VoiceDataMap,
-} from './live2d/types';
+} from './live2d/Live2DController.svelte';

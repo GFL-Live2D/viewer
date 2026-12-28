@@ -28,7 +28,7 @@ export default defineConfig({
     assetsInclude: ['**/*.moc', '**/*.mtn', '**/*.model3.json', '**/*.motion3.json'],
     server: {
         watch: {
-            ignored: ['static/assets/**'],
+            ignored: ['**/static/assets/**', '**/Assets/**', '**/gfl-data-miner-python/**'],
         },
     },
     build: {

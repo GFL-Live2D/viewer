@@ -1,5 +1,4 @@
 import Fuse from 'fuse.js';
-import names from '#lib/data/names.json';
 import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
 import type { SortBy } from '#lib/sortBy.ts';
 
@@ -12,8 +11,7 @@ export type SearchableModel = Live2DModelIndex & {
 export function buildModelNames(models: Live2DModelIndex[]): Record<string, string> {
     const nameMap: Record<string, string> = {};
     for (const model of models) {
-        const nameData = (names as Record<string, { en_name?: string } | undefined>)[model.id];
-        nameMap[model.id] = nameData?.en_name || model.gunName || model.code;
+        nameMap[model.id] = model.gunName || model.code;
     }
     return nameMap;
 }

@@ -5,22 +5,17 @@
         selectedVariant,
         modelNames,
         variantsByModel,
-        subdomainMode,
-        subdomain,
     } from '#lib/stores/gun-page.ts';
-    import { copyShareLink, displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
+    import { displayVariant, otherVariantOf } from '#lib/modelSelection.ts';
+    import CopyLinkButton from '#lib/components/CopyLinkButton.svelte';
     import GunNameDisplay from '#lib/components/GunNameDisplay.svelte';
-    import { Check, Link, ArrowLeftRight } from '@lucide/svelte';
-    import fitty, { type FittyInstance } from 'fitty';
+    import { ArrowLeftRight } from '@lucide/svelte';
 
     let {
         onSwapVariant = (modelId: string, variant: string) => {},
     }: {
         onSwapVariant?: (modelId: string, variant: string) => void;
     } = $props();
-
-    let isCopied = $state(false);
-    let copiedTimeout: ReturnType<typeof setTimeout> | undefined = $state(undefined);
 
     let selectedModelName = $derived.by(() => {
         const entry = $selectedCharacterEntry;
@@ -30,21 +25,6 @@
 
     let currentDisplayVariant = $derived($selectedVariant ? displayVariant($selectedVariant) : '');
 
-    async function handleCopyLink() {
-        const copied = await copyShareLink($selectedCharacterEntry, {
-            subdomainMode: $subdomainMode,
-            subdomain: $subdomain,
-            variant: currentDisplayVariant,
-        });
-        if (!copied) return;
-
-        isCopied = true;
-        clearTimeout(copiedTimeout);
-        copiedTimeout = setTimeout(() => {
-            isCopied = false;
-        }, 2000);
-    }
-
     let otherVariant = $derived(otherVariantOf($selectedCharacterEntry, $selectedVariant, $variantsByModel));
 
     function handleSwapVariant() {
@@ -52,20 +32,6 @@
         if (!entry || !otherVariant) return;
         onSwapVariant(entry.id, otherVariant);
     }
-
-    let costumeNameEl = $state<HTMLSpanElement | undefined>();
-    let fittyInstance: FittyInstance | undefined;
-
-    $effect(() => {
-        if (!costumeNameEl) return;
-        fittyInstance = fitty(costumeNameEl, { minSize: 10, maxSize: 18, multiLine: false });
-        return () => fittyInstance?.unsubscribe();
-    });
-
-    $effect(() => {
-        $selectedCharacterEntry?.costumeName;
-        fittyInstance?.fit();
-    });
 </script>
 
 <div class="group @container relative flex flex-col overflow-hidden select-text">
@@ -87,18 +53,7 @@
                         />
                     </span>
 
-                    <button
-                        onclick={handleCopyLink}
-                        class="text-foreground-tertiary hover:text-foreground bg-background-secondary/50 hover:bg-background-tertiary flex h-9 w-9 shrink-0 items-center justify-center self-center rounded-lg transition-all duration-200 active:scale-95"
-                        title="Copy direct link"
-                        aria-label="Copy direct link"
-                    >
-                        {#if isCopied}
-                            <Check class="h-5 w-5 text-emerald-500" />
-                        {:else}
-                            <Link class="h-5 w-5" />
-                        {/if}
-                    </button>
+                    <CopyLinkButton />
                 </h2>
             </div>
 
@@ -111,13 +66,9 @@
                                 style="background: linear-gradient(to bottom, var(--color-accent-secondary), var(--color-accent));"
                             ></div>
                         </div>
-                        <div class="min-w-0 flex-1 overflow-hidden">
-                            <span
-                                bind:this={costumeNameEl}
-                                class="block py-0.5 leading-tight font-bold whitespace-nowrap"
-                                >{$selectedCharacterEntry.costumeName}</span
-                            >
-                        </div>
+                        <span class="min-w-0 flex-1 py-0.5 leading-tight font-bold wrap-anywhere"
+                            >{$selectedCharacterEntry.costumeName}</span
+                        >
                     </div>
                 {/if}
                 {#if $selectedCharacterEntry?.code}

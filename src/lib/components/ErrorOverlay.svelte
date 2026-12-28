@@ -21,7 +21,8 @@
         <h2 class="mb-2 text-2xl font-bold text-red-400">Error</h2>
         <p class="text-foreground-tertiary mb-6 text-sm">{message}</p>
         {#if onRetry}
-            <button onclick={onRetry} class="bg-accent hover:bg-accent-hover rounded px-4 py-2 text-white">Retry</button
+            <button onclick={onRetry} class="bg-accent hover:bg-accent-hover text-accent-foreground rounded px-4 py-2"
+                >Retry</button
             >
         {/if}
     </div>

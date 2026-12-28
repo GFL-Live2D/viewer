@@ -1,135 +1,149 @@
-# Data Extraction Scripts
+# Asset Pipeline
 
-Regenerates the JSON metadata under `src/lib/data/` from game files, and validates the model set.
-Paths are resolved in `paths.py` relative to the project root.
-Manually edit aliases.json, censor.json, live2d-overrides.json and name-overrides.json
+`build.py` turns the Unity export in `Assets/` into the files the viewer loads.
+It reads the game's tables once, then builds every model variant, voice bank and
+background independently and in parallel. Each finished file goes straight to a
+local folder, to R2, or to both.
 
 ## Setup
 
-Python 3.10+ with `uv`, plus a full Unity `Assets/` tree from GFL (drop it in at project root or
-symlink it). Dependencies are declared in `pyproject.toml` and resolved from `uv.lock`, so
-`uv run` installs them on first use.
+Python 3.12+ with `uv`, plus a full Unity `Assets/` tree from GFL (drop it in at
+project root or symlink it). Dependencies are declared in `pyproject.toml` and
+resolved from `uv.lock`.
 
-`extract_live2d.py` and `extract_voice_map.py` read STC tables through the `gfl-data-miner-python`
-submodule, so initialise it first (`git submodule update --init`). Only its `utils/format_stc.py` is
-used and that is pure stdlib, so nothing from the submodule needs installing.
+The STC tables are read through the `gfl-data-miner-python` submodule, so
+initialise it first (`git submodule update --init`). Only its
+`utils/format_stc.py` is used and that is pure stdlib, so nothing from the
+submodule needs installing.
 
-`extract_all_audio.py` uses [vgmstream](https://vgmstream.org/) to decode `.acb.bytes` voice banks,
-then FFmpeg to convert the decoded WAV files to the configured OGG output. Install both CLIs and
-make sure `vgmstream-cli` and `ffmpeg` are on `PATH`:
-
-```bash
-winget install vgmstream.vgmstream   # Windows
-winget install Gyan.FFmpeg           # Windows
-brew install vgmstream               # macOS
-brew install ffmpeg                  # macOS
-```
-
-Other platforms: grab a build from [the releases page](https://github.com/vgmstream/vgmstream/releases).
-
-## Full regeneration
+Voice banks need [vgmstream](https://vgmstream.org/) and FFmpeg, with
+`vgmstream-cli` and `ffmpeg` on `PATH`:
 
 ```bash
-uv run scripts/extract_live2d.py        # live2d.json
-uv run scripts/extract_voice_map.py     # motions.json + voice.json
-uv run scripts/extract_gun_names.py     # names.json
-uv run scripts/extract_skin_names.py    # costumes.json
-uv run scripts/extract_all_audio.py     # decode .acb.bytes via vgmstream-cli
-uv run scripts/sync_assets_r2.py --copy # copy models+audio into static/assets/ and emit variants.json
-uv run scripts/validate_live2d_models.py
-uv run scripts/convert_unity_live2d.py  # convert Unity Live2D exports into Cubism 3 format
+winget install vgmstream.vgmstream  # Windows
+winget install Gyan.FFmpeg          # Windows
+brew install vgmstream              # macOS
+brew install ffmpeg                 # macOS
 ```
 
-## Extraction
+Other platforms: grab a build from
+[the releases page](https://github.com/vgmstream/vgmstream/releases).
 
-### `extract_live2d.py`
-
-Character definitions from STC 5014. Generates `live2d.json` (id, code, skin, fit_gun).
-
-### `extract_voice_map.py`
-
-Motion-to-voice mappings with captions, from STC 5037 plus
-`Assets/Resources/dabao/profilesconfig/NewCharacterVoice.txt`. Generates `motions.json` and `voice.json`.
-
-### `extract_gun_names.py`
-
-Gun display names from STC 5005, mapping `fit_gun` (from `live2d.json`) to `en_name`. Generates `names.json`.
-
-### `extract_skin_names.py`
-
-Costume display names, joining `Assets/Resources/dabao/table/skin.txt` against skin IDs parsed from
-directory names under `live2dnew/gun/`. Generates `costumes.json`.
-
-Coverage is limited to skins with a directory present under `live2dnew/gun/`. Skins without a
-matching Live2D asset are skipped and reported as warnings; those models keep no costume name.
-
-### `extract_all_audio.py`
-
-Multithreaded extraction from CriWare ACB containers via `vgmstream-cli`. Takes an optional character
-id to limit the run.
+## Building
 
 ```bash
-uv run scripts/extract_all_audio.py [CHAR_ID]
+uv run scripts/build.py all --copy    # everything into static/assets/
+uv run scripts/build.py all --upload  # everything straight into R2
 ```
 
-## Assets
-
-### `sync_assets_r2.py`
-
-Collects Live2D models and audio, validates them, and generates `variants.json`. With no mode flag it
-runs a dry inventory.
+`all` also rebuilds the search index, `src/lib/data/index.json`. Each part can
+be run alone, for everything or for the names given. Names ignore case, and `*`
+matches anything:
 
 ```bash
-uv run scripts/sync_assets_r2.py           # inventory only
-uv run scripts/sync_assets_r2.py --copy    # copy into static/assets/
-uv run scripts/sync_assets_r2.py --upload  # upload to the R2 bucket
+uv run scripts/build.py index                   # --check only shows changes
+uv run scripts/build.py models "ak12*"          # by model folder
+uv run scripts/build.py audio AK12 AK12_LIVE2D  # by voice bank
+uv run scripts/build.py backgrounds 8 1083      # by background id
 ```
 
-Model assets already present in the bucket are skipped. Generated data payloads are uploaded again
-so metadata-only changes are not hidden by an existing model file.
+| Option            | Effect                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| none              | Test run that converts and checks everything without storing anything.     |
+| `--copy [FOLDER]` | Store in a folder, `static/assets/` by default.                            |
+| `--upload`        | Store in the R2 bucket. Can be combined with `--copy`.                     |
+| `-v`              | List every file.                                                           |
 
-Both modes also emit `models/<directory>/<variant>/<directory>.data.json`. Each self-contained file
-holds the resolved character and costume names, that character's aliases, render override and
-censor-part list, plus the variant's motion and voice rows. The viewer fetches these at runtime, so
-this step is required before the site can load a model, whichever mode you use.
+Files that are already identical at the destination are skipped, so an
+interrupted run can simply be repeated. `--copy` removes stale files from the
+folders it rebuilds. `--upload` never deletes. The command exits 1 if anything
+failed.
 
-Configuration comes from `.env` at project root: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY`, `R2_SECRET`,
-`R2_BUCKET`, `ASSETS_CDN_URL`. `R2_ENDPOINT` is optional and defaults to the account's
-`r2.cloudflarestorage.com` URL.
+`--upload` reads `R2_ACCOUNT_ID`, `R2_ACCESS_KEY`, `R2_SECRET` and `R2_BUCKET`
+from `.env` at project root. `R2_ENDPOINT` is optional and defaults to the
+account's `r2.cloudflarestorage.com` URL.
 
-## Conversion and validation
-
-### `convert_unity_live2d.py`
-
-Converts Unity Live2D exports (`.asset`, `.prefab`, `.anim`) to Cubism 3 format: extracts the MOC3
-binary, parses `.anim` YAML curves into `motion3.json` segments, and generates `model3.json` with
-texture and motion references. Already done for the full gun set, kept for re-runs.
-
-### `validate_live2d_models.py`
-
-Checks `model3.json` structure and required fields, MOC3 existence and magic bytes, `motion3.json`
-structure, and texture references. Exits 1 on failures.
+## Inspecting
 
 ```bash
-uv run scripts/validate_live2d_models.py      # basic
-uv run scripts/validate_live2d_models.py -v   # per-step output
-uv run scripts/validate_live2d_models.py /path/to/models
+uv run scripts/build.py inspect             # one line for each variant
+uv run scripts/build.py inspect ak12_2402   # one model in full
+uv run scripts/build.py tables voice AK12   # matching table rows, as JSON
 ```
 
-Models are classified by animation type: simple loop (idle only), complex (multiple motion types),
-interactive (has a touch motion), static (no animations).
+Inspecting one model shows its layout, objects moved off the origin, hit areas,
+prefab components, voice lines and output files, plus any export data that is
+not converted, such as physics.
 
-### `analyze_gun_formats.py`
+Tables are `live2d`, `motions`, `voice`, `names`, `costumes` and `variants`.
 
-Format analysis: variant breakdown, texture resolution distribution, conversion status, animation
-type coverage.
+## Output
 
-### `verify_extraction.py`
+```
+models/<directory>/<variant>/   <directory>.moc3, .model3.json, .data.json,
+                                textures and motions
+audio/<BANK>/                   <BANK>_<LINE>_JP.ogg
+backgrounds/backgrounds.json    list of the backgrounds on this host
+backgrounds/<id>/               thumb.webp, plus scene.webp or
+                                scene.model3.json with its files
+```
 
-Compares what exists in the Unity prefabs against what the conversion writes to `model3.json`, to
-find data the pipeline drops.
+Each `.data.json` holds the resolved character and costume names, that
+character's aliases, render override and censor-part list, plus the variant's
+motion and voice rows. The viewer fetches it at runtime.
 
-## Shared modules
+## Sources
 
-`paths.py` holds the path constants every script imports. `stc_reader.py` is the binary reader for
-the STC format (little-endian, length-prefixed strings).
+| Output                | Source                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| Characters            | STC 5014, joined to the folders under `live2dnew/gun/`                             |
+| Motions, voice lines  | STC 5037, with captions from `profilesconfig/NewCharacterVoice.txt`                |
+| Gun names             | STC 5005                                                                           |
+| Costume names         | `table/skin.txt`, joined to the skin number that ends a folder name                |
+| Voice audio           | `StreamingAssets/Res/Pc/*.acb.bytes` of characters that have a model               |
+| Backgrounds           | `avgtexture/`, `pics/cardhomebg/` and `live2dnew/bg/`                              |
+| Background names      | STC 5000 and `table/item.txt`, or else the file name                               |
+
+AssetRipper can export several copies of one text table (`skin.txt`,
+`skin_0.txt`) when the game folder holds more than one revision of a bundle. All
+copies are merged; blank values are ignored and the largest file wins conflicts.
+
+## Files edited by hand
+
+In `scripts/data/`:
+
+- `backgrounds.json`: the backgrounds to build. A still's `id` is the number
+  story scripts use for it, which is its zero-based line in
+  `avgtxt/profiles.txt`. An animated scene or main menu still uses its item id
+  in STC 5000, or its file name if it has none. `type` is `image` or `live2d`.
+  `frame` is the visible part as fractions of the picture which crops black bars
+  and hides edges that show when an animated scene tilts. `width`/`height`
+  default to 1024. `item` gives a story still the name of the main menu
+  background that shows the same scene
+- `name-overrides.json`: corrections applied to generated names
+- `aliases.json`: other names a character can be found by
+- `live2d-overrides.json`: placement fixes, by character code and variant
+- `censor.json`: parts hidden while censoring is on, by character code and
+  variant
+
+The names and aliases go into the search index, so rerun `index` after editing
+them. All four go into each `.data.json`, so rebuild `models` too.
+
+## Code
+
+| Module                    | Holds                                                      |
+| ------------------------- | ---------------------------------------------------------- |
+| `build.py`                | Command line                                               |
+| `pipeline/tables.py`      | Game tables, search index and `.data.json` contents        |
+| `pipeline/models.py`      | Unity Live2D to Cubism 3 conversion                        |
+| `pipeline/audio.py`       | Voice bank decoding                                        |
+| `pipeline/backgrounds.py` | Backgrounds and thumbnails                                 |
+| `pipeline/output.py`      | Parallel jobs, local folder and R2 destinations            |
+| `pipeline/report.py`      | `inspect`                                                  |
+| `pipeline/paths.py`       | Where everything lives                                     |
+
+```bash
+uv run ruff check   # lint, --fix to apply
+uv run ruff format  # format
+uv run ty check     # types
+```

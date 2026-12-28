@@ -1,5 +1,6 @@
 <script lang="ts">
     import * as Accordion from '#lib/components/ui/accordion/index.ts';
+    import PanelCheckbox from '#lib/components/PanelCheckbox.svelte';
     import { selectedCharacterEntry, selectedVariant, subdomainMode, subdomain } from '#lib/stores/gun-page.ts';
     import { apexHost as toApexHost, buildPanelEmbedLink, buildPathEmbedLink } from '#lib/shareLinks.ts';
     import { env } from '#lib/publicEnv.ts';
@@ -61,7 +62,7 @@
             clearTimeout(copyTimeout);
             copyTimeout = setTimeout(() => (copied = false), 2000);
         } catch (err) {
-            console.error('Failed to copy embed:', err);
+            console.error('[gfl] Failed to copy embed:', err);
         }
     }
 </script>
@@ -76,13 +77,13 @@
                         <p class="text-foreground-secondary text-xs">(ver. beta)</p>
                     </div>
                 </Accordion.Trigger>
-                <Accordion.Content class="pb-0">
+                <Accordion.Content class="pb-0" data-nosnippet>
                     <p class="text-foreground-secondary mt-2 flex items-center gap-2 text-sm">
-                        <MousePointerClick class="h-4 w-4 shrink-0" /> Middle click to move, scroll to zoom. Touch or hold
-                        left click for tracking focus.
+                        <MousePointerClick class="h-4 w-4 shrink-0" /> Middle click to move, scroll to zoom, or use two fingers
+                        for both. Touch or hold left click for tracking focus.
                     </p>
                     <p class="text-foreground-secondary flex items-center gap-2 text-sm">
-                        <ImageDown class="h-4 w-4 shrink-0" /> Drop in or paste any image to set as background.<br
+                        <ImageDown class="h-4 w-4 shrink-0" /> Drop in or paste any image/video to set as background.<br
                         />Drag right click to move background.
                     </p>
                     <a
@@ -110,10 +111,16 @@
                                 <ul class="mb-2 ml-2 list-none space-y-1">
                                     <li><code class="bg-background-tertiary rounded px-1">M</code> Toggle move mode</li>
                                     <li>
-                                        <code class="bg-background-tertiary rounded px-1">E</code> Toggle focus tracking
+                                        <code class="bg-background-tertiary rounded px-1">F</code> Toggle focus tracking
+                                    </li>
+                                    <li><code class="bg-background-tertiary rounded px-1">L</code> Toggle layers</li>
+                                    <li>
+                                        <code class="bg-background-tertiary rounded px-1">Ctrl+Click</code> Add a listed model
+                                        as a layer
                                     </li>
                                     <li>
-                                        <code class="bg-background-tertiary rounded px-1">Middle Click</code> Drag canvas
+                                        <code class="bg-background-tertiary rounded px-1">Middle Click</code> Select and drag
+                                        model
                                     </li>
                                     <li><code class="bg-background-tertiary rounded px-1">Scroll</code> Zoom in/out</li>
                                 </ul>
@@ -191,10 +198,9 @@
                                     </ul>
                                 {/if}
                                 <p class="text-foreground-secondary mt-3 mb-1 font-medium">Embedding</p>
-                                <label class="mb-2 flex items-center gap-2">
-                                    <input type="checkbox" bind:checked={embedPanels} class="accent-accent" />
-                                    Include control panel
-                                </label>
+                                <div class="mb-2">
+                                    <PanelCheckbox label="Include control panel" bind:checked={embedPanels} />
+                                </div>
                                 <p class="mb-2">
                                     {#if embedPanels}
                                         The full viewer, with the model list and control panels. Snippet below reflects

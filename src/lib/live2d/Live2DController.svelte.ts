@@ -1,27 +1,36 @@
 import * as PIXI from 'pixi.js';
-import { Graphics } from 'pixi.js';
 import type { Live2DModel } from 'untitled-pixi-live2d-engine';
-import { Spring } from './spring';
+import { Live2DLayer } from './Live2DLayer.svelte';
+import type { Live2DLayerHost, Live2DLayerState, Live2DSharedState } from './Live2DLayer.svelte';
+import { isLive2DBackground, loadLive2DBackground, type LoadedBackground } from './live2dBackground';
+import { isVideoBackground, keepPlaying, loadVideo } from './videoBackground';
+import { VoiceCache } from './voiceCache';
 import type {
+    Live2DAddLayerOptions,
     Live2DAvailableParameter,
+    Live2DBackgroundFrame,
     Live2DBackgroundPlacement,
     Live2DCharacterEntry,
     Live2DFitDisplacement,
     Live2DModelPlacement,
     Live2DMotionVariant,
-    Live2DParameterState,
     Live2DPartState,
     Live2DUnmappedVoiceline,
     Live2DZoomOptions,
-    MotionData,
     MotionDataMap,
     VoiceDataMap,
 } from './types';
+export { Live2DLayer, ModelLoadingState } from './Live2DLayer.svelte';
+export type { Live2DLayerState, Live2DSharedState } from './Live2DLayer.svelte';
 export type {
+    Live2DAddLayerOptions,
     Live2DAvailableParameter,
+    Live2DBackgroundFrame,
     Live2DBackgroundPlacement,
     Live2DCharacterEntry,
     Live2DFitDisplacement,
+    Live2DLayerSnapshot,
+    Live2DLoadRequest,
     Live2DModelPayload,
     Live2DModelPlacement,
     Live2DMotionVariant,
@@ -35,205 +44,132 @@ export type {
     VoiceData,
     VoiceDataMap,
 } from './types';
-import live2dOverrides from '../data/live2d-overrides.json';
 
 export const ZOOM_MIN = -20;
 export const ZOOM_MAX = 20;
 
 const ZOOM_BASE = 1.1;
+const TAP_MAX_TRAVEL = 10;
 
-export enum ModelLoadingState {
-    IDLE = 'idle',
-    LOADING = 'loading',
-    READY = 'ready',
-    ERROR = 'error',
+export type Live2DState = Live2DLayerState & Live2DSharedState;
+
+/**
+ * Combine shared state and the active layer's state into one live object
+ */
+function createCombinedState(shared: Live2DSharedState, getActive: () => Live2DLayerState): Live2DState {
+    const combined = {} as Live2DState;
+    const forward = (key: string, resolve: () => any) =>
+        Object.defineProperty(combined, key, {
+            enumerable: true,
+            get: () => resolve()[key],
+            set: (value) => (resolve()[key] = value),
+        });
+
+    for (const key of Object.keys(shared)) forward(key, () => shared);
+    for (const key of Object.keys(getActive())) forward(key, getActive);
+    return combined;
 }
 
-interface ExtendedModelSettings {
-    layout?: {
-        scale?: number;
-        Scale?: number;
-        [key: string]: any;
-    };
-    json?: {
-        layout?: {
-            scale?: number;
-            Scale?: number;
-        };
-        FileReferences?: {
-            Layout?: {
-                Scale?: number;
-            };
-        };
-    };
-}
-
-interface PrivateMotion {
-    _motionData?: {
-        duration: number;
-    };
-    File?: string;
-}
-
-interface ExtendedMotionManager {
-    definitions: Record<string, any[]>;
-    groups: {
-        idle: string | null;
-        [key: string]: any;
-    };
-    motionGroups?: Record<string, any[]>;
-    stopAllMotions?: () => void;
-    loadMotion: (group: string, index: number) => Promise<any>;
-}
-
-interface ExtendedInternalModel {
-    settings: ExtendedModelSettings;
-    motionManager: ExtendedMotionManager;
-    coreModel: any;
-    on(event: string, callback: () => void): void;
-    getDrawableBounds(index: number): { x: number; y: number; width: number; height: number };
-    hitAreas?: Record<string, { index: number }>;
-    focusController: {
-        focus(x: number, y: number, instant?: boolean): void;
-    };
-}
-
-export interface Live2DState {
-    loading: ModelLoadingState;
-    loadingStep: string | null;
-    error: string | null;
-    caption: string | null;
-    motionProgress: number;
-    showProgressBar: boolean;
-    isMotionPlaying: boolean;
-    motionGroups: string[];
-    currentMotionGroup: string | null;
-    currentMotionIndex: number;
-    scaleMultiplier: number;
-    focusWeight: number;
-    volume: number;
-    muted: boolean;
-    showHitboxDebug: boolean;
-    groupAudioState: Record<string, boolean>;
-    isMoveMode: boolean;
-    isAlwaysFocus: boolean;
-    parameters: Live2DParameterState[];
-    parts: Live2DPartState[];
-    highlightHoveredPart: boolean;
-    overriddenParams: number[];
-    isFrozen: boolean;
-    motionsPaused: boolean;
-    followParameterValues: boolean;
-    forceLipSync: boolean;
-    renderCaptionsOnCanvas: boolean;
-    useCustomInitialPositioning: boolean;
-}
-
+/**
+ * Renders layered models on one canvas and controls the active one
+ */
 export class Live2DController {
     app: PIXI.Application;
-    model: Live2DModel | undefined;
+    readonly state: Live2DState;
+
+    /**
+     * Called when a gesture on the canvas makes another layer active
+     */
+    onLayerSelected: ((id: string) => void) | null = null;
+
     private canvas: HTMLCanvasElement;
-    private bgSprite: PIXI.Sprite | null = null;
+    private modelRoot = new PIXI.Container();
+    private voices = new VoiceCache();
+    private host: Live2DLayerHost;
+    private layerStack: Live2DLayer[] = $state.raw([]);
+    private activeLayer: Live2DLayer = $state.raw()!;
+    private nextLayerNumber = 1;
+    private hitboxesVisible = false;
+
+    private shared: Live2DSharedState = $state<Live2DSharedState>({
+        focusWeight: 3,
+        volume: 0.25,
+        muted: false,
+        showHitboxDebug: false,
+        isMoveMode: false,
+        isAlwaysFocus: false,
+        highlightHoveredPart: true,
+        followParameterValues: false,
+        renderCaptionsOnCanvas: false,
+        useCustomInitialPositioning: true,
+    });
+
+    private bgSprite: PIXI.Container | null = null;
+    private bgSize = { width: 0, height: 0 };
     private bgUrl: string | null = null;
-    private modelUrl: string | null = null;
-    private highlightedPartId: string | null = null;
-    private paramOverrides = new Map<number, number>();
-    private applyOverrides?: () => void;
-    private frozenEffects?: { breath: unknown; physics: unknown; pose: unknown; eyeBlink: unknown };
     private GifSource: any;
     private captionText: PIXI.Text | null = null;
     private captionInsets = { left: 0, right: 0, bottom: 0 };
     private isCanvasCaptionSuppressed = false;
 
-    public state: Live2DState = $state<Live2DState>({
-        loading: ModelLoadingState.IDLE,
-        loadingStep: 'Loading model data',
-        error: null,
-        caption: null,
-        motionProgress: 0,
-        showProgressBar: false,
-        isMotionPlaying: false,
-        motionGroups: [],
-        currentMotionGroup: null,
-        currentMotionIndex: 0,
-        scaleMultiplier: 0,
-        focusWeight: 3,
-        volume: 0.25,
-        muted: false,
-        showHitboxDebug: false,
-        groupAudioState: {},
-        isMoveMode: false,
-        isAlwaysFocus: false,
-        parameters: [],
-        parts: [],
-        highlightHoveredPart: true,
-        overriddenParams: [],
-        isFrozen: false,
-        motionsPaused: false,
-        followParameterValues: false,
-        forceLipSync: false,
-        renderCaptionsOnCanvas: false,
-        useCustomInitialPositioning: true,
-    });
-
-    private motionMap: MotionDataMap = {};
-    private voiceMap: VoiceDataMap = {};
-    private normalVoiceMap: VoiceDataMap = {};
-    private currentCharacterCode: string = '';
-    private currentVariant: string = '';
-    private currentRenderOverride: Live2DCharacterEntry['renderOverride'];
-    private assetBaseUrl: string = '/assets';
-    private fileToMotionId: Record<string, number> = {};
-
-    private motionMetadata: Record<string, Array<{ duration: number; fps: number; probability?: number }>> = {};
-    private motionGroups: string[] = [];
-
     private isDragging = false;
     private isForcedDrag = false;
     private dragStart = { x: 0, y: 0 };
     private modelStart = { x: 0, y: 0 };
-    private baseScale = 0.1;
-    private defaultZoom = 1;
-    private zoomSpring: Spring;
 
     private resizeObserver: ResizeObserver | null = null;
     private resizeFrame: number | null = null;
     private autoFitOnResize = false;
 
-    private gestureManager: any = null;
+    private pressedPointers = new Set<number>();
+    private pendingTap: { pointerId: number; x: number; y: number } | null = null;
+
+    private gestureManager: { destroy: () => void } | null = null;
+    private isPinching = false;
     private pinchZoomEnabled = true;
-    private directZoom: number | null = null;
+    private pinchMoveEnabled = false;
 
-    private loadId = 0;
-
-    private cubism4Promise: Promise<void>;
-
-    private hitAreaFrames?: any;
-
-    private motionStartTime = 0;
-    private motionDuration = 0;
-
-    private currentAudio: HTMLAudioElement | null = null;
-    private audioPromiseCache: Map<string, Promise<string>> = new Map();
-    private audioProgressInterval: number | null = null;
-    private audioPlayPending: boolean = false;
-
+    private initialized = false;
+    private disposed = false;
     private initPromise: Promise<void>;
 
-    constructor(canvas: HTMLCanvasElement) {
+    constructor(canvas: HTMLCanvasElement, options: { initialLayerId?: string } = {}) {
         this.canvas = canvas;
         this.app = new PIXI.Application();
-
-        this.zoomSpring = new Spring(0, { stiffness: 0.1, damping: 0.8 });
+        this.app.stage.addChild(this.modelRoot);
 
         (window as any).PIXI = PIXI;
 
-        this.cubism4Promise = this.initializeCubism4();
+        const ready = Promise.all([this.configureCubism(), this.initPixi()]);
+        this.initPromise = ready.then(() => {});
+        this.initPromise.catch(() => {});
+
+        const controller = this;
+        this.host = {
+            app: this.app,
+            ready: this.initPromise,
+            shared: this.shared,
+            voices: this.voices,
+            get hitboxesVisible() {
+                return controller.hitboxesVisible;
+            },
+            getCanvasSize: () => this.getCanvasSize(),
+            getVolume: () => this.getVolume(),
+        };
+
+        this.activeLayer = this.createLayer(options.initialLayerId, 0);
+        this.state = createCombinedState(this.shared, () => this.activeLayer.state);
 
         window.addEventListener('resize', this.handleCanvasResize);
+        window.addEventListener('pointerup', this.handleGlobalPointerUp);
+        window.addEventListener('pointercancel', this.handleGlobalPointerCancel);
+        canvas.addEventListener('pointerdown', this.handleCanvasPointerDown);
+        void this.setupGestureManager();
+    }
 
-        this.initPromise = this.initPixi();
-        this.initPromise.catch(() => {});
+    private async configureCubism() {
+        const { configureCubismSDK } = await import('untitled-pixi-live2d-engine/cubism');
+        configureCubismSDK({ memorySizeMB: 128 });
     }
 
     private async initPixi() {
@@ -248,6 +184,7 @@ export class Live2DController {
                 'WebGL is unavailable, so this model cannot be rendered. Please enable WebGL in your browser and reload.',
             );
         }
+        if (this.disposed) return;
 
         const dpr = window.devicePixelRatio || 1;
         const { width, height } = this.getCanvasSize();
@@ -261,8 +198,13 @@ export class Live2DController {
             backgroundAlpha: 0,
             preference: 'webgl',
         });
+        this.initialized = true;
+        if (this.disposed) {
+            this.destroyApp();
+            return;
+        }
 
-        this.startRendering();
+        this.app.ticker.add(this.tick);
 
         this.captionText = new PIXI.Text({
             text: '',
@@ -287,13 +229,237 @@ export class Live2DController {
         }
     }
 
-    private async initializeCubism4() {
-        try {
-            const { configureCubismSDK } = await import('untitled-pixi-live2d-engine/cubism');
-            configureCubismSDK({ memorySizeMB: 128 });
-        } catch (err) {
-            throw err;
+    private tick = (ticker: PIXI.Ticker) => {
+        for (const layer of this.layerStack) layer.tick(ticker.deltaTime);
+
+        if (!this.captionText) return;
+        const caption = this.shared.renderCaptionsOnCanvas ? this.getCanvasCaption() : '';
+        this.captionText.visible = caption !== '';
+        if (caption) this.captionText.text = caption;
+    };
+
+    /**
+     * Join the captions of all speaking layers
+     */
+    private getCanvasCaption(): string {
+        const speaking = this.layerStack.filter(
+            (layer) =>
+                layer.visible && layer.state.caption && !(this.isCanvasCaptionSuppressed && layer === this.activeLayer),
+        );
+        return speaking
+            .map((layer) => {
+                const text = layer.state.caption!.replace(/<>/g, ' ');
+                return speaking.length > 1 && layer.label ? `${layer.label}: ${text}` : text;
+            })
+            .join('\n');
+    }
+
+    /**
+     * Layers from back to front
+     */
+    get layers(): readonly Live2DLayer[] {
+        return this.layerStack;
+    }
+
+    get active(): Live2DLayer {
+        return this.activeLayer;
+    }
+
+    get model(): Live2DModel | undefined {
+        return this.activeLayer.model;
+    }
+
+    getLayer(id: string): Live2DLayer | undefined {
+        return this.layerStack.find((layer) => layer.id === id);
+    }
+
+    private createLayer(id: string | undefined, index: number): Live2DLayer {
+        let layerId = id;
+        while (!layerId || this.getLayer(layerId)) layerId = `model-${this.nextLayerNumber++}`;
+
+        const layer = new Live2DLayer(this.host, layerId);
+        this.setLayerStack(this.layerStack.toSpliced(index, 0, layer));
+        return layer;
+    }
+
+    private setLayerStack(stack: Live2DLayer[]) {
+        this.layerStack = stack;
+        stack.forEach((layer, index) => this.modelRoot.addChildAt(layer.container, index));
+    }
+
+    addLayer({ id, index = this.layerStack.length, activate = false }: Live2DAddLayerOptions = {}): Live2DLayer {
+        const layer = this.createLayer(id, index);
+        if (activate) this.setActiveLayer(layer.id);
+        return layer;
+    }
+
+    async duplicateLayer(id: string, options: { id?: string; activate?: boolean } = {}): Promise<Live2DLayer | null> {
+        const source = this.getLayer(id);
+        const request = source?.request;
+        if (!source || !request) return null;
+
+        const snapshot = source.getSnapshot();
+        const layer = this.addLayer({ index: this.layerStack.indexOf(source) + 1, ...options });
+        layer.label = source.label;
+        if (await layer.load(request)) layer.applySnapshot({ ...snapshot, offsetX: snapshot.offsetX + 40 });
+        return layer;
+    }
+
+    removeLayer(id: string): boolean {
+        const layer = this.getLayer(id);
+        if (this.disposed || !layer || this.layerStack.length <= 1) return false;
+
+        const index = this.layerStack.indexOf(layer);
+        const remaining = this.layerStack.filter((other) => other !== layer);
+        if (this.activeLayer === layer) {
+            this.endDrag();
+            this.activeLayer = remaining[Math.max(0, index - 1)];
         }
+        layer.destroy();
+        this.setLayerStack(remaining);
+        return true;
+    }
+
+    moveLayer(id: string, index: number) {
+        const layer = this.getLayer(id);
+        if (!layer) return;
+        const others = this.layerStack.filter((other) => other !== layer);
+        this.setLayerStack(others.toSpliced(index, 0, layer));
+    }
+
+    /**
+     * Restack layers to match ids listed from back to front
+     */
+    setLayerOrder(ids: string[]) {
+        const rank = (layer: Live2DLayer) => {
+            const index = ids.indexOf(layer.id);
+            return index < 0 ? ids.length : index;
+        };
+        const sorted = this.layerStack.toSorted((a, b) => rank(a) - rank(b));
+        if (sorted.some((layer, index) => layer !== this.layerStack[index])) this.setLayerStack(sorted);
+    }
+
+    setActiveLayer(id: string) {
+        const layer = this.getLayer(id);
+        if (!layer || layer === this.activeLayer) return;
+        this.activeLayer.highlightPart(null);
+        this.endDrag();
+        this.activeLayer = layer;
+    }
+
+    setLayerVisible(id: string, visible: boolean) {
+        this.getLayer(id)?.setVisible(visible);
+    }
+
+    private toCanvasPoint(clientX: number, clientY: number) {
+        const rect = this.canvas.getBoundingClientRect();
+        return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    /**
+     * Find the layer to select at a canvas point
+     */
+    private pickLayer(x: number, y: number): Live2DLayer | undefined {
+        const frontToBack = this.layerStack.toReversed();
+        return (
+            frontToBack.find((layer) => layer.hitTest(x, y)) ??
+            [this.activeLayer, ...frontToBack].find((layer) => layer.containsPoint(x, y))
+        );
+    }
+
+    private selectLayerAt(clientX: number, clientY: number) {
+        const { x, y } = this.toCanvasPoint(clientX, clientY);
+        const layer = this.pickLayer(x, y);
+        if (!layer || layer === this.activeLayer) return;
+        this.setActiveLayer(layer.id);
+        this.onLayerSelected?.(layer.id);
+    }
+
+    private tapAt(clientX: number, clientY: number) {
+        const { x, y } = this.toCanvasPoint(clientX, clientY);
+        const layer = this.layerStack.toReversed().find((candidate) => candidate.hitTest(x, y));
+        layer?.model?.tap(x, y);
+    }
+
+    private handleCanvasPointerDown = (event: PointerEvent) => {
+        this.pressedPointers.add(event.pointerId);
+        const isSinglePress = this.pressedPointers.size === 1 && event.button === 0;
+        this.pendingTap = isSinglePress ? { pointerId: event.pointerId, x: event.clientX, y: event.clientY } : null;
+    };
+
+    private handleGlobalPointerUp = (event: PointerEvent) => {
+        this.pressedPointers.delete(event.pointerId);
+        if (!this.shared.isAlwaysFocus) this.layerStack.forEach((layer) => layer.resetFocus());
+
+        const tap = this.pendingTap;
+        if (tap?.pointerId !== event.pointerId) return;
+        this.pendingTap = null;
+        if (Math.hypot(event.clientX - tap.x, event.clientY - tap.y) > TAP_MAX_TRAVEL) return;
+        this.tapAt(event.clientX, event.clientY);
+    };
+
+    private handleGlobalPointerCancel = (event: PointerEvent) => {
+        this.pressedPointers.delete(event.pointerId);
+        if (this.pendingTap?.pointerId === event.pointerId) this.pendingTap = null;
+    };
+
+    private handleGlobalPointerMove = (event: PointerEvent) => {
+        this.focusAt(event.clientX, event.clientY);
+    };
+
+    private handleGlobalTouchMove = (event: TouchEvent) => {
+        const touch = event.touches[0];
+        if (touch) this.focusAt(touch.clientX, touch.clientY);
+    };
+
+    private focusAt(clientX: number, clientY: number) {
+        if (this.isDragging || this.isPinching) return;
+        const { x, y } = this.toCanvasPoint(clientX, clientY);
+        for (const layer of this.layerStack) layer.focusAt(x, y);
+    }
+
+    private async setupGestureManager() {
+        try {
+            const interact = (await import('interactjs')).default;
+            if (this.disposed) return;
+
+            let startScale = 1;
+            let midpoint = { x: 0, y: 0 };
+
+            interact(this.canvas)
+                .gesturable({})
+                .on('gesturestart', (event: any) => {
+                    if (!this.pinchZoomEnabled) {
+                        event.preventDefault();
+                        return;
+                    }
+                    this.pendingTap = null;
+                    this.endDrag();
+                    this.selectLayerAt(event.clientX, event.clientY);
+                    this.isPinching = true;
+                    startScale = Math.pow(ZOOM_BASE, this.getCurrentZoom());
+                    midpoint = { x: event.clientX, y: event.clientY };
+                })
+                .on('gesturemove', (event: any) => {
+                    const model = this.model;
+                    if (!model || !this.pinchZoomEnabled || !this.isPinching) return;
+
+                    if (this.pinchMoveEnabled) {
+                        model.position.x += event.clientX - midpoint.x;
+                        model.position.y += event.clientY - midpoint.y;
+                    }
+                    midpoint = { x: event.clientX, y: event.clientY };
+
+                    const zoom = Math.log(startScale * event.scale) / Math.log(ZOOM_BASE);
+                    const { x, y } = this.toCanvasPoint(event.clientX, event.clientY);
+                    this.zoomAtPoint(zoom, x, y);
+                })
+                .on('gestureend', () => {
+                    this.isPinching = false;
+                });
+
+            this.gestureManager = { destroy: () => interact(this.canvas).unset() };
+        } catch (err) {}
     }
 
     private getCanvasSize() {
@@ -304,29 +470,23 @@ export class Live2DController {
         };
     }
 
-    private handleResize = (): boolean => {
-        if (!this.app.renderer) return false;
-
-        const { width, height } = this.getCanvasSize();
-
-        if (width !== this.app.screen.width || height !== this.app.screen.height) {
-            this.app.renderer.resize(width, height);
-
-            this.updateCaptionLayout();
-            return true;
-        }
-
-        return false;
-    };
-
     private handleCanvasResize = () => {
         if (this.resizeFrame !== null) return;
         this.resizeFrame = requestAnimationFrame(() => {
             this.resizeFrame = null;
             if (!this.app.renderer) return;
-            const resized = this.handleResize();
-            if (!resized) return;
-            if (this.autoFitOnResize && this.model) this.fitModelToScreen();
+
+            const { width, height } = this.getCanvasSize();
+            if (width === this.app.screen.width && height === this.app.screen.height) return;
+
+            this.app.renderer.resize(width, height);
+            this.updateCaptionLayout();
+            this.placeBackground();
+            this.applyBackgroundTransform();
+            if (this.autoFitOnResize) {
+                if (this.layerStack.length === 1) this.fitModelToScreen();
+                else this.layerStack.forEach((layer) => layer.refit());
+            }
             this.app.render();
         });
     };
@@ -351,48 +511,11 @@ export class Live2DController {
         this.updateCaptionLayout();
     }
 
+    /**
+     * Leave the active layer's caption off the canvas
+     */
     public setCanvasCaptionSuppressed(suppressed: boolean) {
         this.isCanvasCaptionSuppressed = suppressed;
-    }
-
-    private startRendering() {
-        this.app.ticker.add((ticker) => {
-            this.zoomSpring.update(ticker.deltaTime);
-            this.applyModelScale();
-
-            if (this.captionText) {
-                if (this.state.renderCaptionsOnCanvas && !this.isCanvasCaptionSuppressed && this.state.caption) {
-                    this.captionText.text = this.state.caption.replace(/<>/g, ' ');
-                    this.captionText.visible = true;
-                } else {
-                    this.captionText.visible = false;
-                }
-            }
-
-            if (this.state.isMotionPlaying) {
-                const duration = this.motionDuration;
-                const elapsed = Date.now() - this.motionStartTime;
-                const progress = Math.max(0, Math.min(elapsed / (duration * 1000), 1));
-                this.state.motionProgress = progress;
-
-                if (progress >= 1) {
-                    this.state.isMotionPlaying = false;
-                    this.state.motionProgress = 0;
-                    this.state.caption = null;
-                }
-            } else {
-                this.state.motionProgress = 0;
-            }
-        });
-    }
-
-    private applyModelScale() {
-        if (!this.model) return;
-
-        const zoomValue = this.directZoom !== null ? this.directZoom : this.zoomSpring.current;
-        const userScaleFactor = Math.pow(ZOOM_BASE, zoomValue);
-        const targetScale = this.baseScale * this.defaultZoom * userScaleFactor;
-        this.model.scale.set(targetScale, targetScale);
     }
 
     async loadCharacter(
@@ -404,343 +527,131 @@ export class Live2DController {
         assetBaseUrl: string = '/assets',
         normalVoiceData?: VoiceDataMap,
     ): Promise<boolean> {
-        const myLoadId = ++this.loadId;
+        return this.activeLayer.load({
+            entry,
+            variant,
+            motionData,
+            voiceData,
+            normalVoiceData,
+            assetBaseUrl,
+            resetZoom: shouldResetZoom,
+        });
+    }
 
-        if (this.state.loading === ModelLoadingState.READY) {
-            this.state.loading = ModelLoadingState.IDLE;
+    private bgTransform = { x: 0, y: 0, scale: 1 };
+    private bgRequest = 0;
+    private isBgLoading = false;
+    private bgUnload: Promise<unknown> = Promise.resolve();
+    private bgAutoFit = false;
+    private bgCover = false;
+    private bgPlaced = false;
+    private bgPlacement: { x?: number; y?: number; scale?: number } = {};
+
+    /**
+     * Show an image or video or Cubism model behind the models.
+     * Blob URLs of videos need `video` set because they have no file extension
+     */
+    public async setBackground(
+        url: string | null,
+        options: { frame?: Live2DBackgroundFrame; video?: boolean } = {},
+    ): Promise<boolean> {
+        const request = ++this.bgRequest;
+        this.isBgLoading = !!url;
+        await this.initPromise;
+        await this.bgUnload;
+        if (this.disposed || request !== this.bgRequest) return false;
+
+        if (!url) {
+            this.removeBackground();
+            return true;
         }
 
         try {
-            this.state.loadingStep = 'Starting renderer';
-            await this.initPromise;
-            if (this.loadId !== myLoadId) return false;
-
-            this.stopAudio();
-
-            this.state.loadingStep = 'Preparing viewer';
-            await this.cubism4Promise;
-
-            if (this.loadId !== myLoadId) return false;
-
-            this.state.loading = ModelLoadingState.LOADING;
-            this.state.error = null;
-            this.state.motionGroups = [];
-
-            if (shouldResetZoom) {
-                this.resetZoom();
-            }
-
-            this.state.showProgressBar = false;
-            this.state.isMotionPlaying = false;
-            this.state.motionProgress = 0;
-            this.state.caption = null;
-            this.state.groupAudioState = {};
-            this.motionStartTime = 0;
-            this.motionDuration = 0;
-
-            this.audioPromiseCache.forEach(async (p) => {
-                try {
-                    const url = await p;
-                    URL.revokeObjectURL(url);
-                } catch (err) {}
-            });
-            this.audioPromiseCache.clear();
-
-            const dirName = entry.directory || entry.code;
-            this.currentCharacterCode = entry.code;
-            this.assetBaseUrl = assetBaseUrl;
-
-            const basePath = `${assetBaseUrl}/models/${dirName}/${variant}`;
-            const modelUrl = `${basePath}/${dirName}.model3.json`;
-
-            this.state.loadingStep = 'Loading textures';
-
-            const { Live2DModel } = await import('untitled-pixi-live2d-engine/cubism');
-
-            if (this.loadId !== myLoadId) return false;
-
-            let newModel: any;
-            try {
-                newModel = await Live2DModel.from(modelUrl, {
-                    autoHitTest: false,
-                    autoFocus: false,
-                    lipSyncGain: 1.0,
-                    lipSyncWeight: 0.4,
-                });
-            } catch (loadErr: any) {
-                throw new Error(`Failed to load Live2D model: ${loadErr.message}`);
-            }
-
-            if (this.loadId !== myLoadId) {
-                newModel.destroy({ children: true });
+            const isModel = isLive2DBackground(url);
+            const isVideo = !isModel && (options.video || isVideoBackground(url));
+            const { node, width, height } = isModel
+                ? await loadLive2DBackground(url, options.frame ?? { x: 0, y: 0, width: 1, height: 1 })
+                : isVideo
+                  ? await this.loadVideoBackground(url, options.frame)
+                  : await this.loadImageBackground(url, options.frame);
+            if (request !== this.bgRequest || this.disposed) {
+                node.destroy({ children: true });
                 return false;
             }
 
-            this.state.loadingStep = 'Loading animations';
+            this.isBgLoading = false;
+            this.removeBackground(url);
+            this.bgSprite = node;
+            this.bgSize = { width, height };
+            this.bgUrl = isModel || isVideo ? null : url;
+            this.placeBackground();
+            this.applyBackgroundTransform();
 
-            this.cleanupModel();
-            this.model = newModel;
-            this.modelUrl = modelUrl;
-            this.currentCharacterCode = entry.code;
-            this.currentVariant = variant;
-            this.currentRenderOverride = entry.renderOverride;
-
-            this.extractDefaultZoom();
-
-            this.extractMotionGroupsFromModel();
-
-            const currentModel = this.model;
-            if (!currentModel) throw new Error('Model not initialized during setup');
-
-            const motionManager = (currentModel.internalModel as unknown as ExtendedInternalModel).motionManager;
-
-            const allMotionLoadPromises: Promise<any>[] = [];
-            for (const groupName of this.motionGroups) {
-                const definitions = motionManager.definitions[groupName];
-                if (definitions) {
-                    const motionArray = Array.isArray(definitions) ? definitions : [definitions];
-                    for (let i = 0; i < motionArray.length; i++) {
-                        allMotionLoadPromises.push(
-                            motionManager.loadMotion(groupName, i).catch((err: any) => {
-                                throw new Error(`Failed to load motion ${groupName}[${i}]: ${err.message}`);
-                            }),
-                        );
-                    }
-                }
-            }
-
-            await Promise.all(allMotionLoadPromises);
-
-            if (this.loadId !== myLoadId) return false;
-
-            await Promise.all([
-                this.extractMotionDurationsFromModel(),
-                this.loadMotionData(entry, motionData),
-                this.loadVoiceData(String(entry.id), voiceData, normalVoiceData),
-            ]);
-
-            this.preloadAllVoiceLines();
-
-            this.state.loadingStep = 'Setting up';
-            this.state.motionGroups = [...this.motionGroups];
-
-            const isIdleOnly =
-                this.motionGroups.length === 0 || (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
-            this.setForceLipSync(isIdleOnly || this.shouldBorrowNormalVoice());
-
-            this.app.stage.addChild(this.model!);
-            if (this.captionText) {
-                this.app.stage.addChild(this.captionText);
-            }
-            this.fitModelToScreen();
-            this.setupInteraction();
-            this.setupGestureManager();
-
-            this.state.loadingStep = '';
-            this.state.loading = ModelLoadingState.READY;
-
-            this.refreshParametersState();
-            this.refreshPartsState();
-
+            this.app.stage.addChildAt(node, 0);
             return true;
-        } catch (err: any) {
-            if (this.loadId === myLoadId) {
-                this.state.error = err.message;
-                this.state.loading = ModelLoadingState.ERROR;
+        } catch (err) {
+            if (request === this.bgRequest && !this.disposed) {
+                console.warn(`[gfl] Background failed to load: ${url}`, err);
+                this.isBgLoading = false;
+                this.removeBackground();
             }
             return false;
         }
     }
 
-    private extractDefaultZoom() {
-        const model = this.model;
-        if (!model) return;
-
-        const internalModel = model.internalModel;
-        if (!internalModel || !internalModel.settings) {
-            throw new Error('Model internal structure not ready for zoom extraction');
-        }
-
-        const settings = internalModel.settings as unknown as ExtendedModelSettings;
-        let scale: number | undefined;
-
-        const rawJson = settings.json;
-
-        if (rawJson) {
-            if (rawJson.FileReferences && rawJson.FileReferences.Layout) {
-                const rawLayout = rawJson.FileReferences.Layout;
-                if (typeof rawLayout.Scale === 'number') {
-                    scale = rawLayout.Scale;
-                }
-            }
-
-            if (scale === undefined && rawJson.layout) {
-                if (typeof rawJson.layout.scale === 'number') scale = rawJson.layout.scale;
-                else if (typeof rawJson.layout.Scale === 'number') scale = rawJson.layout.Scale;
-            }
-        }
-
-        if (scale === undefined && settings.layout) {
-            if (typeof settings.layout.scale === 'number') scale = settings.layout.scale;
-            else if (typeof settings.layout.Scale === 'number') scale = settings.layout.Scale;
-        }
-
-        if (typeof scale !== 'number') {
-            throw new Error('Layout.Scale not found in model metadata (raw JSON check failed)');
-        }
-
-        this.defaultZoom = scale;
-    }
-
-    private extractMotionGroupsFromModel() {
-        const model = this.model;
-        if (!model) return;
-
-        const internalModel = model.internalModel;
-        if (!internalModel) throw new Error('Model internal structure not ready');
-
-        if (!internalModel.motionManager || !internalModel.motionManager.definitions) {
-            throw new Error('Motion manager definitions not available');
-        }
-
-        this.motionGroups = Object.keys(internalModel.motionManager.definitions);
-    }
-
-    private async extractMotionDurationsFromModel() {
-        const model = this.model;
-        if (!model) return;
-
-        const internalModel = model.internalModel;
-        if (!internalModel || !internalModel.motionManager) {
-            throw new Error('Motion manager not available on model');
-        }
-
-        const motionManager = internalModel.motionManager;
-
-        if (!motionManager.motionGroups) {
-            throw new Error('motionGroups not available on motion manager');
-        }
-
-        for (const groupName of this.motionGroups) {
-            const loadedMotions = motionManager.motionGroups[groupName];
-            if (!loadedMotions) {
-                throw new Error(`No loaded motions found for group: ${groupName}`);
-            }
-
-            if (loadedMotions.length === 0) {
-                throw new Error(
-                    `No motions loaded for group ${groupName}. motionGroups content: ${JSON.stringify(Object.keys(motionManager.motionGroups || {}))}`,
-                );
-            }
-
-            this.motionMetadata[groupName] = [];
-
-            for (let i = 0; i < loadedMotions.length; i++) {
-                const motion = loadedMotions[i];
-
-                if (!motion) {
-                    throw new Error(
-                        `Motion ${groupName}[${i}] is ${motion === null ? 'null (failed to load)' : 'undefined (not loaded)'}`,
-                    );
-                }
-
-                const internalMotion = motion as unknown as PrivateMotion;
-                if (!internalMotion._motionData || internalMotion._motionData.duration === undefined) {
-                    throw new Error(
-                        `Motion ${groupName}[${i}] has no _motionData.duration. Keys: ${Object.keys(motion || {}).join(', ')}`,
-                    );
-                }
-
-                const duration = internalMotion._motionData.duration;
-                if (duration <= 0) {
-                    throw new Error(`Invalid duration for ${groupName}[${i}]: ${duration}`);
-                }
-
-                this.motionMetadata[groupName].push({ duration, fps: 30 });
-            }
-        }
-    }
-
-    private async loadMotionData(entry: Live2DCharacterEntry, motionData?: MotionDataMap) {
-        if (!motionData) {
-            throw new Error('Motion data not provided by server');
-        }
-        if (Object.keys(motionData).length === 0) {
-            throw new Error('Motion data is empty for model ' + entry.id);
-        }
-
-        const modelMotions = motionData;
-
-        this.motionMap = {};
-        this.fileToMotionId = {};
-
-        for (const m of Object.values(modelMotions)) {
-            const motion = m;
-            this.motionMap[motion.id] = motion;
-
-            if (motion.motion_name) {
-                const motion3Path = motion.motion_name.replace('.mtn', '.motion3.json');
-                this.fileToMotionId[motion3Path] = motion.id;
-
-                const basename3 = (motion.motion_name.split('/').pop() || '').replace('.mtn', '.motion3.json');
-                this.fileToMotionId[basename3] = motion.id;
-            }
-        }
-    }
-
-    private async loadVoiceData(modelId: string, voiceData?: VoiceDataMap, normalVoiceData?: VoiceDataMap) {
-        if (!voiceData) {
-            throw new Error('Voice data not provided by server for model ' + modelId);
-        }
-
-        if (typeof voiceData !== 'object') {
-            throw new Error('Invalid voice data structure: expected object, got ' + typeof voiceData);
-        }
-
-        this.voiceMap = voiceData;
-        this.normalVoiceMap = typeof normalVoiceData === 'object' && normalVoiceData ? normalVoiceData : {};
-    }
-
-    private bgTransform = { x: 0, y: 0, scale: 1 };
-    private bgRequest = 0;
-    private bgAutoFit = false;
-    private bgPlaced = false;
-    private bgPlacement: { x?: number; y?: number; scale?: number } = {};
-
-    public async setBackground(url: string | null): Promise<void> {
-        await this.initPromise;
-
-        const request = ++this.bgRequest;
-
+    /**
+     * Remove the background and unload its image unless `nextUrl` reuses it
+     */
+    private removeBackground(nextUrl?: string) {
         if (this.bgSprite) {
             this.app.stage.removeChild(this.bgSprite);
             this.bgSprite.destroy({ children: true });
             this.bgSprite = null;
         }
-        if (this.bgUrl && this.bgUrl !== url) {
-            await PIXI.Assets.unload(this.bgUrl).catch(() => {});
+        if (this.bgUrl && this.bgUrl !== nextUrl) {
+            this.bgUnload = PIXI.Assets.unload(this.bgUrl).catch(() => {});
         }
         this.bgUrl = null;
+    }
 
-        if (!url || request !== this.bgRequest) return;
+    private async loadImageBackground(url: string, frame?: Live2DBackgroundFrame): Promise<LoadedBackground> {
+        const resource = await PIXI.Assets.load(url);
+        const { GifSprite } = await import('pixi.js/gif');
 
-        try {
-            const resource = await PIXI.Assets.load(url);
+        let node: PIXI.Sprite;
+        if (this.GifSource && resource instanceof this.GifSource) {
+            node = new GifSprite({ source: resource });
+        } else {
+            node = new PIXI.Sprite(frame ? this.cropTexture(resource.source, frame) : resource);
+        }
+        node.anchor.set(0.5);
+        return { node, width: node.texture.width, height: node.texture.height };
+    }
 
-            const { GifSprite } = await import('pixi.js/gif');
-            if (request !== this.bgRequest) return;
+    private async loadVideoBackground(url: string, frame?: Live2DBackgroundFrame): Promise<LoadedBackground> {
+        const video = await loadVideo(url);
+        const source = new PIXI.VideoSource({ resource: video, autoLoad: false });
+        await source.load();
 
-            this.bgSprite =
-                this.GifSource && resource instanceof this.GifSource
-                    ? new GifSprite({ source: resource })
-                    : new PIXI.Sprite(resource);
-            this.bgUrl = url;
-            this.bgSprite.anchor.set(0.5);
-            this.placeBackground();
-            this.applyBackgroundTransform();
+        const texture = frame ? this.cropTexture(source, frame) : new PIXI.Texture({ source });
+        const node = new PIXI.Sprite(texture);
+        node.anchor.set(0.5);
+        const stopResuming = keepPlaying(video);
+        node.once('destroyed', () => {
+            stopResuming();
+            texture.destroy(true);
+        });
+        return { node, width: texture.width, height: texture.height };
+    }
 
-            this.app.stage.addChildAt(this.bgSprite, 0);
-        } catch (err) {}
+    private cropTexture(source: PIXI.TextureSource, frame: Live2DBackgroundFrame): PIXI.Texture {
+        const region = new PIXI.Rectangle(
+            frame.x * source.width,
+            frame.y * source.height,
+            frame.width * source.width,
+            frame.height * source.height,
+        );
+        return new PIXI.Texture({ source, frame: region });
     }
 
     public updateBackground(x: number, y: number, scale: number) {
@@ -750,6 +661,7 @@ export class Live2DController {
 
     public setBackgroundPlacement(placement: Live2DBackgroundPlacement) {
         this.bgAutoFit = placement.auto !== false;
+        this.bgCover = placement.cover === true;
         this.bgPlacement = placement;
         this.bgPlaced = true;
         if (this.bgSprite) {
@@ -759,7 +671,7 @@ export class Live2DController {
     }
 
     private placeBackground() {
-        if (!this.bgSprite || !this.bgPlaced) return;
+        if (!this.bgSprite || !this.bgPlaced || this.isBgLoading) return;
 
         const requested = this.bgPlacement.scale;
         const scale = requested !== undefined && requested > 0 ? requested : 1;
@@ -772,786 +684,55 @@ export class Live2DController {
     }
 
     private fitScale() {
-        const texture = this.bgSprite?.texture;
-        if (!texture?.width || !texture?.height) return 1;
+        const { width, height } = this.bgSize;
+        if (!width || !height) return 1;
 
-        return Math.min(this.app.screen.width / texture.width, this.app.screen.height / texture.height);
+        const pick = this.bgCover ? Math.max : Math.min;
+        return pick(this.app.screen.width / width, this.app.screen.height / height);
     }
 
     private applyBackgroundTransform() {
-        if (!this.bgSprite) return;
-
-        const screenW = this.app.screen.width;
-        const screenH = this.app.screen.height;
-        const centerX = screenW / 2;
-        const centerY = screenH / 2;
+        if (!this.bgSprite || this.isBgLoading) return;
 
         const { x, y, scale } = this.bgTransform;
-
-        this.bgSprite.position.set(centerX + x, centerY + y);
+        this.bgSprite.position.set(this.app.screen.width / 2 + x, this.app.screen.height / 2 + y);
         this.bgSprite.scale.set(scale);
-    }
-
-    private setupRepeatParameters(model: Live2DModel) {
-        const coreModel = (model.internalModel as unknown as ExtendedInternalModel).coreModel;
-        coreModel?.setOverrideFlagForModelParameterRepeat?.(false);
-    }
-
-    private removeWindowInteractionListeners() {
-        if (typeof window === 'undefined') return;
-        window.removeEventListener('pointermove', this.handleGlobalPointerMove);
-        window.removeEventListener('touchmove', this.handleGlobalTouchMove);
-        window.removeEventListener('pointerup', this.handleGlobalPointerUp);
-    }
-
-    private setupInteraction() {
-        const model = this.model;
-        if (!model) return;
-
-        model.eventMode = 'static';
-
-        model.automator.autoHitTest = true;
-
-        this.removeWindowInteractionListeners();
-        window.addEventListener('pointerup', this.handleGlobalPointerUp);
-
-        if (this.state.isAlwaysFocus) {
-            window.addEventListener('pointermove', this.handleGlobalPointerMove);
-            window.addEventListener('touchmove', this.handleGlobalTouchMove, { passive: false });
-        } else {
-            model.internalModel?.focusController?.focus(0, 0, true);
-        }
-
-        model.on('pointerup', this.handleGlobalPointerUp);
-
-        model.on('hit', (hitAreas: string[]) => {
-            if (this.state.showProgressBar) {
-                return;
-            }
-            this.state.showProgressBar = true;
-            this.state.isMotionPlaying = true;
-            this.motionStartTime = Date.now();
-            this.handleTap(hitAreas);
-        });
-
-        this.setupRepeatParameters(model);
-
-        (model.internalModel as unknown as ExtendedInternalModel).on('afterMotionUpdate', () => {
-            if (!this.state.showProgressBar || !this.motionStartTime) return;
-
-            const elapsed = Date.now() - this.motionStartTime;
-            const durationMs = this.motionDuration * 1000;
-            const threshold = durationMs + 50;
-
-            if (elapsed >= threshold) {
-                this.motionStartTime = 0;
-                setTimeout(() => {
-                    this.state.showProgressBar = false;
-                    this.state.isMotionPlaying = false;
-                    this.state.motionProgress = 0;
-                }, 50);
-            }
-        });
-    }
-
-    private async setupGestureManager() {
-        if (!this.model || typeof window === 'undefined') return;
-        if (this.gestureManager) return;
-
-        try {
-            const interact = (await import('interactjs')).default;
-
-            let isGestureActive = false;
-
-            const canvasElement = this.canvas;
-
-            let pinchStartScaleMultiplier = 0;
-            interact(canvasElement)
-                .gesturable({})
-                .on('gesturestart', (event: any) => {
-                    if (!this.model || !this.pinchZoomEnabled) {
-                        event.preventDefault();
-                        return;
-                    }
-                    isGestureActive = true;
-                    pinchStartScaleMultiplier = this.getCurrentZoom();
-                })
-                .on('gesturemove', (event: any) => {
-                    if (!this.model || !this.pinchZoomEnabled || !isGestureActive) return;
-
-                    const scaleFactor = Math.pow(ZOOM_BASE, pinchStartScaleMultiplier);
-                    const gestureScale = scaleFactor * event.scale;
-                    const targetScaleMultiplier = Math.log(gestureScale) / Math.log(ZOOM_BASE);
-
-                    const rect = this.canvas.getBoundingClientRect();
-                    this.zoomAtPoint(targetScaleMultiplier, event.clientX - rect.left, event.clientY - rect.top);
-                })
-                .on('gestureend', (event: any) => {
-                    if (!isGestureActive) return;
-                    isGestureActive = false;
-                    pinchStartScaleMultiplier = 0;
-                    this.directZoom = null;
-                });
-
-            this.gestureManager = { destroy: () => interact(canvasElement).unset() };
-        } catch (err) {}
-    }
-
-    private findGroupsForHitArea(area: string): string[] {
-        const model = this.model;
-        if (!model) return [];
-
-        const definitions = model.internalModel.motionManager.definitions as Record<string, any[]>;
-        const isHurtVariant = this.currentVariant !== 'normal';
-
-        const matchingFiles = new Set(
-            Object.values(this.motionMap)
-                .filter((m) => m.touch_area === area && Boolean(m.is_hurt) === isHurtVariant)
-                .map((m) => (m.motion_name.split('/').pop() || '').replace('.mtn', '.motion3.json')),
-        );
-        if (matchingFiles.size === 0) return [];
-
-        const groups: string[] = [];
-        for (const [groupName, defs] of Object.entries(definitions)) {
-            const groupFiles = defs.map((def) => def.File.split('/').pop() || '');
-            if (groupFiles.some((f) => matchingFiles.has(f))) {
-                groups.push(groupName);
-            }
-        }
-        return groups;
-    }
-
-    private handleTap(hitAreas: string[]) {
-        const model = this.model;
-        if (hitAreas.length === 0 || !model) {
-            this.stopAudioProgress();
-            return;
-        }
-
-        const isIdleOnly =
-            this.motionGroups.length === 0 || (this.motionGroups.length === 1 && this.motionGroups[0] === 'Idle');
-
-        const hasTouchMotion = hitAreas.some((area) => this.findGroupsForHitArea(area).length > 0);
-
-        if ((isIdleOnly || this.shouldBorrowNormalVoice()) && !hasTouchMotion) {
-            const unmappedVoicelines = this.getUnmappedVoicelines();
-            if (unmappedVoicelines.length > 0) {
-                const randomIndex = Math.floor(Math.random() * unmappedVoicelines.length);
-                const voiceline = unmappedVoicelines[randomIndex];
-                this.playAudioOnly(voiceline.motionId);
-                return;
-            }
-        }
-
-        const groupWeights: Record<string, number> = {};
-
-        for (const area of hitAreas) {
-            const groupNamesForArea = this.findGroupsForHitArea(area);
-
-            for (const groupName of groupNamesForArea) {
-                const definitions = (model.internalModel.motionManager.definitions as any)[groupName];
-                if (!definitions || definitions.length === 0) continue;
-
-                const weights = definitions.map((def: any) => {
-                    const meta = this.findMotionMetadata(def.File);
-                    return meta?.probability ?? 1.0;
-                });
-                const avgWeight = weights.reduce((a: number, b: number) => a + b, 0) / weights.length;
-                groupWeights[groupName] = avgWeight;
-            }
-        }
-
-        const groupNames = Object.keys(groupWeights);
-        if (groupNames.length === 0) {
-            this.stopAudioProgress();
-            return;
-        }
-
-        const totalWeight = Object.values(groupWeights).reduce((sum, w) => sum + w, 0);
-        let random = Math.random() * totalWeight;
-        let selectedGroupName = groupNames[0];
-
-        for (const groupName of groupNames) {
-            random -= groupWeights[groupName];
-            if (random <= 0) {
-                selectedGroupName = groupName;
-                break;
-            }
-        }
-
-        const definitions = (model.internalModel.motionManager.definitions as any)[selectedGroupName];
-        let selectedIndex = 0;
-
-        const candidates = definitions.map((def: any, index: number) => {
-            const file = def.File;
-            const meta = this.findMotionMetadata(file);
-            return { index, prob: meta?.probability ?? 1.0 };
-        });
-
-        const motionTotalWeight = candidates.reduce((sum: number, c: any) => sum + c.prob, 0);
-        let motionRandom = Math.random() * motionTotalWeight;
-
-        for (const c of candidates) {
-            motionRandom -= c.prob;
-            if (motionRandom <= 0) {
-                selectedIndex = c.index;
-                break;
-            }
-        }
-
-        this.state.currentMotionGroup = selectedGroupName;
-        this.state.currentMotionIndex = selectedIndex;
-
-        this.motionDuration = this.getMotionDuration(selectedGroupName, selectedIndex);
-
-        let audioUrl: string | undefined;
-        const def = definitions[selectedIndex];
-        if (def && def.File) {
-            let motionId = this.findMotionId(def.File);
-
-            if (motionId !== undefined && this.voiceMap[motionId]?.voice_key) {
-                const voice = this.voiceMap[motionId];
-                this.state.caption = voice.caption;
-                audioUrl = this.getAudioUrl(voice.char_code, voice.voice_key);
-            } else {
-                this.state.caption = null;
-            }
-        }
-
-        model.motion(selectedGroupName, selectedIndex, 2, { loop: false }).then(() => {
-            const audioDelay = this.resolveAudioDelay(def?.File);
-
-            if (audioUrl) {
-                const playAudioWithDelay = async () => {
-                    if (audioDelay > 0) {
-                        await new Promise((resolve) => setTimeout(resolve, audioDelay * 1000));
-                    }
-                    try {
-                        if (this.currentAudio) {
-                            this.currentAudio.pause();
-                            this.currentAudio = null;
-                        }
-                        const blobUrl = await this.loadAudio(audioUrl);
-                        const audio = new Audio(blobUrl);
-                        this.currentAudio = audio;
-                        audio.volume = this.getVolume();
-                        await audio.play();
-                        audio.onended = () => {
-                            if (this.currentAudio === audio) {
-                                this.currentAudio = null;
-                            }
-                        };
-                    } catch (err) {}
-                };
-                playAudioWithDelay();
-            }
-        });
-    }
-
-    private findMotionId(filePath: string): number | undefined {
-        if (this.fileToMotionId[filePath]) {
-            return this.fileToMotionId[filePath];
-        }
-
-        const basename = filePath.split('/').pop() || '';
-        if (this.fileToMotionId[basename]) {
-            return this.fileToMotionId[basename];
-        }
-
-        const jsonPath = filePath.replace('.mtn', '.motion3.json');
-        if (this.fileToMotionId[jsonPath]) {
-            return this.fileToMotionId[jsonPath];
-        }
-
-        return undefined;
-    }
-
-    private getAudioUrl(charCode: string, voiceKey: string): string {
-        const baseId = (charCode || this.currentCharacterCode.split('_')[0]).toUpperCase();
-
-        return `${this.assetBaseUrl}/audio/${baseId}/${baseId}_${voiceKey}_JP.ogg`;
-    }
-
-    private async loadAudio(url: string): Promise<string> {
-        if (this.audioPromiseCache.has(url)) {
-            return this.audioPromiseCache.get(url)!;
-        }
-
-        const promise = (async () => {
-            try {
-                const response = await fetch(url);
-                if (!response.ok) throw new Error(`Failed to fetch audio: ${response.statusText}`);
-                const blob = await response.blob();
-                const blobUrl = URL.createObjectURL(blob);
-                return blobUrl;
-            } catch (err) {
-                const fallbackUrl = this.getFallbackAudioUrl(url);
-                if (fallbackUrl && fallbackUrl !== url) {
-                    try {
-                        const fallbackResponse = await fetch(fallbackUrl);
-                        if (!fallbackResponse.ok)
-                            throw new Error(`Failed to fetch audio: ${fallbackResponse.statusText}`);
-                        const blob = await fallbackResponse.blob();
-                        const blobUrl = URL.createObjectURL(blob);
-                        return blobUrl;
-                    } catch (fallbackErr) {
-                        this.audioPromiseCache.delete(url);
-                        throw fallbackErr;
-                    }
-                }
-
-                this.audioPromiseCache.delete(url);
-                throw err;
-            }
-        })();
-
-        this.audioPromiseCache.set(url, promise);
-        return promise;
-    }
-
-    private getFallbackAudioUrl(originalUrl: string): string {
-        const voiceKeyPattern = /_([A-Z0-9_]+)_JP\.ogg$/i;
-        const match = originalUrl.match(voiceKeyPattern);
-
-        if (!match) {
-            return originalUrl;
-        }
-
-        const voiceKey = match[1];
-
-        let baseId = this.currentCharacterCode.split('_')[0].toUpperCase();
-
-        let fallbackBaseId: string;
-        if (baseId.toUpperCase().endsWith('MOD')) {
-            fallbackBaseId = baseId.slice(0, -3);
-        } else {
-            fallbackBaseId = baseId + 'MOD';
-        }
-
-        return `${this.assetBaseUrl}/audio/${fallbackBaseId}/${fallbackBaseId}_${voiceKey}_JP.ogg`;
-    }
-
-    private async preloadAllVoiceLines() {
-        const loads = Object.values(this.voiceMap)
-            .filter((voice) => voice.voice_key)
-            .map(async (voice) => {
-                const url = this.getAudioUrl(voice.char_code, voice.voice_key);
-                await this.loadAudio(url);
-                this.updateGroupAudioState(voice.voice_key);
-            });
-
-        await Promise.allSettled(loads);
-    }
-
-    private updateGroupAudioState(loadedKey: string) {
-        const model = this.model;
-        if (!model) return;
-
-        for (const group of this.motionGroups) {
-            const defs = (model.internalModel.motionManager.definitions as any)[group];
-            if (!defs) continue;
-
-            for (let index = 0; index < defs.length; index++) {
-                const key = `${group}:${index}`;
-                if (this.state.groupAudioState[key]) continue;
-
-                const file = defs[index]?.File;
-                if (!file) continue;
-
-                const motionId = this.findMotionId(file);
-                if (motionId && this.voiceMap[motionId]?.voice_key === loadedKey) {
-                    this.state.groupAudioState[key] = true;
-                }
-            }
-        }
-    }
-
-    private stopAudio() {
-        if (this.currentAudio) {
-            this.currentAudio.pause();
-            this.currentAudio = null;
-        }
-        this.model?.stopSpeaking();
-    }
-
-    async playAudioOnly(motionId: number) {
-        if (this.audioPlayPending) return;
-        this.audioPlayPending = true;
-        this.state.showProgressBar = true;
-        this.state.isMotionPlaying = true;
-
-        const voice = this.voiceMap[motionId] || this.normalVoiceMap[motionId];
-        if (!voice || !voice.voice_key) {
-            this.stopAudioProgress();
-            return;
-        }
-
-        const model = this.model;
-        if (!model) {
-            this.stopAudioProgress();
-            return;
-        }
-
-        try {
-            const url = this.getAudioUrl(voice.char_code, voice.voice_key);
-            const blobUrl = await this.loadAudio(url);
-
-            this.stopAudio();
-
-            const played = await model.speak(blobUrl, {
-                volume: this.getVolume(),
-                onFinish: () => this.stopAudioProgress(),
-                onError: (err: Error) => {
-                    console.error('[Controller] Audio playback error:', err);
-                    this.stopAudioProgress();
-                },
-            });
-
-            if (!played) {
-                this.stopAudioProgress();
-                return;
-            }
-
-            const audioDuration = (model.internalModel?.motionManager as any)?.currentAudio?.duration ?? 0;
-
-            this.state.showProgressBar = true;
-            this.state.isMotionPlaying = true;
-            this.state.caption = voice.caption;
-            this.motionStartTime = Date.now();
-            this.motionDuration = audioDuration;
-
-            if (this.audioProgressInterval !== null) {
-                clearInterval(this.audioProgressInterval);
-            }
-
-            this.audioProgressInterval = window.setInterval(() => {
-                const audio = (model.internalModel?.motionManager as any)?.currentAudio;
-                if (!audio || !audio.isPlaying) {
-                    this.stopAudioProgress();
-                    return;
-                }
-
-                const elapsed = Date.now() - this.motionStartTime;
-                const progress = audioDuration > 0 ? Math.min(elapsed / (audioDuration * 1000), 1) : 0;
-                this.state.motionProgress = progress;
-
-                if (progress >= 1) {
-                    this.stopAudioProgress();
-                }
-            }, 100);
-        } catch (err) {
-            console.error('[Controller] Failed to play audio-only:', err);
-            this.stopAudioProgress();
-        }
-    }
-
-    private stopAudioProgress() {
-        this.audioPlayPending = false;
-        if (this.audioProgressInterval !== null) {
-            clearInterval(this.audioProgressInterval);
-            this.audioProgressInterval = null;
-        }
-        const motionManager = this.model?.internalModel?.motionManager as any;
-        if (motionManager) {
-            motionManager.currentAudio = null;
-        }
-        this.state.showProgressBar = false;
-        this.state.isMotionPlaying = false;
-        this.state.motionProgress = 0;
-        this.state.caption = null;
-        this.motionStartTime = 0;
-        this.motionDuration = 0;
-    }
-
-    private shouldBorrowNormalVoice(): boolean {
-        if (this.currentVariant === 'normal') return false;
-        const hasOwnVoice = Object.values(this.voiceMap).some((v) => v && v.voice_key);
-        return !hasOwnVoice;
-    }
-
-    getUnmappedVoicelines(): Live2DUnmappedVoiceline[] {
-        const unmappedMap = new Map<string, { motionId: number; voice_key: string; caption: string }>();
-
-        for (const [motionIdStr, voice] of Object.entries(this.voiceMap)) {
-            const motionId = Number(motionIdStr);
-            const motionData = this.motionMap[motionId];
-
-            if (!voice || !voice.voice_key) continue;
-
-            if (
-                motionData &&
-                motionData.motion_name &&
-                motionData.motion_name !== 'motions/idle.mtn' &&
-                motionData.motion_name !== 'motions/daiji.mtn' &&
-                motionData.motion_name !== 'motions/daiji_idle_01.mtn'
-            ) {
-                continue;
-            }
-
-            if (!unmappedMap.has(voice.voice_key)) {
-                unmappedMap.set(voice.voice_key, {
-                    motionId,
-                    voice_key: voice.voice_key,
-                    caption: voice.caption || voice.voice_key,
-                });
-            }
-        }
-
-        if (unmappedMap.size === 0 && this.shouldBorrowNormalVoice()) {
-            for (const [motionIdStr, voice] of Object.entries(this.normalVoiceMap)) {
-                const motionId = Number(motionIdStr);
-                if (!voice || !voice.voice_key) continue;
-                if (!unmappedMap.has(voice.voice_key)) {
-                    unmappedMap.set(voice.voice_key, {
-                        motionId,
-                        voice_key: voice.voice_key,
-                        caption: voice.caption || voice.voice_key,
-                    });
-                }
-            }
-        }
-
-        return Array.from(unmappedMap.values());
-    }
-
-    private findMotionMetadata(file: string): MotionData | undefined {
-        const motionId = this.fileToMotionId[file] || this.fileToMotionId[file.split('/').pop() || ''];
-        if (motionId) {
-            return this.motionMap[motionId];
-        }
-        return undefined;
-    }
-
-    private resolveAudioDelay(file: string | undefined): number {
-        const meta = file ? this.findMotionMetadata(file) : undefined;
-        return meta ? meta.delay / 1000 : 0;
-    }
-
-    getMotionGroups(): string[] {
-        return this.motionGroups;
-    }
-
-    getMotionCountForGroup(groupName: string): number {
-        return this.motionMetadata[groupName]?.length ?? 0;
-    }
-
-    getMotionVariants(groupName: string): Live2DMotionVariant[] {
-        const count = this.getMotionCountForGroup(groupName);
-        const definitions = (this.model?.internalModel.motionManager.definitions as any)?.[groupName];
-        const variants = [];
-        for (let i = 0; i < count; i++) {
-            variants.push({
-                index: i,
-                label: this.getMotionLabel(groupName, i, definitions?.[i]?.File),
-            });
-        }
-        return variants;
-    }
-
-    private getMotionLabel(groupName: string, index: number, file: string | undefined): string {
-        const fallback = `${groupName} ${this.getMotionCountForGroup(groupName) > 1 ? index + 1 : ''}`;
-        if (!file) return fallback;
-
-        const meta = this.findMotionMetadata(file);
-        if (!meta || !meta.touch_area || meta.touch_area === '0') return fallback;
-
-        const area = meta.touch_area.charAt(0).toUpperCase() + meta.touch_area.slice(1);
-        const sameAreaCount = Object.values(this.motionMap).filter(
-            (m) => m.touch_area === meta.touch_area && Boolean(m.is_hurt) === Boolean(meta.is_hurt),
-        ).length;
-        const sameAreaIndex = Object.values(this.motionMap)
-            .filter((m) => m.touch_area === meta.touch_area && Boolean(m.is_hurt) === Boolean(meta.is_hurt))
-            .findIndex((m) => m.id === meta.id);
-
-        return `${area} ${sameAreaCount > 1 ? sameAreaIndex + 1 : ''}`;
-    }
-
-    private getMotionDuration(groupName: string, index: number): number {
-        const metadata = this.motionMetadata[groupName];
-        if (!metadata || !metadata[index]) {
-            throw new Error(`[Motion Duration] No metadata found for ${groupName}[${index}]`);
-        }
-
-        const duration = metadata[index].duration;
-        if (duration <= 0) {
-            throw new Error(`[Motion Duration] Invalid duration for ${groupName}[${index}]: ${duration}`);
-        }
-
-        return duration;
-    }
-
-    private async playMotionWithAudio(groupName: string, motionIndex: number) {
-        if (!this.model) return;
-
-        const definitions = (this.model.internalModel.motionManager.definitions as any)[groupName];
-        if (!definitions || !definitions[motionIndex]) return;
-
-        const def = definitions[motionIndex];
-        if (!def.File) return;
-
-        const motionId = this.findMotionId(def.File);
-        let audioUrl: string | undefined;
-
-        if (motionId !== undefined && this.voiceMap[motionId]?.voice_key) {
-            const voice = this.voiceMap[motionId];
-            this.state.caption = voice.caption;
-            audioUrl = this.getAudioUrl(voice.char_code, voice.voice_key);
-        } else {
-            this.state.caption = null;
-        }
-
-        const audioDelay = this.resolveAudioDelay(def.File);
-
-        if (this.model?.internalModel) {
-            (this.model.internalModel as any).lipSync = this.state.forceLipSync;
-        }
-
-        if (this.state.forceLipSync && audioUrl) {
-            const blobUrl = await this.loadAudio(audioUrl);
-
-            if (audioDelay > 0) {
-                await new Promise((resolve) => setTimeout(resolve, audioDelay * 1000));
-            }
-
-            await this.model.motion(groupName, motionIndex, 2, {
-                sound: blobUrl,
-                volume: this.getVolume(),
-                loop: false,
-            });
-        } else {
-            await this.model.motion(groupName, motionIndex, 2, { loop: false });
-
-            if (audioUrl) {
-                const playAudioWithDelay = async () => {
-                    try {
-                        const blobUrl = await this.loadAudio(audioUrl);
-
-                        if (audioDelay > 0) {
-                            await new Promise((resolve) => setTimeout(resolve, audioDelay * 1000));
-                        }
-
-                        if (this.currentAudio) {
-                            this.currentAudio.pause();
-                            this.currentAudio = null;
-                        }
-
-                        const audio = new Audio(blobUrl);
-                        this.currentAudio = audio;
-                        audio.volume = this.getVolume();
-                        await audio.play();
-                        audio.onended = () => {
-                            if (this.currentAudio === audio) {
-                                this.currentAudio = null;
-                            }
-                        };
-                    } catch (err) {
-                        console.error(`[Live2D] Error playing audio:`, err);
-                    }
-                };
-                playAudioWithDelay();
-            }
-        }
-    }
-
-    async playMotionGroup(groupName: string, index?: number) {
-        if (!this.model) return;
-        if (this.state.showProgressBar) {
-            return;
-        }
-        const motionIndex = index ?? 0;
-
-        this.motionDuration = this.getMotionDuration(groupName, motionIndex);
-
-        this.state.showProgressBar = true;
-        this.state.isMotionPlaying = true;
-        this.state.motionsPaused = false;
-        this.state.currentMotionGroup = groupName;
-        this.state.currentMotionIndex = motionIndex;
-        this.motionStartTime = Date.now();
-
-        await this.playMotionWithAudio(groupName, motionIndex);
-    }
-
-    setForceLipSync(enabled: boolean) {
-        this.state.forceLipSync = enabled;
-        if (this.model?.internalModel) {
-            (this.model.internalModel as any).lipSync = enabled;
-        }
-    }
-
-    setZoom(multiplier: number, options?: Live2DZoomOptions) {
-        this.state.scaleMultiplier = multiplier;
-        if (options?.hard) {
-            this.directZoom = multiplier;
-            this.zoomSpring.set(multiplier, { instant: true });
-        } else {
-            this.directZoom = null;
-            this.zoomSpring.set(multiplier);
-        }
-    }
-
-    zoomAtPoint(multiplier: number, x: number, y: number) {
-        if (!this.model) {
-            this.setZoom(multiplier, { hard: true });
-            return;
-        }
-
-        const ratio = Math.pow(ZOOM_BASE, multiplier - this.getCurrentZoom());
-        this.model.position.set(x + (this.model.position.x - x) * ratio, y + (this.model.position.y - y) * ratio);
-        this.setZoom(multiplier, { hard: true });
-    }
-
-    getCurrentZoom() {
-        return this.directZoom ?? this.zoomSpring.current;
-    }
-
-    applyPlacement(placement: Live2DModelPlacement) {
-        if (!this.model) return;
-
-        const { zoom, offsetX, offsetY, absX, absY } = placement;
-
-        if (offsetX !== undefined || offsetY !== undefined) {
-            this.fitModelToScreen({ x: offsetX, y: offsetY });
-        }
-
-        if (absX !== undefined || absY !== undefined) {
-            this.model.position.set(absX ?? this.model.position.x, absY ?? this.model.position.y);
-        }
-
-        if (zoom !== undefined) {
-            this.setZoom(zoom, { hard: true });
-        }
     }
 
     setPinchZoomEnabled(enabled: boolean) {
         this.pinchZoomEnabled = enabled;
     }
 
-    resetZoom() {
-        this.setZoom(0, { hard: true });
+    setPinchMoveEnabled(enabled: boolean) {
+        this.pinchMoveEnabled = enabled;
     }
 
+    /**
+     * Begin dragging the active model or the one under the pointer when forced
+     */
     startDrag(x: number, y: number, force: boolean = false) {
-        if (!this.model) return;
+        if (force) this.selectLayerAt(x, y);
+        const model = this.model;
+        if (!model || !this.activeLayer.visible) return;
 
         this.dragStart = { x, y };
-        this.modelStart = { x: this.model.position.x, y: this.model.position.y };
+        this.modelStart = { x: model.position.x, y: model.position.y };
 
-        if (force || this.state.isMoveMode) {
+        if (force || this.shared.isMoveMode) {
             this.isDragging = true;
             this.isForcedDrag = force;
         }
     }
 
     handleDrag(x: number, y: number) {
-        if (!this.model) return;
-
-        if (this.isDragging && (this.state.isMoveMode || this.isForcedDrag)) {
-            const dx = x - this.dragStart.x;
-            const dy = y - this.dragStart.y;
-            this.model.position.set(this.modelStart.x + dx, this.modelStart.y + dy);
+        if (this.isPinching) return;
+        if (this.isDragging && (this.shared.isMoveMode || this.isForcedDrag)) {
+            this.model?.position.set(
+                this.modelStart.x + x - this.dragStart.x,
+                this.modelStart.y + y - this.dragStart.y,
+            );
         } else {
-            this.processMove(x, y);
+            this.focusAt(x, y);
         }
     }
 
@@ -1560,594 +741,189 @@ export class Live2DController {
         this.isForcedDrag = false;
     }
 
+    get isCurrentlyDragging(): boolean {
+        return this.isDragging;
+    }
+
+    setMoveMode(enabled: boolean) {
+        this.shared.isMoveMode = enabled;
+    }
+
     async toggleHitboxDebug(enable: boolean) {
-        const model = this.model;
-        if (!model) return;
+        this.hitboxesVisible = enable;
+        for (const layer of this.layerStack) layer.toggleHitboxes(enable);
+    }
 
-        if (enable && !this.hitAreaFrames) {
-            const frames = new PIXI.Container();
-            const graphics = new Graphics();
-            frames.addChild(graphics);
+    setFollowParameters(enabled: boolean) {
+        this.shared.followParameterValues = enabled;
+    }
 
-            const internalModel = model.internalModel as unknown as ExtendedInternalModel as any;
-            const hitAreaNames = Object.keys(internalModel.hitAreas ?? {});
-            const texts = hitAreaNames.map((name) => {
-                const text = new PIXI.Text({
-                    text: name,
-                    style: { fontSize: 24, fill: '#ffffff', stroke: { color: '#000000', width: 4 } },
-                });
-                frames.addChild(text);
-                return text;
-            });
+    setFocusWeight(weight: number) {
+        this.shared.focusWeight = weight;
+    }
 
-            const strokeWidth = 4;
-            const normalColor = 0xe31a1a;
-            const activeColor = 0x1ec832;
-            const tickerCallback = () => {
-                const activeAreas = new Set(
-                    model.hitTest(this.app.renderer.events.pointer.global.x, this.app.renderer.events.pointer.global.y),
-                );
-                const matrix = frames.worldTransform;
-                const scale = 1 / Math.sqrt(matrix.a ** 2 + matrix.b ** 2);
-                const transform = internalModel.localTransform;
+    getVolume(): number {
+        return this.shared.muted ? 0 : this.shared.volume;
+    }
 
-                graphics.clear();
-                hitAreaNames.forEach((name, i) => {
-                    const hitArea = internalModel.hitAreas[name];
-                    const text = texts[i];
-                    text.visible = activeAreas.has(name);
+    setVolume(volume: number) {
+        this.shared.volume = Math.max(0, Math.min(1, volume));
+        this.layerStack.forEach((layer) => layer.applyVolume());
+    }
 
-                    let drawIndex = hitArea.index;
-                    if (drawIndex < 0) {
-                        drawIndex = internalModel.getDrawableIndex(hitArea.id);
-                        if (drawIndex < 0) return;
-                        hitArea.index = drawIndex;
-                    }
+    setMuted(muted: boolean) {
+        this.shared.muted = muted;
+        this.layerStack.forEach((layer) => layer.applyVolume());
+    }
 
-                    const bounds = internalModel.getDrawableBounds(drawIndex);
-                    const x = bounds.x * transform.a + transform.tx;
-                    const y = bounds.y * transform.d + transform.ty;
-                    const width = bounds.width * transform.a;
-                    const height = bounds.height * transform.d;
-
-                    graphics
-                        .setStrokeStyle({ width: strokeWidth * scale, color: text.visible ? activeColor : normalColor })
-                        .rect(x, y, width, height)
-                        .stroke();
-
-                    text.x = x + strokeWidth * scale;
-                    text.y = y + strokeWidth * scale;
-                    text.scale.set(scale);
-                });
-            };
-            this.app.ticker.add(tickerCallback);
-            (frames as any).__tickerCallback = tickerCallback;
-
-            this.hitAreaFrames = frames;
-            model.addChild(frames);
-        } else if (!enable && this.hitAreaFrames) {
-            const tickerCallback = (this.hitAreaFrames as any).__tickerCallback;
-            if (tickerCallback) this.app.ticker.remove(tickerCallback);
-            try {
-                model.removeChild(this.hitAreaFrames);
-            } catch (err) {}
-            this.hitAreaFrames.destroy({ children: true });
-            this.hitAreaFrames = undefined;
+    setAlwaysFocus(enabled: boolean) {
+        this.shared.isAlwaysFocus = enabled;
+        if (enabled) {
+            window.addEventListener('pointermove', this.handleGlobalPointerMove);
+            window.addEventListener('touchmove', this.handleGlobalTouchMove, { passive: true });
+        } else {
+            this.removeFocusListeners();
+            this.layerStack.forEach((layer) => layer.resetFocus());
         }
+    }
+
+    private removeFocusListeners() {
+        window.removeEventListener('pointermove', this.handleGlobalPointerMove);
+        window.removeEventListener('touchmove', this.handleGlobalTouchMove);
+    }
+
+    getMotionGroups(): string[] {
+        return this.activeLayer.getMotionGroups();
+    }
+
+    getMotionCountForGroup(groupName: string): number {
+        return this.activeLayer.getMotionCountForGroup(groupName);
+    }
+
+    getMotionVariants(groupName: string): Live2DMotionVariant[] {
+        return this.activeLayer.getMotionVariants(groupName);
+    }
+
+    playMotionGroup(groupName: string, index?: number): Promise<void> {
+        return this.activeLayer.playMotionGroup(groupName, index);
+    }
+
+    stopAllMotions() {
+        this.activeLayer.stopAllMotions();
+    }
+
+    pauseMotions() {
+        this.activeLayer.pauseMotions();
+    }
+
+    resumeMotions() {
+        this.activeLayer.resumeMotions();
+    }
+
+    playAudioOnly(motionId: number): Promise<void> {
+        return this.activeLayer.playAudioOnly(motionId);
+    }
+
+    getUnmappedVoicelines(): Live2DUnmappedVoiceline[] {
+        return this.activeLayer.getUnmappedVoicelines();
+    }
+
+    setForceLipSync(enabled: boolean) {
+        this.activeLayer.setForceLipSync(enabled);
     }
 
     fitModelToScreen(displacement?: Live2DFitDisplacement) {
-        const model = this.model;
-        if (!model) return;
-
-        model.scale.set(1.0);
-
-        model.anchor.set(0.5, 0.5);
-
-        const width = model.internalModel.width || model.width;
-        const height = model.internalModel.height || model.height;
-
-        if (!width || !height) {
-            this.baseScale = 1.0;
-            this.defaultZoom = 1.0;
-            this.applyModelScale();
-            return;
-        }
-
-        const { width: canvasWidth, height: canvasHeight } = this.getCanvasSize();
-
-        const scaleX = canvasWidth / width;
-        const scaleY = canvasHeight / height;
-
-        let fitScale = Math.min(scaleX, scaleY) * 0.85;
-
-        let centerX = canvasWidth / 2;
-        let centerY = canvasHeight / 2;
-
-        if (displacement) {
-            centerX += displacement.x ?? 0;
-            centerY += displacement.y ?? 0;
-        }
-
-        if (this.state.useCustomInitialPositioning) {
-            try {
-                // @ts-ignore
-                const canvasInfo = this.model.internalModel.coreModel.getModel().canvasinfo;
-                const originX = canvasInfo.CanvasOriginX;
-                const originY = canvasInfo.CanvasOriginY;
-
-                const manualOverride =
-                    this.currentRenderOverride ??
-                    (live2dOverrides as any)[this.currentCharacterCode]?.[this.currentVariant];
-
-                if (manualOverride && typeof manualOverride.scale === 'number') {
-                    fitScale *= manualOverride.scale;
-                }
-
-                if (manualOverride?.origin !== false && typeof originX === 'number' && typeof originY === 'number') {
-                    const offsetX = (width / 2 - originX) / 2;
-                    let offsetY = (height / 2 - originY) / 2;
-
-                    if (offsetY < 0) {
-                        offsetY = 0;
-                    }
-
-                    centerX -= offsetX * fitScale;
-                    centerY -= offsetY * fitScale;
-                }
-
-                if (manualOverride && typeof manualOverride.y === 'number') {
-                    const manualLift = manualOverride.y * fitScale;
-                    centerY -= manualLift;
-                }
-            } catch (e) {}
-        }
-
-        model.position.set(centerX, centerY);
-
-        this.baseScale = fitScale;
-        this.defaultZoom = 1.0;
-        this.applyModelScale();
+        this.activeLayer.fitModelToScreen(displacement);
     }
 
-    cleanup() {
-        if (typeof window !== 'undefined') {
-            window.removeEventListener('resize', this.handleCanvasResize);
-        }
-        this.removeWindowInteractionListeners();
-        this.resizeObserver?.disconnect();
-        this.resizeObserver = null;
-        if (this.resizeFrame !== null) cancelAnimationFrame(this.resizeFrame);
-        this.resizeFrame = null;
-        if (this.gestureManager) {
-            this.gestureManager.destroy();
-            this.gestureManager = null;
-        }
-        this.stopAudio();
-        this.cleanupModel();
+    applyPlacement(placement: Live2DModelPlacement) {
+        this.activeLayer.applyPlacement(placement);
+    }
+
+    setZoom(multiplier: number, options?: Live2DZoomOptions) {
+        this.activeLayer.setZoom(multiplier, options);
+    }
+
+    zoomAtPoint(multiplier: number, x: number, y: number) {
+        this.activeLayer.zoomAtPoint(multiplier, x, y);
+    }
+
+    getCurrentZoom(): number {
+        return this.activeLayer.getCurrentZoom();
+    }
+
+    resetZoom() {
+        this.activeLayer.resetZoom();
+    }
+
+    getAvailableParameters(): Live2DAvailableParameter[] {
+        return this.activeLayer.getAvailableParameters();
+    }
+
+    refreshParametersState() {
+        this.activeLayer.refreshParametersState();
+    }
+
+    setParameterValue(paramName: string, value: number) {
+        this.activeLayer.setParameterValue(paramName, value);
+    }
+
+    releaseParameter(index: number) {
+        this.activeLayer.releaseParameter(index);
+    }
+
+    releaseAllParameters() {
+        this.activeLayer.releaseAllParameters();
+    }
+
+    setFrozen(frozen: boolean) {
+        this.activeLayer.setFrozen(frozen);
+    }
+
+    refreshPartsState(): Live2DPartState[] {
+        return this.activeLayer.refreshPartsState();
+    }
+
+    setPartOpacity(id: string, opacity: number) {
+        this.activeLayer.setPartOpacity(id, opacity);
+    }
+
+    resetPartOpacities() {
+        this.activeLayer.resetPartOpacities();
+    }
+
+    highlightPart(id: string | null) {
+        this.activeLayer.highlightPart(id);
+    }
+
+    clearPartHighlight() {
+        this.activeLayer.highlightPart(null);
+    }
+
+    private destroyApp() {
         try {
             this.app.destroy(false, { children: true });
         } catch (e) {}
     }
 
-    getAvailableParameters(): Live2DAvailableParameter[] {
-        try {
-            const coreModel = this.model?.internalModel?.coreModel as any;
-            const model = coreModel?.getModel?.();
-            if (!model?.parameters) return [];
-
-            const params: Live2DAvailableParameter[] = [];
-            const count = model.parameters.count;
-
-            for (let i = 0; i < count; i++) {
-                const hasMissing =
-                    model.parameters.values[i] === undefined ||
-                    model.parameters.minimumValues[i] === undefined ||
-                    model.parameters.maximumValues[i] === undefined;
-
-                params.push({
-                    index: i,
-                    name: model.parameters.ids[i] || `Unknown_${i}`,
-                    value: model.parameters.values[i] ?? 0,
-                    min: model.parameters.minimumValues[i] ?? 0,
-                    max: model.parameters.maximumValues[i] ?? 0,
-                    default: model.parameters.defaultValues[i] ?? 0,
-                    missing: hasMissing,
-                });
-            }
-            return params;
-        } catch (e) {
-            return [];
-        }
-    }
-
-    private originalIdleGroup: string | null = null;
-
-    stopAllMotions() {
-        const model = this.model;
-        if (!model?.internalModel?.motionManager) return;
-
-        const motionManager = model.internalModel.motionManager as unknown as ExtendedMotionManager;
-
-        if (typeof motionManager.stopAllMotions === 'function') {
-            motionManager.stopAllMotions();
-        }
-    }
-
-    pauseMotions() {
-        const model = this.model;
-        if (!model?.internalModel?.motionManager) return;
-
-        const motionManager = model.internalModel.motionManager as unknown as ExtendedMotionManager;
-
-        if (typeof motionManager.stopAllMotions === 'function') {
-            motionManager.stopAllMotions();
-        }
-
-        this.originalIdleGroup = motionManager.groups.idle;
-        motionManager.groups.idle = null;
-
-        this.state.showProgressBar = false;
-        this.state.motionProgress = 0;
-        this.motionStartTime = 0;
-        this.state.motionsPaused = true;
-    }
-
-    resumeMotions() {
-        const model = this.model;
-        if (!model?.internalModel?.motionManager) return;
-
-        const motionManager = model.internalModel.motionManager;
-
-        if (this.originalIdleGroup) {
-            motionManager.groups.idle = this.originalIdleGroup;
-        }
-        this.state.motionsPaused = false;
-    }
-
-    setParameterValue(paramName: string, value: number) {
-        const model = this.model;
-        if (!model?.internalModel?.coreModel) return;
-
-        try {
-            const coreModel = model.internalModel.coreModel as any;
-            const param = this.state.parameters.find((p) => p.name === paramName);
-            if (!param) return;
-
-            coreModel.setParameterValueByIndex(param.index, value);
-            model.update(0);
-
-            param.value = value;
-
-            this.paramOverrides.set(param.index, value);
-            this.state.overriddenParams = [...this.paramOverrides.keys()];
-            this.ensureOverrideHook();
-        } catch (e) {}
-    }
-
-    private ensureOverrideHook() {
-        const model = this.model;
-        if (!model || this.applyOverrides) return;
-
-        const coreModel = model.internalModel.coreModel as any;
-        this.applyOverrides = () => {
-            for (const [index, value] of this.paramOverrides) {
-                coreModel.setParameterValueByIndex?.(index, value);
-            }
-        };
-        model.internalModel.on('beforeModelUpdate', this.applyOverrides);
-    }
-
-    private removeOverrideHook() {
-        if (!this.applyOverrides) return;
-        this.model?.internalModel.off('beforeModelUpdate', this.applyOverrides);
-        this.applyOverrides = undefined;
-    }
-
-    /**
-     * Release one parameter back to animation control
-     */
-    releaseParameter(index: number) {
-        this.paramOverrides.delete(index);
-        this.state.overriddenParams = [...this.paramOverrides.keys()];
-        if (this.paramOverrides.size === 0) this.removeOverrideHook();
-        this.refreshParametersState();
-    }
-
-    /**
-     * Release every pinned parameter
-     */
-    releaseAllParameters() {
-        this.paramOverrides.clear();
-        this.state.overriddenParams = [];
-        this.removeOverrideHook();
-        this.refreshParametersState();
-    }
-
-    /**
-     * Suspend the per-frame parameter writers while leaving the ticker running so edits still draw
-     */
-    setFrozen(frozen: boolean) {
-        const internal = this.model?.internalModel as any;
-        if (!internal) return;
-
-        if (frozen) {
-            this.pauseMotions();
-            this.frozenEffects = {
-                breath: internal.breath,
-                physics: internal.physics,
-                pose: internal.pose,
-                eyeBlink: internal.eyeBlink,
-            };
-            internal.breath = undefined;
-            internal.physics = undefined;
-            internal.pose = undefined;
-            internal.eyeBlink = undefined;
-            internal.focusController?.focus(0, 0, true);
-        } else if (this.frozenEffects) {
-            internal.breath = this.frozenEffects.breath;
-            internal.physics = this.frozenEffects.physics;
-            internal.pose = this.frozenEffects.pose;
-            internal.eyeBlink = this.frozenEffects.eyeBlink;
-            this.frozenEffects = undefined;
-            this.resumeMotions();
-        }
-
-        this.state.isFrozen = frozen;
-    }
-
-    /**
-     * Toggle move/drag mode
-     */
-    setMoveMode(enabled: boolean) {
-        this.state.isMoveMode = enabled;
-    }
-
-    /**
-     * Check if currently dragging (for UI layer)
-     */
-    get isCurrentlyDragging(): boolean {
-        return this.isDragging;
-    }
-
-    /**
-     * Refresh parameters state from model (used after manual parameter changes)
-     */
-    refreshParametersState() {
-        if (!this.model) return;
-        const params = this.getAvailableParameters();
-        this.state.parameters = params.map((p) => ({
-            ...p,
-            value: this.paramOverrides.get(p.index) ?? p.value,
-            missing: p.missing ?? false,
-        }));
-    }
-
-    /**
-     * Get available parts with current opacity values and update state
-     */
-    refreshPartsState(): Live2DPartState[] {
-        if (!this.model) return [];
-        const coreModel = this.model.internalModel.coreModel as any;
-        const model = coreModel?.getModel?.();
-        if (!model?.parts) return [];
-
-        const parts = [];
-        const ids = model.parts.ids;
-        for (let i = 0; i < ids.length; i++) {
-            parts.push({
-                id: ids[i],
-                index: i,
-                opacity: model.parts.opacities[i] ?? 1,
-            });
-        }
-
-        this.state.parts = parts;
-        return parts;
-    }
-
-    /**
-     * Set part opacity by ID
-     */
-    setPartOpacity(id: string, opacity: number) {
-        if (!this.model) return;
-        const coreModel = this.model.internalModel.coreModel as any;
-        const index = this.state.parts.find((p) => p.id === id)?.index;
-        if (index === undefined) return;
-        coreModel.setPartOpacityByIndex?.(index, opacity);
-        this.refreshPartsState();
-    }
-
-    /**
-     * Reset all parts to full opacity
-     */
-    resetPartOpacities() {
-        if (!this.model) return;
-        const coreModel = this.model.internalModel.coreModel as any;
-        for (const part of this.state.parts) {
-            coreModel.setPartOpacityByIndex?.(part.index, 1);
-        }
-        this.refreshPartsState();
-    }
-
-    /**
-     * Tint one part with an additive screen colour so hovering its label reveals it on the model
-     */
-    highlightPart(id: string | null) {
-        if (!this.model) return;
-        if (this.highlightedPartId === id) return;
-
-        const coreModel = this.model.internalModel.coreModel as any;
-        if (!coreModel?.setPartScreenColorByRGBA) return;
-
-        const apply = (partId: string, on: boolean) => {
-            const index = this.state.parts.find((p) => p.id === partId)?.index;
-            if (index === undefined) return;
-            coreModel.setOverrideColorForPartScreenColors?.(index, on);
-            const v = on ? 1 : 0;
-            coreModel.setPartScreenColorByRGBA(index, v, v, v, 1);
-        };
-
-        if (this.highlightedPartId) apply(this.highlightedPartId, false);
-        if (id) apply(id, true);
-        this.highlightedPartId = id;
-    }
-
-    /**
-     * Drop the highlight without touching state the next model load rebuilds
-     */
-    clearPartHighlight() {
-        this.highlightPart(null);
-    }
-
-    /**
-     * Enable/disable real-time parameter following
-     */
-    setFollowParameters(enabled: boolean) {
-        this.state.followParameterValues = enabled;
-    }
-
-    setFocusWeight(weight: number) {
-        this.state.focusWeight = weight;
-    }
-
-    getVolume(): number {
-        return this.state.muted ? 0 : this.state.volume;
-    }
-
-    setVolume(volume: number) {
-        this.state.volume = Math.max(0, Math.min(1, volume));
-        this.applyVolume();
-    }
-
-    setMuted(muted: boolean) {
-        this.state.muted = muted;
-        this.applyVolume();
-    }
-
-    private applyVolume() {
-        if (this.currentAudio) {
-            this.currentAudio.volume = this.getVolume();
-        }
-    }
-
-    setAlwaysFocus(enabled: boolean) {
-        this.state.isAlwaysFocus = enabled;
-        if (this.model) {
-            if (enabled) {
-                window.addEventListener('pointermove', this.handleGlobalPointerMove);
-            } else {
-                window.removeEventListener('pointermove', this.handleGlobalPointerMove);
-                (this.model.internalModel as unknown as ExtendedInternalModel).focusController.focus(0, 0);
-            }
-        }
-    }
-
-    private handleGlobalPointerMove = (event: PointerEvent) => {
-        if (!this.model) return;
-        this.processMove(event.clientX, event.clientY);
-    };
-
-    private cleanupModel() {
-        if (this.hitAreaFrames) {
-            try {
-                this.model?.removeChild(this.hitAreaFrames);
-            } catch (e) {}
-            this.hitAreaFrames = undefined;
-        }
-
-        this.removeOverrideHook();
-        this.paramOverrides.clear();
-        this.state.overriddenParams = [];
-        this.frozenEffects = undefined;
-        this.state.isFrozen = false;
-        this.state.motionsPaused = false;
-        this.originalIdleGroup = null;
-
-        if (this.model) {
-            try {
-                this.app.stage.removeChild(this.model);
-            } catch (e) {}
-            try {
-                this.model.destroy({ children: true });
-            } catch (e) {}
-            this.model = undefined;
-            this.modelUrl = null;
-        }
-        this.motionMap = {};
-        this.voiceMap = {};
-        this.fileToMotionId = {};
-        this.currentCharacterCode = '';
-        this.currentRenderOverride = undefined;
-        this.highlightedPartId = null;
-    }
-
-    private handleGlobalTouchMove = (e: TouchEvent) => {
-        if (!this.model) return;
-        if (e.touches.length > 0) {
-            const touch = e.touches[0];
-            this.processMove(touch.clientX, touch.clientY);
-        }
-    };
-
-    private handleGlobalPointerUp = () => {
-        if (!this.model) return;
-        if (!this.state.isAlwaysFocus && this.model.internalModel?.focusController) {
-            (this.model.internalModel as unknown as ExtendedInternalModel).focusController.focus(0, 0);
-        }
-    };
-
-    private handleGlobalTouchEnd = () => {
-        this.removeTouchListeners();
-        if (this.model && !this.state.isAlwaysFocus && !this.state.isMoveMode) {
-            (this.model.internalModel as unknown as ExtendedInternalModel).focusController.focus(0, 0);
-        }
-    };
-
-    private removeTouchListeners() {
-        if (typeof window !== 'undefined') {
-            window.removeEventListener('touchmove', this.handleGlobalTouchMove);
-            window.removeEventListener('touchend', this.handleGlobalTouchEnd);
-        }
-    }
-
-    private processMove(clientX: number, clientY: number) {
-        if (!this.model) return;
-
-        if (this.isDragging) {
-            return;
-        }
-
-        const rect = this.canvas.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
-
-        const tempPoint = new PIXI.Point(x, y);
-        const modelPoint = new PIXI.Point();
-
-        this.model.toModelPosition(tempPoint, modelPoint);
-
-        const internalModel = this.model.internalModel as unknown as ExtendedInternalModel & {
-            originalWidth: number;
-            originalHeight: number;
-        };
-
-        const w = internalModel.originalWidth;
-        const h = internalModel.originalHeight;
-
-        const viewX = (modelPoint.x / w) * 2 - 1;
-        const viewY = (modelPoint.y / h) * 2 - 1;
-
-        const weight = this.state.focusWeight;
-        let focusX = viewX * weight;
-        let focusY = -viewY * weight;
-
-        const mag = Math.sqrt(focusX * focusX + focusY * focusY);
-        if (mag > 1.0) {
-            focusX /= mag;
-            focusY /= mag;
-        }
-
-        internalModel.focusController.focus(focusX, focusY);
+    cleanup() {
+        if (this.disposed) return;
+        this.disposed = true;
+
+        window.removeEventListener('resize', this.handleCanvasResize);
+        window.removeEventListener('pointerup', this.handleGlobalPointerUp);
+        window.removeEventListener('pointercancel', this.handleGlobalPointerCancel);
+        this.canvas.removeEventListener('pointerdown', this.handleCanvasPointerDown);
+        this.removeFocusListeners();
+        this.resizeObserver?.disconnect();
+        this.resizeObserver = null;
+        if (this.resizeFrame !== null) cancelAnimationFrame(this.resizeFrame);
+        this.resizeFrame = null;
+        this.gestureManager?.destroy();
+        this.gestureManager = null;
+        this.onLayerSelected = null;
+
+        for (const layer of this.layerStack) layer.destroy();
+        if (this.initialized) this.destroyApp();
     }
 }

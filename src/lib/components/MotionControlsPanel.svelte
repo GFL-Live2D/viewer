@@ -2,11 +2,13 @@
     import { isCaptionDetached, modelNames, selectedCharacterEntry, uiState } from '#lib/stores/gun-page.ts';
     import { getControllerContext } from '#lib/live2d/controllerContext.ts';
     import { buildWikiLink } from '#lib/shareLinks.ts';
+    import MotionButton from '#lib/components/MotionButton.svelte';
     import MotionGrid from '#lib/components/MotionGrid.svelte';
+    import PanelButton from '#lib/components/PanelButton.svelte';
+    import PanelCheckbox from '#lib/components/PanelCheckbox.svelte';
+    import RangeSlider from '#lib/components/RangeSlider.svelte';
     import DetachableCaption from '#lib/components/DetachableCaption.svelte';
     import Separator from '#lib/components/ui/separator/separator.svelte';
-    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
-    import { Label } from '#lib/components/ui/label/index.ts';
     import { ExternalLink, SlidersHorizontal, Volume2, VolumeX } from '@lucide/svelte';
     import { DEFAULT_VOLUME, amplitudeToSlider, sliderToAmplitude } from '#lib/urlSchema.ts';
 
@@ -40,18 +42,17 @@
 </script>
 
 {#if $controller?.state.motionGroups?.length}
-    <div class="overflow-y-auto px-6 py-4">
+    <div class="overflow-y-auto px-6 py-4 [@media(max-height:500px)]:shrink-0">
         <div class="mb-3 flex items-center justify-between">
             <h3 class="subtitle text-foreground-secondary text-lg font-semibold tracking-wide">Motions</h3>
-            <button
+            <PanelButton
                 onclick={toggleParametersPanel}
-                class="group/btn border-border bg-background-tertiary hover:border-accent hover:bg-background-secondary hidden h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg border transition-all duration-300 active:scale-95 2xl:flex"
+                class="hidden h-10 w-10 items-center justify-center rounded-lg active:scale-95 2xl:flex"
                 title="Toggle parameters and parts panel"
+                aria-label="Toggle parameters and parts panel"
             >
-                <SlidersHorizontal
-                    class="text-foreground-secondary group-hover/btn:text-foreground h-5 w-5 transition-all duration-300"
-                />
-            </button>
+                <SlidersHorizontal class="h-5 w-5" />
+            </PanelButton>
         </div>
         <p class="text-foreground-tertiary text-xs">
             Only one motion can play at a time. You must wait for it to finish or reset the model before playing
@@ -99,8 +100,7 @@
                             {volumePercent}%
                         </span>
                     {/if}
-                    <input
-                        type="range"
+                    <RangeSlider
                         min="0"
                         max="100"
                         step="1"
@@ -114,36 +114,22 @@
                         onpointercancel={() => (isAdjustingVolume = false)}
                         onfocus={() => (isAdjustingVolume = true)}
                         onblur={() => (isAdjustingVolume = false)}
-                        class="range-slider block"
                         title="Voice line volume"
                         aria-label="Voice line volume"
                     />
                 </div>
             </div>
 
-            <div class="flex flex-col space-y-2">
-                <div class="flex items-center space-x-2">
-                    <Checkbox
-                        id="force-lipsync"
-                        checked={$controller.state.forceLipSync}
-                        onCheckedChange={(checked: boolean) => $controller?.setForceLipSync(checked)}
-                    />
-                    <Label
-                        for="force-lipsync"
-                        class="text-foreground-secondary text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    >
-                        Force lip sync
-                    </Label>
-                </div>
-                <div class="flex items-center space-x-2">
-                    <Checkbox id="render-captions-canvas" bind:checked={$controller.state.renderCaptionsOnCanvas} />
-                    <Label
-                        for="render-captions-canvas"
-                        class="text-foreground-secondary text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    >
-                        Render captions on canvas
-                    </Label>
-                </div>
+            <div class="flex flex-col gap-3">
+                <PanelCheckbox
+                    label="Force lip sync"
+                    checked={$controller.state.forceLipSync}
+                    onCheckedChange={(checked) => $controller?.setForceLipSync(checked)}
+                />
+                <PanelCheckbox
+                    label="Render captions on canvas"
+                    bind:checked={$controller.state.renderCaptionsOnCanvas}
+                />
             </div>
 
             {#if $controller}
@@ -157,20 +143,15 @@
                                     $controller.state.showProgressBar &&
                                         $controller.state.caption === voiceline.caption,
                                 )}
-                                <button
-                                    onclick={() => $controller.playAudioOnly(voiceline.motionId)}
-                                    class="border-border rounded border px-3 py-2 text-xs font-medium transition {isPlaying
-                                        ? 'border-accent bg-accent text-white shadow-lg'
-                                        : 'bg-background-secondary/30 text-foreground-secondary hover:border-accent hover:bg-background-tertiary hover:text-foreground'}"
+                                <MotionButton
+                                    label={voiceline.voice_key
+                                        .split('_')
+                                        .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+                                        .join(' ')}
                                     title={voiceline.caption}
-                                >
-                                    <span class="block truncate"
-                                        >{voiceline.voice_key
-                                            .split('_')
-                                            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-                                            .join(' ')}</span
-                                    >
-                                </button>
+                                    onclick={() => $controller.playAudioOnly(voiceline.motionId)}
+                                    {isPlaying}
+                                />
                             {/each}
                         </div>
                     </div>

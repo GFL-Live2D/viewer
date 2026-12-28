@@ -1,8 +1,8 @@
 <script lang="ts">
-    import { Move, Eye, Plus, Minus } from '@lucide/svelte';
+    import { Move, Eye } from '@lucide/svelte';
     import MorphingChevron from '#lib/components/MorphingChevron.svelte';
     import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
-    import SpeedDrawIconButton from '#lib/components/SpeedDrawIconButton.svelte';
+    import ZoomBar from '#lib/components/ZoomBar.svelte';
     import { ZOOM_MIN, ZOOM_MAX } from '#lib/live2d/Live2DController.svelte.ts';
     import { uiState } from '#lib/stores/gun-page.ts';
     import { getControllerContext } from '#lib/live2d/controllerContext.ts';
@@ -44,19 +44,15 @@
     }
 </script>
 
-<button
+<SpeedDrawButton
     onclick={togglePanel}
-    class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:bg-accent/10 hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition {hideMobileChevron
-        ? 'hidden'
-        : hideChevronOnTablet
-          ? 'md:hidden 2xl:flex'
-          : ''}"
+    class={hideMobileChevron ? 'hidden' : hideChevronOnTablet ? 'md:hidden 2xl:flex' : ''}
     title={$uiState.isLeftPanelOpen ? 'Collapse list' : 'Expand list'}
-    aria-label={$uiState.isLeftPanelOpen ? 'Collapse model list panel' : 'Expand model list panel'}
-    aria-pressed={$uiState.isLeftPanelOpen}
+    ariaLabel={$uiState.isLeftPanelOpen ? 'Collapse model list panel' : 'Expand model list panel'}
+    ariaPressed={$uiState.isLeftPanelOpen}
 >
     <MorphingChevron class="h-5 w-5" pointsRight={!$uiState.isLeftPanelOpen} />
-</button>
+</SpeedDrawButton>
 
 <SpeedDrawButton
     onclick={toggleMoveMode}
@@ -79,35 +75,13 @@
     <Eye class="h-5 w-5" />
 </SpeedDrawButton>
 
-<div
-    class="border-border bg-background-secondary/95 flex h-full w-10 flex-col items-center justify-center gap-1 rounded-lg border py-3 shadow-lg"
->
-    <SpeedDrawIconButton
-        onclick={() => adjustZoom(step)}
-        title="Increase model zoom (Keyboard: +)"
-        ariaLabel="Zoom in"
-        class="mb-2"
-    >
-        <Plus class="text-foreground-tertiary h-4 w-4" />
-    </SpeedDrawIconButton>
-    <input
-        type="range"
-        min={ZOOM_MIN}
-        max={ZOOM_MAX}
-        {step}
-        value={$controller?.state.scaleMultiplier ?? 0}
-        oninput={(e) => $controller?.setZoom(parseFloat(e.currentTarget.value))}
-        class="zoom-slider bg-background-tertiary accent-accent h-40 w-1 cursor-pointer appearance-none rounded-lg"
-        style="writing-mode: vertical-lr; direction: rtl;"
-        title="Model zoom level"
-        aria-label="Model zoom slider"
-    />
-    <SpeedDrawIconButton
-        onclick={() => adjustZoom(-step)}
-        title="Decrease model zoom (Keyboard: -)"
-        ariaLabel="Zoom out"
-        class="mt-2"
-    >
-        <Minus class="text-foreground-tertiary h-4 w-4" />
-    </SpeedDrawIconButton>
-</div>
+<ZoomBar
+    target="model"
+    min={ZOOM_MIN}
+    max={ZOOM_MAX}
+    {step}
+    value={$controller?.state.scaleMultiplier ?? 0}
+    hasShortcut
+    onInput={(value) => $controller?.setZoom(value)}
+    onStep={adjustZoom}
+/>

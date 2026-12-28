@@ -2,7 +2,10 @@
     import { uiState } from '#lib/stores/gun-page.ts';
     import { getControllerContext } from '#lib/live2d/controllerContext.ts';
     import MorphingChevron from '#lib/components/MorphingChevron.svelte';
-    import { Move, Plus, Minus, RotateCcw, Trash2 } from '@lucide/svelte';
+    import SpeedDrawButton from '#lib/components/SpeedDrawButton.svelte';
+    import ZoomBar from '#lib/components/ZoomBar.svelte';
+    import { Move, RotateCcw, Trash2 } from '@lucide/svelte';
+    import type { Snippet } from 'svelte';
     import type BackgroundManager from '#lib/components/BackgroundManager.svelte';
 
     const controller = getControllerContext();
@@ -13,12 +16,14 @@
         bgZoom = $bindable(0),
         bgManager,
         hideUI = false,
+        children,
     }: {
         bgHasImage?: boolean;
         isBgMoveMode?: boolean;
         bgZoom?: number;
         bgManager?: BackgroundManager;
         hideUI?: boolean;
+        children?: Snippet;
     } = $props();
 
     let isAllPanelsExpanded = $derived($uiState.isAllPanelsExpanded);
@@ -44,69 +49,44 @@
     }
 </script>
 
-<button
-    onclick={togglePanels}
-    class="border-border bg-background-secondary/95 text-foreground-tertiary hover:border-accent hover:text-foreground hidden h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition-all duration-300 2xl:flex {hideUI
-        ? 'pointer-events-none opacity-0'
-        : ''}"
-    title={isAllPanelsExpanded ? 'Collapse panels' : 'Expand panels'}
+<div
+    class={['hidden transition-opacity duration-300 2xl:block', hideUI && 'pointer-events-none opacity-0']}
+    inert={hideUI}
 >
-    <MorphingChevron class="h-5 w-5" pointsRight={isAllPanelsExpanded} />
-</button>
+    <SpeedDrawButton onclick={togglePanels} title={isAllPanelsExpanded ? 'Collapse panels' : 'Expand panels'}>
+        <MorphingChevron class="h-5 w-5" pointsRight={isAllPanelsExpanded} />
+    </SpeedDrawButton>
+</div>
+
+{@render children?.()}
 
 {#if bgHasImage}
-    <div class="flex flex-col gap-3 transition-opacity duration-300 {hideUI ? 'pointer-events-none opacity-0' : ''}">
-        <button
+    <div
+        class="flex min-h-0 shrink! [scrollbar-width:none]! flex-col gap-3 overflow-y-auto transition-opacity duration-300 *:shrink-0 {hideUI
+            ? 'pointer-events-none opacity-0'
+            : ''}"
+    >
+        <SpeedDrawButton
             onclick={toggleBgMoveMode}
-            class="border-border flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition {isBgMoveMode
-                ? 'border-accent bg-accent hover:bg-accent-hover text-white'
-                : 'bg-background-secondary text-foreground-tertiary hover:border-accent hover:text-foreground'}"
             title={isBgMoveMode ? 'Disable background drag' : 'Enable background drag'}
+            isActive={isBgMoveMode}
         >
             <Move class="h-5 w-5" />
-        </button>
-        <button
-            onclick={() => bgManager?.reset()}
-            class="border-border bg-background-secondary text-foreground-tertiary hover:border-accent hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition"
-            title="Reset background"
-        >
+        </SpeedDrawButton>
+        <SpeedDrawButton onclick={() => bgManager?.reset()} title="Reset background">
             <RotateCcw class="h-5 w-5" />
-        </button>
-        <div
-            class="border-border bg-background-secondary flex h-full w-10 flex-col items-center justify-center gap-1 rounded-lg border py-3 shadow-lg"
-        >
-            <button
-                onclick={() => adjustBackgroundZoom(1)}
-                class="hover:bg-accent/10 hover:text-foreground mb-2 flex h-6 w-6 items-center justify-center rounded transition"
-                title="Increase background zoom"
-            >
-                <Plus class="text-foreground-tertiary h-4 w-4" />
-            </button>
-            <input
-                type="range"
-                min="-10"
-                max="10"
-                step="1"
-                value={bgZoom}
-                oninput={(e) => setBackgroundZoom(parseFloat(e.currentTarget.value), true)}
-                class="zoom-slider bg-background-tertiary accent-accent h-40 w-1 cursor-pointer appearance-none rounded-lg"
-                style="writing-mode: vertical-lr; direction: rtl;"
-                title="Background zoom level"
-            />
-            <button
-                onclick={() => adjustBackgroundZoom(-1)}
-                class="hover:bg-accent/10 hover:text-foreground mt-2 flex h-6 w-6 items-center justify-center rounded transition"
-                title="Decrease background zoom"
-            >
-                <Minus class="text-foreground-tertiary h-4 w-4" />
-            </button>
-        </div>
-        <button
-            onclick={() => bgManager?.clear()}
-            class="border-border bg-background-secondary text-foreground-tertiary hover:border-accent hover:text-foreground flex h-10 w-10 items-center justify-center rounded-lg border shadow-lg transition"
-            title="Clear background"
-        >
+        </SpeedDrawButton>
+        <ZoomBar
+            target="background"
+            min={-10}
+            max={10}
+            step={1}
+            value={bgZoom}
+            onInput={(value) => setBackgroundZoom(value, true)}
+            onStep={adjustBackgroundZoom}
+        />
+        <SpeedDrawButton onclick={() => bgManager?.clear()} title="Clear background">
             <Trash2 class="h-5 w-5" />
-        </button>
+        </SpeedDrawButton>
     </div>
 {/if}

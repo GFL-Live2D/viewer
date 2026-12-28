@@ -1,0 +1,2657 @@
+{
+    "aliases": {
+        "sop2": "M4 SOPMOD II",
+        "sopmod": "M4 SOPMOD II",
+        "sop": "M4 SOPMOD II",
+        "soppy": "M4 SOPMOD II",
+        "star": "ST AR-15",
+        "ar15": "ST AR-15",
+        "g11": "G11",
+        "416": "HK416",
+        "ump45": "UMP45",
+        "ump9": "UMP9",
+        "m4": "M4A1",
+        "ro": "RO635",
+        "ro635": "RO635",
+        "aa12": "AA-12",
+        "strawberry": "Carcano1891",
+        "pinkcano": "Carcano1891",
+        "grape": "Carcano1938",
+        "purplecano": "Carcano1938",
+        "soppo": "M4 SOPMOD II",
+        "beepo": "G11",
+        "cinnamon": "M4A1",
+        "cinnamonroll": "M4A1",
+        "vivi": "Vector",
+        "alpaca": "RPK-16",
+        "blackrider": "AEK-999",
+        "pizza": "SAT8",
+        "hkm4": "hk416",
+        "amaris": "SCAR-H",
+        "scarh": "SCAR-H",
+        "aliana": "SCAR-L",
+        "scar-l": "SCAR-L",
+        "fn-57": "Five-Seven",
+        "hoxy": "Five-Seven",
+        "57": "Five-Seven",
+        "5-7": "Five-Seven",
+        "five7": "Five-Seven",
+        "fiveseven": "Five-Seven",
+        "Hanyang Type 88": "88type",
+        "Lee-Enfield": "Lee Enfield",
+        "Enfield": "Lee Enfield",
+        "shrimp": "SR-3MP",
+        "sr3mp": "SR-3MP",
+        "js9": "js9mm",
+        "sakura": "Type 100"
+    },
+    "models": [
+        {
+            "id": "G36C_1202_2",
+            "code": "G36C_1202",
+            "directory": "g36c_1202",
+            "gunName": "Gr G36C",
+            "costumeName": "Ode to Summer",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MLEMK1_604_3",
+            "code": "MLEMK1_604",
+            "directory": "mlemk1_604",
+            "gunName": "Lee-Enfield",
+            "costumeName": "Lifelong Protector",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Welrod_1401_4",
+            "code": "Welrod_1401",
+            "directory": "welrod_1401",
+            "gunName": "Welrod MkII",
+            "costumeName": "Lord of Shadow",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "95type_405_5",
+            "code": "95type_405",
+            "directory": "95type_405",
+            "gunName": "Type 95",
+            "costumeName": "Narcissus",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1928A1_1501_6",
+            "code": "M1928A1_1501",
+            "directory": "m1928a1_1501",
+            "gunName": "Thompson",
+            "costumeName": "Demon Hunter",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "KP31_310_7",
+            "code": "KP31_310",
+            "directory": "kp31_310",
+            "gunName": "Suomi",
+            "costumeName": "Korvatunturi Pixie",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "RFB_1601_8",
+            "code": "RFB_1601",
+            "directory": "rfb_1601",
+            "gunName": "RFB",
+            "costumeName": "How RFB Stole Xmas",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416_805_9",
+            "code": "HK416_805",
+            "directory": "hk416_805",
+            "gunName": "HK416",
+            "costumeName": "Starry Cocoon",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DSR50_1801_10",
+            "code": "DSR50_1801",
+            "directory": "dsr50_1801",
+            "gunName": "DSR-50",
+            "costumeName": "Red Peony",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_1809_11",
+            "code": "88type_1809",
+            "directory": "88type_1809",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "East Lake Lotus",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Vector_1901_13",
+            "code": "Vector_1901",
+            "directory": "vector_1901",
+            "gunName": "Vector",
+            "costumeName": "Ardent Devotion",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DSR50_2101_14",
+            "code": "DSR50_2101",
+            "directory": "dsr50_2101",
+            "gunName": "DSR-50",
+            "costumeName": "Highest Bid",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Grizzly_2102_15",
+            "code": "Grizzly_2102",
+            "directory": "grizzly_2102",
+            "gunName": "Grizzly",
+            "costumeName": "Starry Night Ball",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "NTW20_2301_16",
+            "code": "NTW20_2301",
+            "directory": "ntw20_2301",
+            "gunName": "NTW-20",
+            "costumeName": "The Aristocrat Experience",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G41_2401_17",
+            "code": "G41_2401",
+            "directory": "g41_2401",
+            "gunName": "Gr G41",
+            "costumeName": "Beach Punk 2064",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "KP31_1103_18",
+            "code": "KP31_1103",
+            "directory": "kp31_1103",
+            "gunName": "Suomi",
+            "costumeName": "Midsummer Pixie",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "WA2000_6_19",
+            "code": "WA2000_6",
+            "directory": "wa2000_6",
+            "gunName": "WA2000",
+            "costumeName": "Haunted Castle",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SAT8_2601_20",
+            "code": "SAT8_2601",
+            "directory": "sat8_2601",
+            "gunName": "S.A.T.8",
+            "costumeName": "Pumpkin Skewers",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Type64-AR_2901_22",
+            "code": "Type64-AR_2901",
+            "directory": "type64-ar_2901",
+            "gunName": "Type 64",
+            "costumeName": "New Year Wish",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Px4Storm_2801_23",
+            "code": "Px4Storm_2801",
+            "directory": "px4storm_2801",
+            "gunName": "Px4 Storm",
+            "costumeName": "Queen of X'mas Morning",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "FN57_2203_24",
+            "code": "FN57_2203",
+            "directory": "fn57_2203",
+            "gunName": "Five-seveN",
+            "costumeName": "Adventures of Fenfen",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "OTs14_3001_25",
+            "code": "OTs14_3001",
+            "directory": "ots14_3001",
+            "gunName": "OTs-14",
+            "costumeName": "Sangria Succulent",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "KP31_3101_26",
+            "code": "KP31_3101",
+            "directory": "kp31_3101",
+            "gunName": "Suomi",
+            "costumeName": "Blissful Mission",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "K2_3301_27",
+            "code": "K2_3301",
+            "directory": "k2_3301",
+            "gunName": "K2",
+            "costumeName": "Before Dawn",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AK12_3302_28",
+            "code": "AK12_3302",
+            "directory": "ak12_3302",
+            "gunName": "AK-12",
+            "costumeName": "Quiet Azure",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AN94_3303_29",
+            "code": "AN94_3303",
+            "directory": "an94_3303",
+            "gunName": "AN-94",
+            "costumeName": "Silent Rouge",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9_3404_30",
+            "code": "UMP9_3404",
+            "directory": "ump9_3404",
+            "gunName": "UMP9",
+            "costumeName": "Shiba Investigator",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45_3403_31",
+            "code": "UMP45_3403",
+            "directory": "ump45_3403",
+            "gunName": "UMP45",
+            "costumeName": "Agent Lop Rabbit",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416_3401_32",
+            "code": "HK416_3401",
+            "directory": "hk416_3401",
+            "gunName": "HK416",
+            "costumeName": "Black Kitty's Gift",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45Mod_3403_33",
+            "code": "UMP45Mod_3403",
+            "directory": "ump45_3403",
+            "gunName": "UMP45 MOD3",
+            "costumeName": "Agent Lop Rabbit",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Carcano1938_2202_34",
+            "code": "Carcano1938_2202",
+            "directory": "carcano1938_2202",
+            "gunName": "Carcano M91/38",
+            "costumeName": "Miss Pinocchio",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Carcano1891_2201_35",
+            "code": "Carcano1891_2201",
+            "directory": "carcano1891_2201",
+            "gunName": "Carcano M1891",
+            "costumeName": "Little Brave Cano",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AA12_2403_36",
+            "code": "AA12_2403",
+            "directory": "aa12_2403",
+            "gunName": "AA-12",
+            "costumeName": "The Sun Never Rises",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36_2407_37",
+            "code": "G36_2407",
+            "directory": "g36_2407",
+            "gunName": "Gr G36",
+            "costumeName": "50 Days with Gr G36",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36Mod_2407_38",
+            "code": "G36Mod_2407",
+            "directory": "g36_2407",
+            "gunName": "G36 MOD3",
+            "costumeName": "50 Days with Gr G36",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Lewis_3502_39",
+            "code": "Lewis_3502",
+            "directory": "lewis_3502",
+            "gunName": "Lewis",
+            "costumeName": "Sunscreen Battle",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "CBJMS_3503_40",
+            "code": "CBJMS_3503",
+            "directory": "cbjms_3503",
+            "gunName": "C-MS",
+            "costumeName": "Flying Fish Assault",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Type88_3504_41",
+            "code": "Type88_3504",
+            "directory": "type88_3504",
+            "gunName": "QJY-88",
+            "costumeName": "Anti-Drowning Accessories",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "R93_3501_42",
+            "code": "R93_3501",
+            "directory": "r93_3501",
+            "gunName": "R93",
+            "costumeName": "Holiday Lucky Star",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88typeMod_1809_43",
+            "code": "88typeMod_1809",
+            "directory": "88type_1809",
+            "gunName": "Hanyang Type 88 MOD3",
+            "costumeName": "East Lake Lotus",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9Mod_3404_44",
+            "code": "UMP9Mod_3404",
+            "directory": "ump9_3404",
+            "gunName": "UMP9 MOD3",
+            "costumeName": "Shiba Investigator",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416Mod_3401_45",
+            "code": "HK416Mod_3401",
+            "directory": "hk416_3401",
+            "gunName": "HK416 MOD3",
+            "costumeName": "Black Kitty's Gift",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416Mod_805_46",
+            "code": "HK416Mod_805",
+            "directory": "hk416_805",
+            "gunName": "HK416 MOD3",
+            "costumeName": "Starry Cocoon",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PKP_1201_47",
+            "code": "PKP_1201",
+            "directory": "pkp_1201",
+            "gunName": "PKP",
+            "costumeName": "Flower and Water",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "OTs14_1203_48",
+            "code": "OTs14_1203",
+            "directory": "ots14_1203",
+            "gunName": "OTs-14",
+            "costumeName": "Flurry of Petals",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ADS_3601_49",
+            "code": "ADS_3601",
+            "directory": "ads_3601",
+            "gunName": "ADS",
+            "costumeName": "Aqua Youth",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SAT8_3602_50",
+            "code": "SAT8_3602",
+            "directory": "sat8_3602",
+            "gunName": "S.A.T.8",
+            "costumeName": "Maiden's Secret",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Contender_2302_51",
+            "code": "Contender_2302",
+            "directory": "contender_2302",
+            "gunName": "Contender",
+            "costumeName": "Flowerful Maid",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M950A_2303_52",
+            "code": "M950A_2303",
+            "directory": "m950a_2303",
+            "gunName": "M950A",
+            "costumeName": "Home Ec Training",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "97type_3703_54",
+            "code": "97type_3703",
+            "directory": "97type_3703",
+            "gunName": "Type 97",
+            "costumeName": "Late for School",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SR3MP_3704_55",
+            "code": "SR3MP_3704",
+            "directory": "sr3mp_3704",
+            "gunName": "SR-3MP",
+            "costumeName": "Commando Bunny",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PA15_3701_56",
+            "code": "PA15_3701",
+            "directory": "pa15_3701",
+            "gunName": "PA-15",
+            "costumeName": "High School Thrills",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "95type_3702_57",
+            "code": "95type_3702",
+            "directory": "95type_3702",
+            "gunName": "Type 95",
+            "costumeName": "Pure White Graduation",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1903_5_58",
+            "code": "M1903_5",
+            "directory": "m1903_5",
+            "gunName": "Springfield",
+            "costumeName": "Classic Witch",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "79type_1402_59",
+            "code": "79type_1402",
+            "directory": "79type_1402",
+            "gunName": "Type 79",
+            "costumeName": "Nine-Tail Fox",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "TAC50_2602_60",
+            "code": "TAC50_2602",
+            "directory": "tac50_2602",
+            "gunName": "TAC-50",
+            "costumeName": "Elf Helsing",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MDR_2603_61",
+            "code": "MDR_2603",
+            "directory": "mdr_2603",
+            "gunName": "MDR",
+            "costumeName": "Ghost Trap",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "QBU88_3801_62",
+            "code": "QBU88_3801",
+            "directory": "qbu88_3801",
+            "gunName": "QBU-88",
+            "costumeName": "Candy Mugger!",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36C_3802_63",
+            "code": "G36C_3802",
+            "directory": "g36c_3802",
+            "gunName": "Gr G36C",
+            "costumeName": "Burning-Eyed G36C",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AEK999_1505_64",
+            "code": "AEK999_1505",
+            "directory": "aek999_1505",
+            "gunName": "AEK-999",
+            "costumeName": "Babe Driver",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "P22_3902_65",
+            "code": "P22_3902",
+            "directory": "p22_3902",
+            "gunName": "P22",
+            "costumeName": "Pulsing Dash",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Saiga12_3901_66",
+            "code": "Saiga12_3901",
+            "directory": "saiga12_3901",
+            "gunName": "Saiga-12",
+            "costumeName": "Crimson Navigator",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "NTW20Mod_2301_67",
+            "code": "NTW20Mod_2301",
+            "directory": "ntw20_2301",
+            "gunName": "NTW-20 MOD3",
+            "costumeName": "The Aristocrat Experience",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "WA2000_306_68",
+            "code": "WA2000_306",
+            "directory": "wa2000_306",
+            "gunName": "WA2000",
+            "costumeName": "Date in the Snow",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11_1602_69",
+            "code": "G11_1602",
+            "directory": "g11_1602",
+            "gunName": "Gr G11",
+            "costumeName": "Schoenstes Geschenk",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "P90_2802_70",
+            "code": "P90_2802",
+            "directory": "p90_2802",
+            "gunName": "P90",
+            "costumeName": "Scarlet Turbo",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Lewis_4001_71",
+            "code": "Lewis_4001",
+            "directory": "lewis_4001",
+            "gunName": "Lewis",
+            "costumeName": "Holy Night Promise",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HKCAWS_4003_72",
+            "code": "HKCAWS_4003",
+            "directory": "hkcaws_4003",
+            "gunName": "CAWS",
+            "costumeName": "120 Winter Gifts",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SR3MP_4101_73",
+            "code": "SR3MP_4101",
+            "directory": "sr3mp_4101",
+            "gunName": "SR-3MP",
+            "costumeName": "Shrine Maiden's Blessed Draw",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "97type_406_74",
+            "code": "97type_406",
+            "directory": "97type_406",
+            "gunName": "Type 97",
+            "costumeName": "Peony",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4A1Mod_75",
+            "code": "M4A1Mod",
+            "directory": "m4a1mod",
+            "gunName": "M4A1 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AR15Mod_76",
+            "code": "AR15Mod",
+            "directory": "ar15mod",
+            "gunName": "ST AR-15 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4 SOPMOD IIMod_77",
+            "code": "M4 SOPMOD IIMod",
+            "directory": "m4 sopmod iimod",
+            "gunName": "M4 SOPMOD II MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45Mod_78",
+            "code": "UMP45Mod",
+            "directory": "ump45mod",
+            "gunName": "UMP45 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M590_1806_79",
+            "code": "M590_1806",
+            "directory": "m590_1806",
+            "gunName": "M590",
+            "costumeName": "Angel's Trumpet",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DP12_4201_80",
+            "code": "DP12_4201",
+            "directory": "dp12_4201",
+            "gunName": "DP-12",
+            "costumeName": "Echeveria Lantern",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PA15_4202_81",
+            "code": "PA15_4202",
+            "directory": "pa15_4202",
+            "gunName": "PA-15",
+            "costumeName": "Alluring Larkspur",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Carcano1938_2904_82",
+            "code": "Carcano1938_2904",
+            "directory": "carcano1938_2904",
+            "gunName": "Carcano M91/38",
+            "costumeName": "Insegui l'aquilone",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Carcano1891_2905_83",
+            "code": "Carcano1891_2905",
+            "directory": "carcano1891_2905",
+            "gunName": "Carcano M1891",
+            "costumeName": "Bells of Beginning",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11_4102_84",
+            "code": "G11_4102",
+            "directory": "g11_4102",
+            "gunName": "Gr G11",
+            "costumeName": "Lucky Rat's Lazy Spring",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36_1904_85",
+            "code": "G36_1904",
+            "directory": "g36_1904",
+            "gunName": "Gr G36",
+            "costumeName": "Pure White Cornflower",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36Mod_1904_86",
+            "code": "G36Mod_1904",
+            "directory": "g36_1904",
+            "gunName": "G36 MOD3",
+            "costumeName": "Pure White Cornflower",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Mk23_3105_87",
+            "code": "Mk23_3105",
+            "directory": "mk23_3105",
+            "gunName": "Gr Mk23",
+            "costumeName": "Conveyed Feelings",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZastavaM21_4304_88",
+            "code": "ZastavaM21_4304",
+            "directory": "zastavam21_4304",
+            "gunName": "Zas M21",
+            "costumeName": "Affections Behind the Bouquet",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M950A_4302_89",
+            "code": "M950A_4302",
+            "directory": "m950a_4302",
+            "gunName": "M950A",
+            "costumeName": "The Warbler and the Rose",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36C_3103_90",
+            "code": "G36C_3103",
+            "directory": "g36c_3103",
+            "gunName": "Gr G36C",
+            "costumeName": "You Who Steps Up",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "98K_4301_91",
+            "code": "98K_4301",
+            "directory": "98k_4301",
+            "gunName": "Kar98k",
+            "costumeName": "Purity in Vermilion",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M950AMod_4302_92",
+            "code": "M950AMod_4302",
+            "directory": "m950a_4302",
+            "gunName": "M950A MOD3",
+            "costumeName": "The Warbler and the Rose",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1891_803_93",
+            "code": "M1891_803",
+            "directory": "m1891_803",
+            "gunName": "Mosin-Nagant",
+            "costumeName": "Moonlit Ocean",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1891Mod_803_94",
+            "code": "M1891Mod_803",
+            "directory": "m1891_803",
+            "gunName": "M1891 MOD3",
+            "costumeName": "Moonlit Ocean",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZastavaM21_2104_95",
+            "code": "ZastavaM21_2104",
+            "directory": "zastavam21_2104",
+            "gunName": "Zas M21",
+            "costumeName": "White Queen",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45_2107_96",
+            "code": "UMP45_2107",
+            "directory": "ump45_2107",
+            "gunName": "UMP45",
+            "costumeName": "Diamond Flower",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45Mod_2107_97",
+            "code": "UMP45Mod_2107",
+            "directory": "ump45_2107",
+            "gunName": "UMP45 MOD3",
+            "costumeName": "Diamond Flower",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9_2106_98",
+            "code": "UMP9_2106",
+            "directory": "ump9_2106",
+            "gunName": "UMP9",
+            "costumeName": "The World's Melody",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9Mod_2106_99",
+            "code": "UMP9Mod_2106",
+            "directory": "ump9_2106",
+            "gunName": "UMP9 MOD3",
+            "costumeName": "The World's Melody",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Welrod_2103_100",
+            "code": "Welrod_2103",
+            "directory": "welrod_2103",
+            "gunName": "Welrod MkII",
+            "costumeName": "Nightfall Crisis",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M99_3304_101",
+            "code": "M99_3304",
+            "directory": "m99_3304",
+            "gunName": "M99",
+            "costumeName": "White Rabbit Summer Banquet",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "OTs14_4501_102",
+            "code": "OTs14_4501",
+            "directory": "ots14_4501",
+            "gunName": "OTs-14",
+            "costumeName": "Ruler of the Banquet",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "RO635_4504_103",
+            "code": "RO635_4504",
+            "directory": "ro635_4504",
+            "gunName": "RO635",
+            "costumeName": "Enforcer of the Law",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4A1_4505_104",
+            "code": "M4A1_4505",
+            "directory": "m4a1_4505",
+            "gunName": "M4A1",
+            "costumeName": "Suspender of Time",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4A1Mod_4505_105",
+            "code": "M4A1Mod_4505",
+            "directory": "m4a1_4505",
+            "gunName": "M4A1 MOD3",
+            "costumeName": "Suspender of Time",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4 SOPMOD II_4507_107",
+            "code": "M4 SOPMOD II_4507",
+            "directory": "m4 sopmod ii_4507",
+            "gunName": "M4 SOPMOD II",
+            "costumeName": "Devourer of the Feast",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4 SOPMOD IIMod_4507_108",
+            "code": "M4 SOPMOD IIMod_4507",
+            "directory": "m4 sopmod ii_4507",
+            "gunName": "M4 SOPMOD II MOD3",
+            "costumeName": "Devourer of the Feast",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M16A1_4506_109",
+            "code": "M16A1_4506",
+            "directory": "m16a1_4506",
+            "gunName": "M16A1",
+            "costumeName": "Blazer of the Trail",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AR15_4508_110",
+            "code": "AR15_4508",
+            "directory": "ar15_4508",
+            "gunName": "ST AR-15",
+            "costumeName": "Prisoner of the Dream",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AR15Mod_111",
+            "code": "AR15Mod",
+            "directory": "ar15_4508",
+            "gunName": "ST AR-15 MOD3",
+            "costumeName": "Prisoner of the Dream",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "CBJMS_2205_112",
+            "code": "CBJMS_2205",
+            "directory": "cbjms_2205",
+            "gunName": "C-MS",
+            "costumeName": "The Wonderful Adventures of Goose",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Saiga12_4510_113",
+            "code": "Saiga12_4510",
+            "directory": "saiga12_4510",
+            "gunName": "Saiga-12",
+            "costumeName": "Arbiter of Twilight",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AKAlfa_4601_114",
+            "code": "AKAlfa_4601",
+            "directory": "akalfa_4601",
+            "gunName": "AK-Alfa",
+            "costumeName": "Cat Snatcher Beneath the Stars",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "BrowningHP_4602_115",
+            "code": "BrowningHP_4602",
+            "directory": "browninghp_4602",
+            "gunName": "HP-35",
+            "costumeName": "Little Glider",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1903_1107_116",
+            "code": "M1903_1107",
+            "directory": "m1903_1107",
+            "gunName": "Springfield",
+            "costumeName": "Stirring Mermaid",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "WA2000_1108_117",
+            "code": "WA2000_1108",
+            "directory": "wa2000_1108",
+            "gunName": "WA2000",
+            "costumeName": "Op. Manta Ray",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AK12_2402_118",
+            "code": "AK12_2402",
+            "directory": "ak12_2402",
+            "gunName": "AK-12",
+            "costumeName": "Age of Slushies",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MP7_2405_119",
+            "code": "MP7_2405",
+            "directory": "mp7_2405",
+            "gunName": "MP7",
+            "costumeName": "Lollipop Ammo",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AN94_2404_120",
+            "code": "AN94_2404",
+            "directory": "an94_2404",
+            "gunName": "AN-94",
+            "costumeName": "The Diving Bell and the Doll",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "JS9mm_4702_121",
+            "code": "JS9mm_4702",
+            "directory": "js9mm_4702",
+            "gunName": "JS 9",
+            "costumeName": "Orca's Journey",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SL8_4704_122",
+            "code": "SL8_4704",
+            "directory": "sl8_4704",
+            "gunName": "SL8",
+            "costumeName": "Wave Crest",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZB26_4703_123",
+            "code": "ZB26_4703",
+            "directory": "zb26_4703",
+            "gunName": "ZB-26",
+            "costumeName": "Nook of Ephemeral Dreams",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AUG_4802_124",
+            "code": "AUG_4802",
+            "directory": "aug_4802",
+            "gunName": "AUG",
+            "costumeName": "Requiem Array",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "NTW20_4801_125",
+            "code": "NTW20_4801",
+            "directory": "ntw20_4801",
+            "gunName": "NTW-20",
+            "costumeName": "Heart of Dark Iron",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "NTW20Mod_4801_126",
+            "code": "NTW20Mod_4801",
+            "directory": "ntw20_4801",
+            "gunName": "NTW-20 MOD3",
+            "costumeName": "Heart of Dark Iron",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Mk48_4804_127",
+            "code": "Mk48_4804",
+            "directory": "mk48_4804",
+            "gunName": "Mk48",
+            "costumeName": "Gunsmoke Decree",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MG5_4902_128",
+            "code": "MG5_4902",
+            "directory": "mg5_4902",
+            "gunName": "Gr MG5",
+            "costumeName": "Dark Blossom of the End",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MG36_4903_129",
+            "code": "MG36_4903",
+            "directory": "mg36_4903",
+            "gunName": "MG36",
+            "costumeName": "Bamboo Samurai",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Type100_4905_130",
+            "code": "Type100_4905",
+            "directory": "type100_4905",
+            "gunName": "Type 100",
+            "costumeName": "Kagura in Black",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Tabuk_4906_131",
+            "code": "Tabuk_4906",
+            "directory": "tabuk_4906",
+            "gunName": "Tabuk",
+            "costumeName": "Culinarian of the Souleaters",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "R93_4904_132",
+            "code": "R93_4904",
+            "directory": "r93_4904",
+            "gunName": "R93",
+            "costumeName": "Wisteria Minstrel",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DP12_4901_133",
+            "code": "DP12_4901",
+            "directory": "dp12_4901",
+            "gunName": "DP-12",
+            "costumeName": "Keeper of the Sanzu River",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Mk23_8_134",
+            "code": "Mk23_8",
+            "directory": "mk23_8",
+            "gunName": "Gr Mk23",
+            "costumeName": "Impish Sweetheart",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11_9_135",
+            "code": "G11_9",
+            "directory": "g11_9",
+            "gunName": "Gr G11",
+            "costumeName": "Neet Zombie",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11Mod_9_136",
+            "code": "G11Mod_9",
+            "directory": "g11_9",
+            "gunName": "G11 MOD3",
+            "costumeName": "Neet Zombie",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11Mod_1602_137",
+            "code": "G11Mod_1602",
+            "directory": "g11_1602",
+            "gunName": "G11 MOD3",
+            "costumeName": "Schoenstes Geschenk",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11Mod_4102_138",
+            "code": "G11Mod_4102",
+            "directory": "g11_4102",
+            "gunName": "G11 MOD3",
+            "costumeName": "Lucky Rat's Lazy Spring",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "IWS2000_1403_139",
+            "code": "IWS2000_1403",
+            "directory": "iws2000_1403",
+            "gunName": "IWS 2000",
+            "costumeName": "The Seventh Sealer",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Spitfire_1405_140",
+            "code": "Spitfire_1405",
+            "directory": "spitfire_1405",
+            "gunName": "Spitfire",
+            "costumeName": "The Last Alice",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "GeneralLiu_5101_141",
+            "code": "GeneralLiu_5101",
+            "directory": "generalliu_5101",
+            "gunName": "General Liu",
+            "costumeName": "Willow Foxfire",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Kord_5102_142",
+            "code": "Kord_5102",
+            "directory": "kord_5102",
+            "gunName": "Kord",
+            "costumeName": "Dancer in the Dead Silence",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36C_5201_143",
+            "code": "G36C_5201",
+            "directory": "g36c_5201",
+            "gunName": "Gr G36C",
+            "costumeName": "Red Beret",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "VHS_5203_144",
+            "code": "VHS_5203",
+            "directory": "vhs_5203",
+            "gunName": "VHS",
+            "costumeName": "Keeper on Page 8",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SAF_5205_145",
+            "code": "SAF_5205",
+            "directory": "saf_5205",
+            "gunName": "SAF",
+            "costumeName": "Mysterious Wayfarer SA",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "R5RGP_5302_146",
+            "code": "R5RGP_5302",
+            "directory": "r5rgp_5302",
+            "gunName": "R5",
+            "costumeName": "Pas de Deux",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_5308_147",
+            "code": "88type_5308",
+            "directory": "88type_5308",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "The Maids' Midnight Rally",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "4type_5305_148",
+            "code": "4type_5305",
+            "directory": "4type_5305",
+            "gunName": "Type 4",
+            "costumeName": "Twilight Fairy",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88typeMod_5308_149",
+            "code": "88typeMod_5308",
+            "directory": "88type_5308",
+            "gunName": "Hanyang Type 88 MOD3",
+            "costumeName": "The Maids' Midnight Rally",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Saiga12_5402_150",
+            "code": "Saiga12_5402",
+            "directory": "saiga12_5402",
+            "gunName": "Saiga-12",
+            "costumeName": "Visitor of Bountiful Blossoms",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45_5405_151",
+            "code": "UMP45_5405",
+            "directory": "ump45_5405",
+            "gunName": "UMP45",
+            "costumeName": "Lonely Traveler of Eternity",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45Mod_5405_152",
+            "code": "UMP45Mod_5405",
+            "directory": "ump45_5405",
+            "gunName": "UMP45 MOD3",
+            "costumeName": "Lonely Traveler of Eternity",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "QBU88_5502_153",
+            "code": "QBU88_5502",
+            "directory": "qbu88_5502",
+            "gunName": "QBU-88",
+            "costumeName": "Dance of the Trumpet Vine",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Lewis_5501_154",
+            "code": "Lewis_5501",
+            "directory": "lewis_5501",
+            "gunName": "Lewis",
+            "costumeName": "Warmth of the Wintersweet",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "OTs14_5602_155",
+            "code": "OTs14_5602",
+            "directory": "ots14_5602",
+            "gunName": "OTs-14",
+            "costumeName": "Destined Love",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZB26_5603_156",
+            "code": "ZB26_5603",
+            "directory": "zb26_5603",
+            "gunName": "ZB-26",
+            "costumeName": "The 1000th Paper Crane",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "95type_5604_157",
+            "code": "95type_5604",
+            "directory": "95type_5604",
+            "gunName": "Type 95",
+            "costumeName": "Prairie Gentian and Her Season",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Type64-AR_5702_158",
+            "code": "Type64-AR_5702",
+            "directory": "type64-ar_5702",
+            "gunName": "Type 64",
+            "costumeName": "An Unsuitable Job for Her",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1928A1_5703_159",
+            "code": "M1928A1_5703",
+            "directory": "m1928a1_5703",
+            "gunName": "Thompson",
+            "costumeName": "Infernal Hannya",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4 SOPMOD II_551_160",
+            "code": "M4 SOPMOD II_551",
+            "directory": "m4 sopmod ii_551",
+            "gunName": "M4 SOPMOD II",
+            "costumeName": "Birdsong in the Woods",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M4 SOPMOD IIMod_551_161",
+            "code": "M4 SOPMOD IIMod_551",
+            "directory": "m4 sopmod ii_551",
+            "gunName": "M4 SOPMOD II MOD3",
+            "costumeName": "Birdsong in the Woods",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "GeneralLiu_563_162",
+            "code": "GeneralLiu_563",
+            "directory": "generalliu_563",
+            "gunName": "General Liu",
+            "costumeName": "Musings in the Morn",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "97typeS_5805_163",
+            "code": "97typeS_5805",
+            "directory": "97types_5805",
+            "gunName": "Type 97 Shotgun",
+            "costumeName": "Drunken Petals",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "97typeSMod_5805_164",
+            "code": "97typeSMod_5805",
+            "directory": "97types_5805",
+            "gunName": "Type 97 S MOD3",
+            "costumeName": "Drunken Petals",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PA15_5802_165",
+            "code": "PA15_5802",
+            "directory": "pa15_5802",
+            "gunName": "PA-15",
+            "costumeName": "Lady Thief of Champagne",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "RO635Mod_4504_166",
+            "code": "RO635Mod_4504",
+            "directory": "ro635_4504",
+            "gunName": "RO635 MOD3",
+            "costumeName": "Enforcer of the Law",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "RPK203_5901_167",
+            "code": "RPK203_5901",
+            "directory": "rpk203_5901",
+            "gunName": "RPK-203",
+            "costumeName": "Little Volunteer",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DP12_6102_169",
+            "code": "DP12_6102",
+            "directory": "dp12_6102",
+            "gunName": "DP-12",
+            "costumeName": "Morning Fable",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9_556_170",
+            "code": "UMP9_556",
+            "directory": "ump9_556",
+            "gunName": "UMP9",
+            "costumeName": "Bolero Dance Bird",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9Mod_556_171",
+            "code": "UMP9Mod_556",
+            "directory": "ump9_556",
+            "gunName": "UMP9 MOD3",
+            "costumeName": "Bolero Dance Bird",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP9Mod_172",
+            "code": "UMP9Mod",
+            "directory": "ump9mod",
+            "gunName": "UMP9 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "RO635Mod_173",
+            "code": "RO635Mod",
+            "directory": "ro635mod",
+            "gunName": "RO635 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11Mod_174",
+            "code": "G11Mod",
+            "directory": "g11mod",
+            "gunName": "G11 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416Mod_175",
+            "code": "HK416Mod",
+            "directory": "hk416mod",
+            "gunName": "HK416 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Delisle_6202_176",
+            "code": "Delisle_6202",
+            "directory": "delisle_6202",
+            "gunName": "De Lisle",
+            "costumeName": "Coyote Blues",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SL8_6302_177",
+            "code": "SL8_6302",
+            "directory": "sl8_6302",
+            "gunName": "SL8",
+            "costumeName": "A Doll Sat Still",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "95type_6401_178",
+            "code": "95type_6401",
+            "directory": "95type_6401",
+            "gunName": "Type 95",
+            "costumeName": "White Lotus in Limpid Waters",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36CMod_1202_179",
+            "code": "G36CMod_1202",
+            "directory": "g36c_1202",
+            "gunName": "G36C MOD3",
+            "costumeName": "Ode to Summer",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36CMod_3802_180",
+            "code": "G36CMod_3802",
+            "directory": "g36c_3802",
+            "gunName": "G36C MOD3",
+            "costumeName": "Burning-Eyed G36C",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36CMod_3103_181",
+            "code": "G36CMod_3103",
+            "directory": "g36c_3103",
+            "gunName": "G36C MOD3",
+            "costumeName": "You Who Steps Up",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G36CMod_5201_182",
+            "code": "G36CMod_5201",
+            "directory": "g36c_5201",
+            "gunName": "G36C MOD3",
+            "costumeName": "Red Beret",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_6503_183",
+            "code": "88type_6503",
+            "directory": "88type_6503",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "White Comet, Bearer of Wishes",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88typeMod_6503_184",
+            "code": "88typeMod_6503",
+            "directory": "88type_6503",
+            "gunName": "Hanyang Type 88 MOD3",
+            "costumeName": "White Comet, Bearer of Wishes",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HowaType89_6601_185",
+            "code": "HowaType89_6601",
+            "directory": "howatype89_6601",
+            "gunName": "Howa Type 89",
+            "costumeName": "Reindeer Manifesto",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Vector_6701_186",
+            "code": "Vector_6701",
+            "directory": "vector_6701",
+            "gunName": "Vector",
+            "costumeName": "Sprig in the Snow",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SP9_6801_187",
+            "code": "SP9_6801",
+            "directory": "sp9_6801",
+            "gunName": "SP9",
+            "costumeName": "Pride of the Winter Orchid",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Lewis_6901_188",
+            "code": "Lewis_6901",
+            "directory": "lewis_6901",
+            "gunName": "Lewis",
+            "costumeName": "Purple Iris, Drunken Butterfly",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZB26_7101_189",
+            "code": "ZB26_7101",
+            "directory": "zb26_7101",
+            "gunName": "ZB-26",
+            "costumeName": "Swaying Black Rose",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_7106_190",
+            "code": "88type_7106",
+            "directory": "88type_7106",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Here Comes the Goddess of Love",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88typeMod_7106_191",
+            "code": "88typeMod_7106",
+            "directory": "88type_7106",
+            "gunName": "Hanyang Type 88 MOD3",
+            "costumeName": "Here Comes the Goddess of Love",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "95type_7202_192",
+            "code": "95type_7202",
+            "directory": "95type_7202",
+            "gunName": "Type 95",
+            "costumeName": "Kite Flyer in Spring",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Sterling_7303_193",
+            "code": "Sterling_7303",
+            "directory": "sterling_7303",
+            "gunName": "Sterling",
+            "costumeName": "Melting in the Summer Heat",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G41_7406_194",
+            "code": "G41_7406",
+            "directory": "g41_7406",
+            "gunName": "Gr G41",
+            "costumeName": "Universal Express",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_7407_196",
+            "code": "88type_7407",
+            "directory": "88type_7407",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Supernova Spirit",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88typeMod_7407_197",
+            "code": "88typeMod_7407",
+            "directory": "88type_7407",
+            "gunName": "Hanyang Type 88 MOD3",
+            "costumeName": "Supernova Spirit",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PA15_7501_198",
+            "code": "PA15_7501",
+            "directory": "pa15_7501",
+            "gunName": "PA-15",
+            "costumeName": "Dance in the Ice Sea",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45_584_199",
+            "code": "UMP45_584",
+            "directory": "ump45_584",
+            "gunName": "UMP45",
+            "costumeName": "Coronal Sunset",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "UMP45Mod_584_200",
+            "code": "UMP45Mod_584",
+            "directory": "ump45_584",
+            "gunName": "UMP45 MOD3",
+            "costumeName": "Coronal Sunset",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "98KMod_4301_201",
+            "code": "98KMod_4301",
+            "directory": "98k_4301",
+            "gunName": "Kar98k MOD3",
+            "costumeName": "Purity in Vermilion",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M327_7601_202",
+            "code": "M327_7601",
+            "directory": "m327_7601",
+            "gunName": "M327",
+            "costumeName": "It Follows",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "56-1type_7706_203",
+            "code": "56-1type_7706",
+            "directory": "56-1type_7706",
+            "gunName": "Type 56-1",
+            "costumeName": "Peerless Nunchaku Dance",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "56-1typeMod_7706_204",
+            "code": "56-1typeMod_7706",
+            "directory": "56-1type_7706",
+            "gunName": "Type 56-1 A MOD3",
+            "costumeName": "Peerless Nunchaku Dance",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Delisle_7801_205",
+            "code": "Delisle_7801",
+            "directory": "delisle_7801",
+            "gunName": "De Lisle",
+            "costumeName": "Weaving Starlight",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Erma_8003_206",
+            "code": "Erma_8003",
+            "directory": "erma_8003",
+            "gunName": "Erma",
+            "costumeName": "Hazy Fragrance",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "A545_7902_207",
+            "code": "A545_7902",
+            "directory": "a545_7902",
+            "gunName": "A-545",
+            "costumeName": "Silver Tree's Gratitude",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DP12_8101_208",
+            "code": "DP12_8101",
+            "directory": "dp12_8101",
+            "gunName": "DP-12",
+            "costumeName": "Misty Cross",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SIGMCX_8203_209",
+            "code": "SIGMCX_8203",
+            "directory": "sigmcx_8203",
+            "gunName": "SIG MCX",
+            "costumeName": "Kraken Huntress",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "98K_8301_210",
+            "code": "98K_8301",
+            "directory": "98k_8301",
+            "gunName": "Kar98k",
+            "costumeName": "Foxtrot Round the Corner",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11_8401_211",
+            "code": "G11_8401",
+            "directory": "g11_8401",
+            "gunName": "Gr G11",
+            "costumeName": "Fluffy Dumptruck",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "G11Mod_8401_212",
+            "code": "G11Mod_8401",
+            "directory": "g11_8401",
+            "gunName": "G11 MOD3",
+            "costumeName": "Fluffy Dumptruck",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK433_8502_213",
+            "code": "HK433_8502",
+            "directory": "hk433_8502",
+            "gunName": "HK433",
+            "costumeName": "Encounter at the Blue Pond",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DP12_8601_214",
+            "code": "DP12_8601",
+            "directory": "dp12_8601",
+            "gunName": "DP-12",
+            "costumeName": "Dangerous Mission",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "6P62_8610_215",
+            "code": "6P62_8610",
+            "directory": "6p62_8610",
+            "gunName": "6P62",
+            "costumeName": "6P62's Offer",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "PA15_8701_216",
+            "code": "PA15_8701",
+            "directory": "pa15_8701",
+            "gunName": "PA-15",
+            "costumeName": "Light-Treading Night",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Python_8801_217",
+            "code": "Python_8801",
+            "directory": "python_8801",
+            "gunName": "Python",
+            "costumeName": "Beauty in the Graveyard",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M26MASS_9001_218",
+            "code": "M26MASS_9001",
+            "directory": "m26mass_9001",
+            "gunName": "M26-MASS",
+            "costumeName": "Starry Guide",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ZB26_10004_219",
+            "code": "ZB26_10004",
+            "directory": "zb26_10004",
+            "gunName": "ZB-26",
+            "costumeName": "Cat of the Night",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "QBZ191_10101_221",
+            "code": "QBZ191_10101",
+            "directory": "qbz191_10101",
+            "gunName": "QBZ-191",
+            "costumeName": "Fragrance in Ink",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416_10203_222",
+            "code": "HK416_10203",
+            "directory": "hk416_10203",
+            "gunName": "HK416",
+            "costumeName": "Transparent Blue",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK416Mod_10203_223",
+            "code": "HK416Mod_10203",
+            "directory": "hk416_10203",
+            "gunName": "HK416 MOD3",
+            "costumeName": "Transparent Blue",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "ColtWalker_10302_224",
+            "code": "ColtWalker_10302",
+            "directory": "coltwalker_10302",
+            "gunName": "Colt Walker",
+            "costumeName": "Pillow Talk with Maggie",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Stevens520_10407_225",
+            "code": "Stevens520_10407",
+            "directory": "stevens520_10407",
+            "gunName": "Stevens520",
+            "costumeName": "Dorota's Whisper",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_50001_226",
+            "code": "88type_50001",
+            "directory": "88type_50001",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Ad Astra",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_50001_227",
+            "code": "88type_50001",
+            "directory": "88type_50001",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Ad Astra",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "DSR50_10501_228",
+            "code": "DSR50_10501",
+            "directory": "dsr50_10501",
+            "gunName": "DSR-50",
+            "costumeName": "Swan's-Down Phantom",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SCARH_10601_229",
+            "code": "SCARH_10601",
+            "directory": "scarh_10601",
+            "gunName": "SCAR-H",
+            "costumeName": "Samo is Not a Spy",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "M1928A1_10703_230",
+            "code": "M1928A1_10703",
+            "directory": "m1928a1_10703",
+            "gunName": "Thompson",
+            "costumeName": "Peerless Chessmaster",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "LTLX7000_10803_231",
+            "code": "LTLX7000_10803",
+            "directory": "ltlx7000_10803",
+            "gunName": "LTLX7000",
+            "costumeName": "Macallan Intoxication",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AR15_10906_232",
+            "code": "AR15_10906",
+            "directory": "ar15_10906",
+            "gunName": "ST AR-15",
+            "costumeName": "I, am Chaos",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AR15_10906_233",
+            "code": "AR15_10906",
+            "directory": "ar15_10906",
+            "gunName": "ST AR-15",
+            "costumeName": "I, am Chaos",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MK3A1_11003_234",
+            "code": "MK3A1_11003",
+            "directory": "mk3a1_11003",
+            "gunName": "MK3A1",
+            "costumeName": "Garden of Fairy Tales",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "Erma_11101_235",
+            "code": "Erma_11101",
+            "directory": "erma_11101",
+            "gunName": "Erma",
+            "costumeName": "Key of the Holy Night",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "SPAS15_11201_236",
+            "code": "SPAS15_11201",
+            "directory": "spas15_11201",
+            "gunName": "SPAS-15",
+            "costumeName": "Pepper Blossom Lady",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "MartiniHenry_11301_237",
+            "code": "MartiniHenry_11301",
+            "directory": "martinihenry_11301",
+            "gunName": "Martini-Henry",
+            "costumeName": "Crimson Lantern",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_11406_238",
+            "code": "88type_11406",
+            "directory": "88type_11406",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Fluttering Purity",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_11406_239",
+            "code": "88type_11406",
+            "directory": "88type_11406",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Fluttering Purity",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "HK433_11501_240",
+            "code": "HK433_11501",
+            "directory": "hk433_11501",
+            "gunName": "HK433",
+            "costumeName": "Monet's Daylight",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AK15Mod_245",
+            "code": "AK15Mod",
+            "directory": "ak15mod",
+            "gunName": "AK-15 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AK12Mod_246",
+            "code": "AK12Mod",
+            "directory": "ak12mod",
+            "gunName": "AK-12 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "GeneralLiu_11603_247",
+            "code": "GeneralLiu_11603",
+            "directory": "generalliu_11603",
+            "gunName": "General Liu",
+            "costumeName": "Sky In A Bottle",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "AN94Mod_248",
+            "code": "AN94Mod",
+            "directory": "an94mod",
+            "gunName": "AN-94 MOD3",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_11609_249",
+            "code": "88type_11609",
+            "directory": "88type_11609",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Shape Of Her Heart",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        },
+        {
+            "id": "88type_11609_250",
+            "code": "88type_11609",
+            "directory": "88type_11609",
+            "gunName": "Hanyang Type 88",
+            "costumeName": "Shape Of Her Heart",
+            "variants": [
+                "destroy",
+                "normal"
+            ]
+        }
+    ]
+}

@@ -1,6 +1,8 @@
 <script lang="ts">
-    import { ModelLoadingState } from '#lib/live2d/Live2DController.svelte.ts';
-    import { Checkbox } from '#lib/components/ui/checkbox/index.ts';
+    import LayerNameSuffix from '#lib/components/LayerNameSuffix.svelte';
+    import PanelButton from '#lib/components/PanelButton.svelte';
+    import PanelCheckbox from '#lib/components/PanelCheckbox.svelte';
+    import RangeSlider from '#lib/components/RangeSlider.svelte';
     import { getControllerContext } from '#lib/live2d/controllerContext.ts';
 
     const controller = getControllerContext();
@@ -21,21 +23,25 @@
     <div class="border-border border-b p-4">
         <div class="flex items-center justify-between gap-2">
             <h3 class="subtitle text-foreground-secondary text-lg font-semibold tracking-wide">Parts</h3>
-            <button
+            <LayerNameSuffix />
+            <PanelButton
                 onclick={() => $controller?.resetPartOpacities()}
-                class="border-border bg-background-tertiary text-foreground-secondary hover:bg-background-secondary hover:text-foreground hover:border-accent rounded border px-2 py-2 text-xs font-medium transition"
+                class="p-2"
                 title="Reset all opacities to default"
             >
                 Reset
-            </button>
+            </PanelButton>
         </div>
-        <label class="mt-3 flex cursor-pointer items-center gap-3">
-            <Checkbox checked={$controller?.state.highlightHoveredPart ?? true} onCheckedChange={setHighlightEnabled} />
-            <span class="text-foreground text-sm">Highlight part on label hover</span>
-        </label>
+        <div class="mt-3">
+            <PanelCheckbox
+                label="Highlight part on label hover"
+                checked={$controller?.state.highlightHoveredPart ?? true}
+                onCheckedChange={setHighlightEnabled}
+            />
+        </div>
     </div>
 
-    {#if $controller?.state.loading === ModelLoadingState.READY}
+    {#if $controller?.state.hasModel}
         <div class="custom-scrollbar flex flex-1 flex-col gap-3 overflow-y-auto p-4">
             {#each $controller?.state.parts ?? [] as part (part.id)}
                 <div class="flex flex-col gap-1">
@@ -58,15 +64,13 @@
                             >{(part.opacity * 100).toFixed(0)}%</span
                         >
                     </div>
-                    <input
+                    <RangeSlider
                         id="part-opacity-{part.index}"
-                        type="range"
                         min="0"
                         max="1"
                         step="0.01"
                         value={part.opacity}
                         oninput={(e) => $controller?.setPartOpacity(part.id, parseFloat(e.currentTarget.value))}
-                        class="range-slider w-full cursor-pointer appearance-none bg-transparent"
                     />
                 </div>
             {/each}

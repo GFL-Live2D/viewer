@@ -1,11 +1,11 @@
-import { writable } from 'svelte/store';
+import { derived, writable } from 'svelte/store';
 import { browser } from '$app/env';
 import { SORT_BY_STORAGE_KEY, parseSortBy, type SortBy } from '#lib/sortBy.ts';
-import type { Live2DModelIndex } from '#lib/model-data/live2d.ts';
+import { activeLayer } from '#lib/stores/layers.ts';
 
-export const selectedModel = writable<string>('');
-export const selectedVariant = writable<string>('');
-export const selectedCharacterEntry = writable<Live2DModelIndex | null>(null);
+export const selectedCharacterEntry = derived(activeLayer, ($layer) => $layer.entry);
+export const selectedModel = derived(activeLayer, ($layer) => $layer.entry?.id ?? '');
+export const selectedVariant = derived(activeLayer, ($layer) => $layer.variant);
 
 export const preferredVariantKind = writable<'normal' | 'damaged'>('normal');
 
@@ -71,6 +71,7 @@ export const uiState = writable({
     isAllPanelsExpanded: true,
     isParametersPanelOpen: true,
     hideUI: false,
+    isLayersOpen: false,
 });
 
 export const viewerPreferences = writable({

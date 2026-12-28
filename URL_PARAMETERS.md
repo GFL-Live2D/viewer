@@ -10,6 +10,8 @@ Selection and persistent presentation state remain shareable; control-state
 inputs such as framing, focus, captions, volume and background are removed rather
 than mirrored back into the URL.
 
+Only single model loading is supported through this method.
+
 ## Selection
 
 | Param     | Example        | Notes                                                                                       |
@@ -59,13 +61,14 @@ A flag may be written bare or with a value, so `&focus` and `&focus=1` enable.
 
 ### Background
 
-| Param     | Example      | Notes                                                                     |
-| --------- | ------------ | ------------------------------------------------------------------------- |
-| `bg`      | `&bg=<url>`  | Background image URL. The asset host must allow cross-origin reads.       |
-| `bgauto`  | `&bgauto=0`  | Off leaves the image at its natural size instead of fitting the viewport. |
-| `bgscale` | `&bgscale=2` | Size multiplier, so `2` is twice as wide and tall.                        |
-| `bgx`     | `&bgx=120`   | Horizontal offset in pixels from centre. Negative moves left.             |
-| `bgy`     | `&bgy=-80`   | Vertical offset in pixels from centre. Negative moves up.                 |
+| Param     | Example      | Notes                                                                                                         |
+| --------- | ------------ | ------------------------------------------------------------------------------------------------------------- |
+| `bg`      | `&bg=<url>`  | Background image or video URL. The asset host must allow cross-origin reads.                                  |
+| `bg`      | `&bg=8`      | Background id, from `backgrounds/backgrounds.json` on the asset host. Fills the viewport.                     |
+| `bgauto`  | `&bgauto=0`  | Off leaves the image at its natural size instead of fitting the viewport.                                     |
+| `bgscale` | `&bgscale=2` | Size multiplier, so `2` is twice as wide and tall.                                                            |
+| `bgx`     | `&bgx=120`   | Horizontal offset in pixels from centre. Negative moves left.                                                 |
+| `bgy`     | `&bgy=-80`   | Vertical offset in pixels from centre. Negative moves up.                                                     |
 
 `bgscale` and the offsets are relative to that fit,
 or to the raw image size under `&bgauto=0`.

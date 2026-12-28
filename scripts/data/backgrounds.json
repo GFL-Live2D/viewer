@@ -1,0 +1,2351 @@
+[
+    {
+        "id": 1083,
+        "file": "cg1",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 1418,
+        "height": 797
+    },
+    {
+        "id": 1085,
+        "file": "cg3",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 1457,
+        "height": 819
+    },
+    {
+        "id": 1086,
+        "file": "cg4",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 1480,
+        "height": 832
+    },
+    {
+        "id": 1214,
+        "file": "cg5",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 3840,
+        "height": 2160
+    },
+    {
+        "id": 1331,
+        "file": "cg6",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 4399,
+        "height": 2526
+    },
+    {
+        "id": 1502,
+        "file": "cg7",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 4608,
+        "height": 2376,
+        "frame": {
+            "x": 0.09,
+            "y": -0.2,
+            "width": 0.82,
+            "height": 1.1
+        }
+    },
+    {
+        "id": 2142,
+        "file": "cg2022cosmos",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 2942,
+        "height": 1656
+    },
+    {
+        "id": "cg2021kr",
+        "file": "cg2021kr",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 5200,
+        "height": 3200,
+        "frame": {
+            "x": 0.095,
+            "y": 0.135,
+            "width": 0.81,
+            "height": 0.725
+        }
+    },
+    {
+        "id": 2427,
+        "file": "cgghost2024",
+        "group": "Animated",
+        "type": "live2d",
+        "width": 2048,
+        "height": 1536
+    },
+    {
+        "id": 1213,
+        "file": "cg_christmas_bed",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1250,
+        "file": "cg_2018newyear",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1349,
+        "file": "cg_2018Autumn_moon",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1359,
+        "file": "cg_halloween2018",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1388,
+        "file": "cg_Xmas18",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1438,
+        "file": "cg_2019_redmoon",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1555,
+        "file": "cg_2020zy",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 1819,
+        "file": "cg_Winter2021_DreamLand",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2039,
+        "file": "cg_Winter2022_01",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2259,
+        "file": "cg_SagaActivity2023_02",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2482,
+        "file": "cg_202404Acticity",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2499,
+        "file": "cg_Anniversary2024",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2518,
+        "file": "cg_202406Activity_02",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2531,
+        "file": "cg_202407Activity_01",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2532,
+        "file": "cg_202407Activity_02",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2554,
+        "file": "cg_202408Activity_01",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2580,
+        "file": "cg_202410Activity_01",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2581,
+        "file": "cg_202410Activity_02",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2671,
+        "file": "cg_202505Activity_01",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2672,
+        "file": "cg_202505Activity_02",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2730,
+        "file": "cg_AA02M",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 2731,
+        "file": "cg_Tank",
+        "group": "Main Menu",
+        "type": "image",
+        "width": 1366,
+        "height": 1024,
+        "frame": {
+            "x": 0,
+            "y": 0.125,
+            "width": 1,
+            "height": 0.75
+        }
+    },
+    {
+        "id": 8,
+        "file": "作战室avg",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 85,
+        "file": "bg_inner",
+        "item": 1083,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 202,
+        "file": "2019summer_7",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 46,
+        "file": "bg7-3",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 97,
+        "file": "bg-corridor",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 82,
+        "file": "bg-dorm",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 229,
+        "file": "19winter_lab",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.14,
+            "width": 1,
+            "height": 0.72
+        }
+    },
+    {
+        "id": 240,
+        "file": "2020white-2",
+        "item": 1614,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 276,
+        "file": "2020summeroffice",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.6
+        }
+    },
+    {
+        "id": 417,
+        "file": "2021summer_securitybureau",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.151,
+            "width": 1,
+            "height": 0.655
+        }
+    },
+    {
+        "id": 70,
+        "file": "17xh-404room",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.214,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 73,
+        "file": "17xh-shootingrange",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 412,
+        "file": "2021summer_office",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.198,
+            "width": 1,
+            "height": 0.608
+        }
+    },
+    {
+        "id": 158,
+        "file": "bg-interrogationroom",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.214,
+            "width": 1,
+            "height": 0.568
+        }
+    },
+    {
+        "id": 96,
+        "file": "bg-theatre",
+        "item": 1211,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 160,
+        "file": "bg-sanatorium",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 327,
+        "file": "2021white_jail",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 470,
+        "file": "2022winter_bedroom",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 528,
+        "file": "2022summer_diningcar",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 89,
+        "file": "bg-warehouseon",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.206,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 139,
+        "file": "bg-dinnernoman",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.206,
+            "width": 1,
+            "height": 0.576
+        }
+    },
+    {
+        "id": 272,
+        "file": "20summerlab",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 129,
+        "file": "bg-kitchen",
+        "group": "Interiors",
+        "type": "image",
+        "width": 1280,
+        "height": 1280,
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 395,
+        "file": "2021summer_factory",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 313,
+        "file": "2021white_bar",
+        "item": 1821,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 529,
+        "file": "2022summer_firstclass",
+        "item": 2156,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 527,
+        "file": "2022summer_colttrain",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 654,
+        "file": "2023slow_lecturetheatre",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 607,
+        "file": "2023newyear_office",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 530,
+        "file": "2022summer_joint",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 390,
+        "file": "21jashin_yurineroom",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 80,
+        "file": "bg-bar",
+        "item": 1328,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.588
+        }
+    },
+    {
+        "id": 656,
+        "file": "2023slow_recordstore",
+        "item": 2299,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 816,
+        "file": "202412_laboratory",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 772,
+        "file": "202408_room_c",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 380,
+        "file": "21jashin_gatyakan",
+        "item": 1915,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 735,
+        "file": "202407_institute",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 136,
+        "file": "bg-wedding",
+        "item": 1259,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 644,
+        "file": "2023slow_teacher-student_c",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 186,
+        "file": "va11_bar",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.171,
+            "width": 1,
+            "height": 0.623
+        }
+    },
+    {
+        "id": 388,
+        "file": "21jashin_testroom",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.233,
+            "width": 1,
+            "height": 0.534
+        }
+    },
+    {
+        "id": 553,
+        "file": "2022saros_corridor",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 381,
+        "file": "21jashin_hotel",
+        "item": 1916,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 587,
+        "file": "2023saga_livingroom_a",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.194,
+            "width": 1,
+            "height": 0.612
+        }
+    },
+    {
+        "id": 748,
+        "file": "202407_institute_b",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 750,
+        "file": "202407_taskforcedefy_room",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 578,
+        "file": "2023saga_corridor",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 768,
+        "file": "202408_room_b",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 742,
+        "file": "202407_computerlab",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 312,
+        "file": "2020tctdsafehouse",
+        "item": 1766,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 532,
+        "file": "2022summer_trainstation",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 87,
+        "file": "bg-barhallow",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 586,
+        "file": "2023saga_livehouse",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 599,
+        "file": "2023saga_studio",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 719,
+        "file": "202407_opera_a",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 673,
+        "file": "2023sac_office",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.187,
+            "width": 1,
+            "height": 0.626
+        }
+    },
+    {
+        "id": 779,
+        "file": "202410_metro_a",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 720,
+        "file": "202407_opera_b",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 81,
+        "file": "bg-barxmas",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.202,
+            "width": 1,
+            "height": 0.588
+        }
+    },
+    {
+        "id": 167,
+        "file": "bg-sewer",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.23,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 22,
+        "file": "工厂背景avg",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 357,
+        "file": "2021white_griffinspawar",
+        "item": 1822,
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 323,
+        "file": "2021white_galatea",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 745,
+        "file": "202407_passageway_a",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 747,
+        "file": "202407_passageway_c",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 320,
+        "file": "2021white_factory",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 566,
+        "file": "2022saros_database",
+        "group": "Interiors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 168,
+        "file": "bg-slum",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.226,
+            "width": 1,
+            "height": 0.552
+        }
+    },
+    {
+        "id": 86,
+        "file": "bg_street",
+        "item": 1085,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 3,
+        "file": "街道",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.128,
+            "width": 1,
+            "height": 0.744
+        }
+    },
+    {
+        "id": 207,
+        "file": "2019summer_12",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 515,
+        "file": "2022_stall",
+        "item": 2115,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 140,
+        "file": "bg-djmaxcity",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.568
+        }
+    },
+    {
+        "id": 166,
+        "file": "bg-cybercity",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.206,
+            "width": 1,
+            "height": 0.572
+        }
+    },
+    {
+        "id": 315,
+        "file": "2021white_berlin",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 385,
+        "file": "21jashin_sinbaotyo",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 418,
+        "file": "2021summer_street",
+        "item": 1954,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 84,
+        "file": "bg_city",
+        "item": 1086,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 658,
+        "file": "2023slow_lastwords_c",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 595,
+        "file": "2023saga_revengelive_a",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 757,
+        "file": "202408_whitezone_street",
+        "item": 2555,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 674,
+        "file": "2023sac_retiredlive",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 755,
+        "file": "202408_mainz_street_a",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 554,
+        "file": "2022saros_cybercitystreet",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 182,
+        "file": "bg-guildhall",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.191,
+            "width": 1,
+            "height": 0.599
+        }
+    },
+    {
+        "id": 751,
+        "file": "202408_highway_a",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 671,
+        "file": "2023sac_lonelyblock",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 811,
+        "file": "202412_cityhall",
+        "item": 2621,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 650,
+        "file": "2023slow_beslan_city_day",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 812,
+        "file": "202412_gutenberg",
+        "item": 2619,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 752,
+        "file": "202408_highway_b",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 638,
+        "file": "2023slow_lastwords_b",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 710,
+        "file": "202407_bridge_far_a",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 721,
+        "file": "202407_dark01",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 542,
+        "file": "2022saros_cybercitysquare",
+        "item": 2204,
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 758,
+        "file": "202408_whitezone_workplace",
+        "group": "City",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 576,
+        "file": "2023saga_balcony",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 1,
+        "file": "树林",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.128,
+            "width": 1,
+            "height": 0.744
+        }
+    },
+    {
+        "id": 7,
+        "file": "雪地",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.128,
+            "width": 1,
+            "height": 0.744
+        }
+    },
+    {
+        "id": 534,
+        "file": "2022summer_garden",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 569,
+        "file": "2022saros_seasurface_b",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 6,
+        "file": "冰湖",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.128,
+            "width": 1,
+            "height": 0.744
+        }
+    },
+    {
+        "id": 262,
+        "file": "guncglake",
+        "item": 1694,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 162,
+        "file": "bg-beach",
+        "item": 1348,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 269,
+        "file": "2020summerflowerfield",
+        "item": 1706,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 318,
+        "file": "2021white_bernvillage",
+        "item": 1820,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.183,
+            "width": 1,
+            "height": 0.634
+        }
+    },
+    {
+        "id": 137,
+        "file": "bg-grass",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.568
+        }
+    },
+    {
+        "id": 593,
+        "file": "2023saga_park_b",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 577,
+        "file": "2023saga_beach",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 163,
+        "file": "bg-beachnight",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 592,
+        "file": "2023saga_park_a",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 259,
+        "file": "guncggarden1",
+        "item": 1696,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 201,
+        "file": "2019summer_6",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 260,
+        "file": "guncggarden2",
+        "item": 1695,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 195,
+        "file": "2019summer_1",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 200,
+        "file": "2019summer_5",
+        "item": 1502,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 774,
+        "file": "202408_hebehome",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 574,
+        "file": "2023saga_aisle_a",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 585,
+        "file": "2023saga_hotspring",
+        "item": 2258,
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 478,
+        "file": "2022winter_snowmountain",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 227,
+        "file": "19winter_aurora",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 239,
+        "file": "2020white-1",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 141,
+        "file": "bg-djmaxgraveyard",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.568
+        }
+    },
+    {
+        "id": 143,
+        "file": "bg-djmaxcemetery",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 181,
+        "file": "bg-monument",
+        "group": "Outdoors",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 99,
+        "file": "bg-wildbattle",
+        "group": "Battlefield",
+        "type": "image",
+        "width": 1280,
+        "height": 1280,
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 159,
+        "file": "bg-ruinedcity",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 34,
+        "file": "sp2.2.4",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 71,
+        "file": "17xh-butterflyfactory",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.584
+        }
+    },
+    {
+        "id": 161,
+        "file": "bg-temporarybase",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 4,
+        "file": "主界面背景",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 169,
+        "file": "bg-wall",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.564
+        }
+    },
+    {
+        "id": 157,
+        "file": "bg-contaminatedzone",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.218,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 98,
+        "file": "bg-burncity",
+        "group": "Battlefield",
+        "type": "image",
+        "width": 1280,
+        "height": 1280,
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.56
+        }
+    },
+    {
+        "id": 41,
+        "file": "cg4n",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 54,
+        "file": "sfbase",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 5,
+        "file": "大桥",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 480,
+        "file": "2022winter_town",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 83,
+        "file": "bg_base",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 15,
+        "file": "室内战斗",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 408,
+        "file": "2021summer_militaryairport",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.226,
+            "width": 1,
+            "height": 0.548
+        }
+    },
+    {
+        "id": 797,
+        "file": "2024ab_freighter",
+        "item": 2598,
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 208,
+        "file": "2019summer_13",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 472,
+        "file": "2022winter_city",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.214,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 358,
+        "file": "2021white_slum",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 852,
+        "file": "202505_wreckage",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 476,
+        "file": "2022winter_ruins",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 179,
+        "file": "bg-fortress",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 567,
+        "file": "2022saros_flightdeck",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 235,
+        "file": "abyss_~1",
+        "group": "Battlefield",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 72,
+        "file": "17xh-networld",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.572
+        }
+    },
+    {
+        "id": 332,
+        "file": "2021white_rednet3d",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 247,
+        "file": "rednet",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.21,
+            "width": 1,
+            "height": 0.58
+        }
+    },
+    {
+        "id": 331,
+        "file": "2021white_net3d",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.191,
+            "width": 1,
+            "height": 0.619
+        }
+    },
+    {
+        "id": 550,
+        "file": "2022saros_battleild_a",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 551,
+        "file": "2022saros_battleild_b",
+        "group": "Neural Cloud",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 703,
+        "file": "202406_tarotworld",
+        "item": 2519,
+        "group": "Surreal",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 702,
+        "file": "202406_maze",
+        "item": 2517,
+        "group": "Surreal",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    },
+    {
+        "id": 688,
+        "file": "202404_summergarden",
+        "group": "Surreal",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.226,
+            "width": 1,
+            "height": 0.548
+        }
+    },
+    {
+        "id": 704,
+        "file": "202406_grch38",
+        "group": "Surreal",
+        "type": "image",
+        "frame": {
+            "x": 0,
+            "y": 0.222,
+            "width": 1,
+            "height": 0.556
+        }
+    }
+]

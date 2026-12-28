@@ -1,11 +1,32 @@
 [project]
 name = "gfl-live2d-viewer"
-version = "0.1.0"
+version = "0.7.0"
 description = "Live2D model extraction and conversion scripts"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
     "yamlium>=0.3.2",
     "pyyaml>=6.0.5",
     "boto3>=1.45.8",
     "python-dotenv>=1.2.5",
+    "pillow>=12.3.0",
+]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["gfl-data-miner-python"]
+
+[tool.ruff.lint]
+select = ["ANN001", "ANN201", "B", "C4", "E", "F", "FURB", "I", "PERF", "PTH", "RET", "RUF", "SIM", "UP", "W"]
+
+[tool.ty.src]
+include = ["scripts"]
+
+[tool.ty.environment]
+root = ["scripts"]
+extra-paths = ["gfl-data-miner-python"]
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
 ]
